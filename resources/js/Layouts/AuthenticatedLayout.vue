@@ -1,0 +1,171 @@
+<script setup>
+import { ref, computed } from 'vue';
+import ApplicationLogo from '@/Components/ApplicationLogo.vue';
+import Dropdown from '@/Components/Dropdown.vue';
+import DropdownLink from '@/Components/DropdownLink.vue';
+import NavLink from '@/Components/NavLink.vue';
+import AdminNav from '@/Components/AdminNav.vue';
+import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
+import Footer from './Partials/Footer.vue';
+import Toast from '@/Components/Toast.vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { PhoneIcon, AtSymbolIcon } from '@heroicons/vue/24/outline'
+
+const showingNavigationDropdown = ref(false);
+
+const page = usePage()
+
+const user = computed(() => page.props.auth.user)
+const admin = computed(() => page.props.auth.user?.admin)
+const permissions = computed(() => page.props.auth.user?.role?.permissions ?? null)
+
+const canView = (permission) => {
+      return admin ? true : (permission ?? 0) >= 1
+    }
+
+</script>
+
+<template>
+    <div>
+        <div class="min-h-screen bg-gray-100">
+            <nav class="bg-primary-950 border-b border-gray-100 text-white">
+                <!-- Primary Navigation Menu -->
+                <div class="px-4 sm:px-6 lg:px-8 flex" :class="{'max-w-7xl mx-auto': !permissions && !admin}">
+                    <!-- Logo -->
+                    <div class="shrink-0 flex items-center">
+                        <Link :href="route('home')">
+                            <ApplicationLogo
+                                class="my-2 block h-20 w-auto fill-current text-gray-800"
+                            />
+                        </Link>
+                    </div>
+                    
+                    <div class="grid flex-1">
+                        <div class="hidden md:flex items-center justify-end space-x-6">
+                            <a href="mailto:office.assistant@fia.edu.ph." class="flex items-center gap-1 text-sm text-white"><AtSymbolIcon class="h-5 w-5 text-primary-200" /> office.assistant@fia.edu.ph.</a>
+                            <a href="tel:+63822263103" class="flex items-center gap-1 text-sm"><PhoneIcon class="h-5 w-5 text-primary-200" />(+ 63 82) 226-3103</a>
+                            
+                        </div>
+                        <div class="flex justify-between">
+                            <!-- Navigation Links -->
+                            <div class="hidden space-x-8 md:-my-px md:ml-6 md:flex">
+
+                            </div>
+                            <div class="hidden md:flex md:ml-6">
+                    
+                                <!-- Settings Dropdown -->
+                                <div class="ml-3 relative" v-if="user">
+                                    <Dropdown align="right" width="48">
+                                        <template #trigger>
+                                            <span class="inline-flex rounded-md">
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150"
+                                                >
+                                                    {{ user.first_name }}<span class="hidden lg:block ml-1">{{ user.last_name }}</span>
+
+                                                    <svg
+                                                        class="ml-2 -mr-0.5 h-4 w-4"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        viewBox="0 0 20 20"
+                                                        fill="currentColor"
+                                                    >
+                                                        <path
+                                                            fill-rule="evenodd"
+                                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                            clip-rule="evenodd"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </span>
+                                        </template>
+
+                                        <template #content>
+                                            <DropdownLink :href="route('profile.show')"> Profile </DropdownLink>
+                                            <DropdownLink
+                                             :href="route('logout')" method="post" as="button">
+                                                Log Out
+                                            </DropdownLink>
+                                        </template>
+                                    </Dropdown>
+                                </div>
+                                <div class="flex justify-end" v-else>
+                                    <NavLink :href="route('login')" :active="route().current('login')"
+                                        >Log in</NavLink
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Hamburger -->
+                    </div>
+                </div>
+                <!-- Responsive Navigation Menu -->
+                <div
+                    :class="{ block: showingNavigationDropdown, hidden: !showingNavigationDropdown }"
+                    class="md:hidden"
+                >
+                    <div class="pt-2 pb-3 space-y-1">
+                        
+                    </div>
+                    <div class="pt-2 pb-3 space-y-1 border-t border-gray-200" v-if="permissions || admin">
+                        <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
+                            Dashboard
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('user.index')" :active="route().current('user.*')" v-if="canView(permissions?.user)">
+                            Users
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('role.index')" :active="route().current('role.*')" v-if="canView(permissions?.role)">
+                            Roles
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('category.index')" :active="route().current('category.*')" v-if="canView(permissions?.category)">
+                            Cateogies
+                        </ResponsiveNavLink>
+                    </div>
+
+                    <!-- Responsive Settings Options -->
+                    <div class="pt-4 pb-1 border-t border-gray-200" v-if="user">
+                        <div class="px-4">
+                            <div class="font-medium text-base text-gray-800">
+                                {{ user.first_name }}
+                            </div>
+                            <div class="font-medium text-sm text-gray-500">{{ user.email }}</div>
+                        </div>
+
+                        <div class="mt-3 space-y-1">
+                            <ResponsiveNavLink :href="route('profile.show')"> Profile </ResponsiveNavLink>
+                            <ResponsiveNavLink :href="route('logout')" method="post" as="button">
+                                Log Out
+                            </ResponsiveNavLink>
+                        </div>
+                    </div>
+                    <div class="pt-4 pb-4 border-t border-gray-200" v-else="">
+                        <div class="">
+                            <ResponsiveNavLink :href="route('login')"> Login </ResponsiveNavLink>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <main class="grid" v-if="permissions || admin">
+                <!-- Page Heading -->
+                <header class="bg-white shadow" v-if="$slots.header">
+                    <div class="py-6 px-4 sm:px-6 lg:px-8">
+                        <slot name="header" />
+                    </div>
+                </header>
+                <div class="flex min-h-screen">
+                    <AdminNav :admin="admin" :permissions="permissions" />
+                    <div class="flex-1">
+                        <slot />
+                    </div>
+                </div>
+            </main>
+            <main v-else>
+                <slot />
+            </main>
+            <Toast :success="$page.props.flash.success" :error="$page.props.flash.error" :status="$page.props.flash.status" />
+        </div>
+        <Footer></Footer>
+    </div>
+</template>
