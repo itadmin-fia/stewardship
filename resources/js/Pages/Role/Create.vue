@@ -8,18 +8,16 @@ import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
-
+const props = defineProps({
+    permissions: Array
+});
 
 const form = useForm({
     name: '',
-    permissions: {
-        student: 0,
-        staff: 0,
-        caterer: 0,
-        catering_company: 0,
-        role: 0,
-        user: 0,
-    }
+    permissions: props.permissions.reduce((carry, permission) => {
+        carry[permission] = 0
+        return carry
+    }, {})
 });
 
 const breadcrumbs = [

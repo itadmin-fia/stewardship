@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\HasFamily;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Student extends Model
 {
-    use HasFactory;
+    use HasFactory, HasFamily;
 
     protected $guarded = [];
 
@@ -24,8 +25,8 @@ class Student extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function guardians(): BelongsToMany
-    {
-        return $this->belongsToMany(User::class, 'student_guardians', 'student_id', 'guardian_id' );
-    }
+    // public function guardians(): BelongsToMany
+    // {
+    //     return $this->belongsToMany(User::class, 'student_guardians', 'student_id', 'guardian_id' );
+    // }
 }

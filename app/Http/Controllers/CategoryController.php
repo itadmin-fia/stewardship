@@ -39,8 +39,20 @@ class CategoryController extends Controller
      */
     public function create()
     {
-        return Inertia::render('Category/Create', [
-            'types' => Category::TYPES,
+        return Inertia::render('Form/Create', [
+            'form_input_groups' => Category::formInputGroups(),
+            'record_type' => 'Category',
+            'submit_route' => route('category.store'),
+            'cancel_route' => route('category.index'),
+            'form_data' => [
+                'types' => Category::TYPES,
+            ],
+            'breadcrumbs' => [
+                [
+                    'label' => 'Categories',
+                    'href' => route('category.index')
+                ]
+            ]
         ]);
     }
 
@@ -79,8 +91,25 @@ class CategoryController extends Controller
      */
     public function edit(Category $category)
     {
-        return Inertia::render('Category/Edit', [
-            'category' => $category
+        return Inertia::render('Form/Edit', [
+            'item' => $category,
+            'form_input_groups' => Category::formInputGroups(),
+            'record_type' => 'Category',
+            'submit_route' => route('category.update', $category->id),
+            'cancel_route' => route('category.index'),
+            'form_data' => [
+                'types' => Category::TYPES,
+            ],
+            'breadcrumbs' => [
+                [
+                    'label' => 'Categories',
+                    'href' => route('category.index')
+                ],
+                [
+                    'label' => $category->name,
+                    'href' => route('category.show', $category->id)
+                ],
+            ]
         ]);
     }
 

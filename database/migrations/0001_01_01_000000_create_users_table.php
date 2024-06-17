@@ -45,6 +45,7 @@ return new class extends Migration
             $table->id();
             $table->string('first_name');
             $table->string('last_name');
+            $table->string('relationship');
             $table->foreignIdFor(Category::class)->nullable()->constrained()->nullOnDelete();
             $table->timestamps();
         });
@@ -56,12 +57,12 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('student_guardians', function (Blueprint $table) {
-            $table->foreignIdFor(Student::class)->constrained()->onDelete('cascade');
-            $table->foreignIdFor(Guardian::class)->constrained()->onDelete('cascade');
+        // Schema::create('student_guardians', function (Blueprint $table) {
+        //     $table->foreignIdFor(Student::class)->constrained()->onDelete('cascade');
+        //     $table->foreignIdFor(Guardian::class)->constrained()->onDelete('cascade');
 
-            $table->primary(['student_id', 'guardian_id'], 'student_guardian_primary');
-        });
+        //     $table->primary(['student_id', 'guardian_id'], 'student_guardian_primary');
+        // });
         
         Schema::create('users', function (Blueprint $table) {
             $table->id();

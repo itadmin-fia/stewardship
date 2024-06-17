@@ -1,97 +1,101 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { ref } from 'vue';
+import {XCircleIcon } from '@heroicons/vue/24/outline'
 
-const props = defineProps({
-    show: {
-        type: Boolean,
-        default: false,
-    },
-    maxWidth: {
-        type: String,
-        default: '2xl',
-    },
-    closeable: {
-        type: Boolean,
-        default: true,
-    },
-});
+    defineProps({
+        processing: Boolean,
+        message: String,
+        button_classes: String,
+    })
 
-const emit = defineEmits(['close']);
-const dialog = ref();
-const showSlot = ref(props.show);
+const modal = ref()
 
-watch(() => props.show, () => {
-    if (props.show) {
-        document.body.style.overflow = 'hidden';
-        showSlot.value = true;
-        dialog.value?.showModal();
+const toggleModal = () => {
+    if(modal?.value?.open) {
+        modal?.value?.classList.add("hide")
+        setTimeout(() => modal?.value?.close(), 200)
+        
     } else {
-        document.body.style.overflow = null;
-        setTimeout(() => {
-            dialog.value?.close();
-            showSlot.value = false;
-        }, 200);
+        modal?.value?.classList.remove("hide")
+        modal?.value?.showModal()
     }
-});
+}
 
-const close = () => {
-    if (props.closeable) {
-        emit('close');
-    }
-};
+defineExpose({
+  toggleModal
+})
 
-const closeOnEscape = (e) => {
-    if (e.key === 'Escape' && props.show) {
-        close();
-    }
-};
 
-onMounted(() => document.addEventListener('keydown', closeOnEscape));
-
-onUnmounted(() => {
-    document.removeEventListener('keydown', closeOnEscape);
-    document.body.style.overflow = null;
-});
-
-const maxWidthClass = computed(() => {
-    return {
-        'sm': 'sm:max-w-sm',
-        'md': 'sm:max-w-md',
-        'lg': 'sm:max-w-lg',
-        'xl': 'sm:max-w-xl',
-        '2xl': 'sm:max-w-2xl',
-    }[props.maxWidth];
-});
 </script>
 
 <template>
-    <dialog class="z-50 m-0 min-h-full min-w-full overflow-y-auto bg-transparent backdrop:bg-transparent" ref="dialog">
-        <div class="fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50" scroll-region>
-            <transition
-                enter-active-class="ease-out duration-300"
-                enter-from-class="opacity-0"
-                enter-to-class="opacity-100"
-                leave-active-class="ease-in duration-200"
-                leave-from-class="opacity-100"
-                leave-to-class="opacity-0"
-            >
-                <div v-show="show" class="fixed inset-0 transform transition-all" @click="close">
-                    <div class="absolute inset-0 bg-gray-500 dark:bg-gray-900 opacity-75" />
+    <button
+        type="button"
+        :class="button_classes"
+        @click.prevent="toggleModal()"
+    >
+        <slot name="button"></slot>
+    </button>
+    <dialog ref="modal" class="p-0 rounded-lg shadow-xl">
+            <header class="flex gap-4 items-center bg-gray-900">
+                <div class="flex-1 text-white py-4 px-8 text-left">
+                    <slot name="header"></slot>
                 </div>
-            </transition>
+                <div class="h-12 flex content-center pr-8"><button type="button" @click.prevent="toggleModal()" :disabled="!!processing"><XCircleIcon class="h-5 w-5 text-white"/></button></div>
+            </header>
+            <main class="bg-white px-8 py-12">
+               <slot></slot>
 
-            <transition
-                enter-active-class="ease-out duration-300"
-                enter-from-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                enter-to-class="opacity-100 translate-y-0 sm:scale-100"
-                leave-active-class="ease-in duration-200"
-                leave-from-class="opacity-100 translate-y-0 sm:scale-100"
-                leave-to-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            >
-                <div v-show="show" class="mb-6 bg-white dark:bg-gray-800 rounded-lg overflow-hidden shadow-xl transform transition-all sm:w-full sm:mx-auto" :class="maxWidthClass">
-                    <slot v-if="showSlot"/>
+            </main>
+            <footer class="bg-gray-200 grid px-8 py-4">
+                <div class="bg-gray-200 flex justify-end gap-4">
+                    <button type="button" @click.prevent="toggleModal()" class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-500 active:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                    :class="{ 'opacity-25': processing }" :disabled="!!processing"
+                    >Close</button>
+                    <slot name="submit_button"></slot>
                 </div>
-            </transition>
-        </div>
+                <div v-if="message" class="text-sm text-gray-900 text-center mt-4">
+                    {{ message }}
+                </div>
+            </footer>
     </dialog>
 </template>
+<style>
+
+dialog[open] {
+    animation: show .3s ease normal;
+}
+dialog[open]::backdrop {
+    animation: showBackdrop .3s ease normal;
+}
+dialog::backdrop {
+    backdrop-filter: blur(2px);
+}
+dialog.hide {
+    animation: hide .3s ease normal;
+}
+@keyframes show{
+    from {
+        opacity: 0;
+        transform: scale(0);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+@keyframes showBackdrop{
+    from {
+        backdrop-filter: blur(0px);
+    }
+    to {
+        backdrop-filter: blur(2px);
+    }
+}
+@keyframes hide{
+    to {
+        opacity: 0;
+        transform: scale(0);
+    }
+}
+</style>

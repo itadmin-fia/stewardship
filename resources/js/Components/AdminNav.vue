@@ -57,8 +57,20 @@
           Dashboard
       </AdminNavLink>
       
+      <AdminNavLink :href="route('menu.index')" :active="route().current('menu.*')" v-if="canView(permissions?.menu)">
+          Menus
+      </AdminNavLink>
+      <AdminNavLink :href="route('menu_item.index')" :active="route().current('menu_item.*')" v-if="canView(permissions?.menu_item)">
+          Menu Items
+      </AdminNavLink>
       <AdminNavLink :href="route('user.index')" :active="route().current('user.*')" v-if="canView(permissions?.user)">
           Users
+      </AdminNavLink>
+      <AdminNavLink :href="route('family.index')" :active="route().current('family.*')" v-if="canView(permissions?.family)">
+          Families
+      </AdminNavLink>
+      <AdminNavLink :href="route('guardian.index')" :active="route().current('guardian.*')" v-if="canView(permissions?.guardian)">
+          Guardians
       </AdminNavLink>
       <AdminNavLink :href="route('student.index')" :active="route().current('student.*')" v-if="canView(permissions?.student)">
           Students

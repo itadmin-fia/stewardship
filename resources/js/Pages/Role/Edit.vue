@@ -11,20 +11,17 @@ import { ref } from 'vue';
 
 
 const props = defineProps({
-    role: Object
+    role: Object,
+    permissions: Array,
 });
 
 const form = useForm({
     id: props.role.id,
     name: props.role.name,
-    permissions: {
-        student: props.role.permissions.student ?? 0,
-        caterer: props.role.permissions.caterer ?? 0,
-        catering_company: props.role.permissions.catering_company ?? 0,
-        staff: props.role.permissions.staff ?? 0,
-        role: props.role.permissions.role ?? 0,
-        user: props.role.permissions.user ?? 0,
-    },
+    permissions: props.permissions.reduce((carry, permission) => {
+        carry[permission] = props.role.permissions[permission] ?? 0
+        return carry
+    }, {})
 });
 
 const breadcrumbs = [

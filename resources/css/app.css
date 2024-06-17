@@ -5,3 +5,11 @@
 [x-cloak] {
     display: none;
 }
+
+.wysiwyg-content ol:has(li[data-list="bullet"]) {
+@apply list-disc list-inside;
+}
+
+.wysiwyg-content ol {
+@apply list-decimal list-inside;
+}

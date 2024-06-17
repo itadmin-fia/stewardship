@@ -57,9 +57,7 @@ const setSort = (newSort) => {
         sort.value = newSort
         sort_direction.value = 'asc'
     }
-    router.get(route('category.index'), { name: name.value, sort: sort.value, sort_direction: sort_direction.value }, {
-        preserveState: true
-    })
+    getRecords()
 }
 
 const breadcrumbs = [

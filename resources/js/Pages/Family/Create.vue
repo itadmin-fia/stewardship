@@ -1,0 +1,91 @@
+<script setup>
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import FormFooter from '@/Components/FormFooter.vue';
+import InputError from '@/Components/InputError.vue';
+import InputLabel from '@/Components/InputLabel.vue';
+import TextInput from '@/Components/TextInput.vue';
+import Breadcrumbs from '@/Components/Breadcrumbs.vue';
+import { Head, useForm, Link } from '@inertiajs/vue3';
+import { ref } from 'vue';
+
+defineProps({
+});
+
+const form = useForm({
+    name: '',
+});
+
+const breadcrumbs = [
+    {
+        label: 'Families',
+        href: route('family.index')
+    },
+    {
+        label: 'Create',
+        href: ''
+    }
+]
+
+let status = ref('')
+
+const submit = () => {
+    form.post(route('family.store'), {
+        onSuccess: () => {
+            status.value = `${form.name} successfully created as a family`
+            form.reset()
+            setTimeout(() => status.value = '', 2000)
+        },
+        onError: () => {
+            status.value = `Please correct the errors and try again`
+        }
+    });
+};
+</script>
+
+<template>
+    <Head title="Family - Create" />
+
+    <AuthenticatedLayout>
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Create a Family</h2>
+        </template>
+        <div>
+            <Breadcrumbs :breadcrumbs="breadcrumbs" />
+            <div class="py-4">
+                <div class="sm:px-6 lg:px-8">
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8">
+                        
+                        
+                        <form @submit.prevent="submit" class="grid gap-4">
+                            
+                            <div>
+                                <InputLabel for="name" value="Name" />
+
+                                <TextInput
+                                    id="name"
+                                    name="name"
+                                    type="text"
+                                    class="mt-1 block w-full"
+                                    v-model="form.name"
+                                    required
+                                    autofocus
+                                    autocomplete="name"
+                                />
+
+                                <InputError class="mt-2" :message="form.errors.name" />
+                            </div>
+
+                            <FormFooter 
+                            :cancel_href="route('family.index')" 
+                            :processing="form.processing" 
+                            primary_label="Create" 
+                            :errors="form.errors" 
+                            :status="status" 
+                            />
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </AuthenticatedLayout>
+</template>

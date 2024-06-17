@@ -3,11 +3,20 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CatererController;
 use App\Http\Controllers\CateringCompanyController;
+use App\Http\Controllers\FamilyController;
+use App\Http\Controllers\FamilyGuardianController;
+use App\Http\Controllers\FamilyStudentController;
+use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UserController;
+use App\Models\Guardian;
+use App\Models\Student;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -54,6 +63,43 @@ Route::put('/admin/catering_companies/{catering_company}', [CateringCompanyContr
 Route::post('/admin/catering_companies', [CateringCompanyController::class, 'store'])->middleware(['auth', 'verified'])->name('catering_company.store');
 Route::delete('/admin/catering_companies/{catering_company}', [CateringCompanyController::class, 'destroy'])->middleware(['auth', 'verified'])->name('catering_company.destroy');
 
+Route::get('/admin/families', [FamilyController::class, 'index'])->middleware(['auth', 'verified'])->name('family.index');
+Route::get('/admin/families/create', [FamilyController::class, 'create'])->middleware(['auth', 'verified'])->name('family.create');
+Route::get('/admin/families/{family}', [FamilyController::class, 'show'])->middleware(['auth', 'verified'])->name('family.show');
+Route::get('/admin/families/{family}/edit', [FamilyController::class, 'edit'])->middleware(['auth', 'verified'])->name('family.edit');
+Route::put('/admin/families/{family}', [FamilyController::class, 'update'])->middleware(['auth', 'verified'])->name('family.update');
+Route::post('/admin/families', [FamilyController::class, 'store'])->middleware(['auth', 'verified'])->name('family.store');
+Route::delete('/admin/families/{family}', [FamilyController::class, 'destroy'])->middleware(['auth', 'verified'])->name('family.destroy');
+
+Route::post('/admin/families/{family}/guardian', [FamilyGuardianController::class, 'store'])->middleware(['auth', 'verified'])->name('family.guardian.store');
+Route::delete('/admin/families/{family}/guardian/{guardian}', [FamilyGuardianController::class, 'destroy'])->middleware(['auth', 'verified'])->name('family.guardian.destroy');
+Route::post('/admin/families/{family}/student', [FamilyStudentController::class, 'store'])->middleware(['auth', 'verified'])->name('family.student.store');
+Route::delete('/admin/families/{family}/student/{student}', [FamilyStudentController::class, 'destroy'])->middleware(['auth', 'verified'])->name('family.student.destroy');
+
+Route::get('/admin/guardians', [GuardianController::class, 'index'])->middleware(['auth', 'verified'])->name('guardian.index');
+Route::get('/admin/guardians/create', [GuardianController::class, 'create'])->middleware(['auth', 'verified'])->name('guardian.create');
+Route::get('/admin/guardians/{guardian}', [GuardianController::class, 'show'])->middleware(['auth', 'verified'])->name('guardian.show');
+Route::get('/admin/guardians/{guardian}/edit', [GuardianController::class, 'edit'])->middleware(['auth', 'verified'])->name('guardian.edit');
+Route::put('/admin/guardians/{guardian}', [GuardianController::class, 'update'])->middleware(['auth', 'verified'])->name('guardian.update');
+Route::post('/admin/guardians', [GuardianController::class, 'store'])->middleware(['auth', 'verified'])->name('guardian.store');
+Route::delete('/admin/guardians/{guardian}', [GuardianController::class, 'destroy'])->middleware(['auth', 'verified'])->name('guardian.destroy');
+
+Route::get('/admin/menus', [MenuController::class, 'index'])->middleware(['auth', 'verified'])->name('menu.index');
+Route::get('/admin/menus/create', [MenuController::class, 'create'])->middleware(['auth', 'verified'])->name('menu.create');
+Route::get('/admin/menus/{menu}', [MenuController::class, 'show'])->middleware(['auth', 'verified'])->name('menu.show');
+Route::get('/admin/menus/{menu}/edit', [MenuController::class, 'edit'])->middleware(['auth', 'verified'])->name('menu.edit');
+Route::put('/admin/menus/{menu}', [MenuController::class, 'update'])->middleware(['auth', 'verified'])->name('menu.update');
+Route::post('/admin/menus', [MenuController::class, 'store'])->middleware(['auth', 'verified'])->name('menu.store');
+Route::delete('/admin/menus/{menu}', [MenuController::class, 'destroy'])->middleware(['auth', 'verified'])->name('menu.destroy');
+
+Route::get('/admin/menu_items', [MenuItemController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_item.index');
+Route::get('/admin/menu_items/create', [MenuItemController::class, 'create'])->middleware(['auth', 'verified'])->name('menu_item.create');
+Route::get('/admin/menu_items/{menu_item}', [MenuItemController::class, 'show'])->middleware(['auth', 'verified'])->name('menu_item.show');
+Route::get('/admin/menu_items/{menu_item}/edit', [MenuItemController::class, 'edit'])->middleware(['auth', 'verified'])->name('menu_item.edit');
+Route::put('/admin/menu_items/{menu_item}', [MenuItemController::class, 'update'])->middleware(['auth', 'verified'])->name('menu_item.update');
+Route::post('/admin/menu_items', [MenuItemController::class, 'store'])->middleware(['auth', 'verified'])->name('menu_item.store');
+Route::delete('/admin/menu_items/{menu_item}', [MenuItemController::class, 'destroy'])->middleware(['auth', 'verified'])->name('menu_item.destroy');
+
 Route::get('/admin/roles', [RoleController::class, 'index'])->middleware(['auth', 'verified'])->name('role.index');
 Route::get('/admin/roles/create', [RoleController::class, 'create'])->middleware(['auth', 'verified'])->name('role.create');
 Route::get('/admin/roles/{role}', [RoleController::class, 'show'])->middleware(['auth', 'verified'])->name('role.show');
@@ -85,3 +131,23 @@ Route::get('/admin/users/{user}/edit', [UserController::class, 'edit'])->middlew
 Route::put('/admin/users/{user}', [UserController::class, 'update'])->middleware(['auth', 'verified'])->name('user.update');
 Route::post('/admin/users', [UserController::class, 'store'])->middleware(['auth', 'verified'])->name('user.store');
 Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->middleware(['auth', 'verified'])->name('user.destroy');
+
+// Lists
+
+Route::post('admin/lists/guardians', function(Request $request) {
+
+    return response()->json([
+        'items' => Guardian::whereNull('family_id')->when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
+        ->select('id', 'first_name', 'last_name', 'family_id')->get()
+    ], 200);
+
+})->middleware('auth')->name('guardian.list');
+
+Route::post('admin/lists/students', function(Request $request) {
+
+    return response()->json([
+        'items' => Student::whereNull('family_id')->when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
+        ->select('id', 'first_name', 'last_name', 'family_id')->get()
+    ], 200);
+
+})->middleware('auth')->name('student.list');

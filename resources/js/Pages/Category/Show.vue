@@ -27,7 +27,7 @@ const breadcrumbs = [
 </script>
 
 <template>
-    <Head title="Role - Show" />
+    <Head title="Category - Show" />
 
     <AuthenticatedLayout>
         <template #header>

@@ -75,7 +75,7 @@ const submit = () => {
                             />
 
                             <div class="grid">
-                                <InputLabel for="catering_company_id" value="Caterer Category"/>
+                                <InputLabel for="catering_company_id" value="Catering Company"/>
                                 <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="catering_company_id" id="catering_company_id" v-model.number="form.catering_company_id">
                                     <option value="">- Select -</option>
                                     <option :value="catering_company.id" v-for="catering_company in catering_companies">{{ catering_company.name }}</option>

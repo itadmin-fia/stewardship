@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Family;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+
+class FamilyController extends Controller
+{
+    public function __construct()
+    {
+        $this->authorizeResource(Family::class, 'family');
+    }
+    
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $sort = $request->input('sort', 'name');
+        $sort_direction = $request->input('sort_direction', 'asc');
+        
+        $families = Family::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
+            ->with('students:id,first_name,last_name,student_number,family_id', 'guardians:id,first_name,last_name,family_id')
+            ->orderBy($sort, $sort_direction)
+            ->paginate(30);
+
+        return Inertia::render('Family/Index', [
+            'families' => $families,
+        ]);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return Inertia::render('Family/Create', [
+        ]);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {   
+        $request->validate([
+            'name' => 'required|string|max:255|unique:'.Family::class,
+        ]);
+        
+        Family::create([
+            'name' => $request->name,
+        ]);
+        
+        return to_route('family.create');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Family $family)
+    {
+        return Inertia::render('Family/Show', [
+            'family' => $family->load('students:id,first_name,last_name,student_number,family_id', 'guardians:id,first_name,last_name,family_id'),
+        ]);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Family $family)
+    {
+        return Inertia::render('Family/Edit', [
+            'family' => $family
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Family $family)
+    {
+        $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('families')->ignore($family->id),
+            ],
+        ]);
+        
+        $family->update([
+            'name' => $request->name,
+        ]);
+
+        return to_route('family.index');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Request $request, Family $family)
+    {
+        $name = $family->name;
+        
+        $family->delete();
+
+        $request->session()->flash('success', "Family {$name} was deleted");
+
+        return to_route('family.index');
+    }
+}

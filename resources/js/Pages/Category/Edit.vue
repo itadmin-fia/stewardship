@@ -49,11 +49,11 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Role - Edit" />
+    <Head title="Category - Edit" />
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit a Role</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit a Category</h2>
         </template>
         <div>
             <Breadcrumbs :breadcrumbs="breadcrumbs" />

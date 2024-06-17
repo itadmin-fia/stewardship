@@ -23,4 +23,39 @@ class Category extends Model
     {
         return $this->hasMany(Staff::class);
     }
+
+    public static function formInputGroups()
+    {
+        return [
+            [
+                'inputs' => [
+                    [
+                        'name' => 'name',
+                        'type' => 'text_input',
+                        'label' => 'Name',
+                        'default' => '',
+                    ],
+                    [
+                        'name' => 'code',
+                        'type' => 'text_input',
+                        'label' => 'Code',
+                        'default' => '',
+                    ],
+                ],
+            ],
+            [
+                'inputs' => [
+                    [
+                        'name' => 'type',
+                        'type' => 'select',
+                        'label' => 'Category Type',
+                        'items' => 'types',
+                        'show_null_option' => true,
+                        'default' => '',
+    
+                    ],
+                ]
+            ],
+        ];
+    }
 }

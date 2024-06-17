@@ -78,7 +78,7 @@ class StudentController extends Controller
     public function show(Student $student)
     {
         return Inertia::render('Student/Show', [
-            'student' => $student->load('category:id,name,code')
+            'student' => $student->load('category:id,name,code', 'family:id,name', 'family.students:id,first_name,family_id', 'family.guardians:id,first_name,family_id')
         ]);
     }
 

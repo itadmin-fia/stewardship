@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Menu;
+use App\Models\CateringCompany;
+use App\Models\MenuItem;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Inertia\Inertia;
+use Illuminate\Validation\Rule;
+
+class MenuController extends Controller
+{
+    public function __construct()
+    {
+        $this->authorizeResource(Menu::class, 'menu');
+    }
+    
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $sort = $request->input('sort', 'starts_at');
+        $sort_direction = $request->input('sort_direction', 'desc');
+        
+        $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
+            ->when($request->filled('catering_company'), fn($q) => $q->where('catering_company_id', $request->catering_company))
+            ->select('menus.id', 'menus.starts_at', 'menus.ends_at', 'menus.catering_company_id', 'catering_companies.name as catering_company_name', 'catering_companies.slug as catering_company_slug')
+            ->orderBy($sort, $sort_direction)
+            ->paginate(30);
+        
+        return Inertia::render('Menu/Index', [
+            'menus' => $menus,
+            'catering_companies' => fn() => CateringCompany::select('id', 'name', 'slug')->get(),
+        ]);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {       
+        return Inertia::render('Menu/Create', [
+            'catering_companies' => fn() => CateringCompany::select('id', 'name', 'slug')->get(),
+            'menu_items' => fn() => MenuItem::select('id', 'name', 'catering_company_id')->get(),
+        ]);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {   
+        $request->validate([
+            'starts_at' => 'required|date',
+            'ends_at' => 'required|date',
+            'catering_company_id' => 'required',
+        ]);
+        
+        $menu = Menu::create([
+            'starts_at' => $request->starts_at,
+            'ends_at' => $request->ends_at,
+            'catering_company_id' => $request->catering_company_id,
+        ]);
+
+        $request->session()->flash('success', "Menu was created");
+        
+        return to_route('menu.create');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Menu $menu)
+    {
+        return Inertia::render('Menu/Show', [
+            'menu' => $menu->load('cateringCompany:id,name,slug', 'menuItems:id,name,description,meat')
+        ]);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Menu $menu)
+    {   
+        return Inertia::render('Menu/Edit', [
+            'menu' => $menu,
+            'catering_companies' => fn() => CateringCompany::select('id', 'name', 'slug')->get(),
+            'menu_items' => fn() => MenuItem::select('id', 'name', 'catering_company_id')->get(),
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Menu $menu)
+    {
+        $request->validate([
+            'starts_at' => 'required|date',
+            'ends_at' => 'required|date',
+            'catering_company_id' => 'required',
+        ]);
+        
+        $menu->update([
+            'starts_at' => $request->starts_at,
+            'ends_at' => $request->ends_at,
+            'catering_company_id' => $request->catering_company_id,
+        ]);
+
+        $request->session()->flash('success', "Menu was updated");
+
+        return to_route('menu.index');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Request $request, Menu $menu)
+    {   
+        $menu->delete();
+
+        $request->session()->flash('success', "Menu was deleted");
+        
+        return to_route('menu.index');
+    }
+}
