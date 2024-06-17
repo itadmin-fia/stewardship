@@ -44,7 +44,7 @@ class MenuController extends Controller
     {       
         return Inertia::render('Menu/Create', [
             'catering_companies' => fn() => CateringCompany::select('id', 'name', 'slug')->get(),
-            'menu_items' => fn() => MenuItem::select('id', 'name', 'catering_company_id')->get(),
+            'menu_items' => fn() => MenuItem::select('id', 'name', 'meat', 'catering_company_id')->get(),
         ]);
     }
 
@@ -58,13 +58,15 @@ class MenuController extends Controller
             'ends_at' => 'required|date',
             'catering_company_id' => 'required',
         ]);
-        
+
         $menu = Menu::create([
             'starts_at' => $request->starts_at,
             'ends_at' => $request->ends_at,
             'catering_company_id' => $request->catering_company_id,
         ]);
 
+        $menu->selectMenuItems($request->menu_items);
+        
         $request->session()->flash('success', "Menu was created");
         
         return to_route('menu.create');
@@ -76,7 +78,7 @@ class MenuController extends Controller
     public function show(Menu $menu)
     {
         return Inertia::render('Menu/Show', [
-            'menu' => $menu->load('cateringCompany:id,name,slug', 'menuItems:id,name,description,meat')
+            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,date', 'selectedMenuItems.menuItem:id,name,description,meat')
         ]);
     }
 
@@ -86,7 +88,7 @@ class MenuController extends Controller
     public function edit(Menu $menu)
     {   
         return Inertia::render('Menu/Edit', [
-            'menu' => $menu,
+            'menu' => $menu->load('selectedMenuItems:id,menu_id,menu_item_id,date'),
             'catering_companies' => fn() => CateringCompany::select('id', 'name', 'slug')->get(),
             'menu_items' => fn() => MenuItem::select('id', 'name', 'catering_company_id')->get(),
         ]);
@@ -108,6 +110,8 @@ class MenuController extends Controller
             'ends_at' => $request->ends_at,
             'catering_company_id' => $request->catering_company_id,
         ]);
+
+        $menu->updateSelectedMenuItems($request->menu_items);
 
         $request->session()->flash('success', "Menu was updated");
 

@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\CateringCompany;
+use App\Models\Menu;
+use App\Models\MenuItem;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -17,6 +19,14 @@ return new class extends Migration
             $table->date('starts_at');
             $table->date('ends_at');
             $table->foreignIdFor(CateringCompany::class)->constrained()->cascadeOnDelete();
+            $table->timestamps();
+        });
+
+        Schema::create('selected_menu_items', function (Blueprint $table) {
+            $table->id();
+            $table->date('date');
+            $table->foreignIdFor(Menu::class)->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(MenuItem::class)->constrained()->cascadeOnDelete();
             $table->timestamps();
         });
     }

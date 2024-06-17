@@ -13,6 +13,7 @@ import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import SortableTH from '@/Components/SortableTH.vue';
 import TH from '@/Components/TH.vue';
+import { formatDate } from '@/helpers/dates'
 
 const props = defineProps({
     menus: Object,
@@ -119,11 +120,11 @@ const breadcrumbs = [
                                 <tr class="border-b border-gray-200" v-for="menu in menus.data" :key="menu.id">
                                     <td class="p-2 text-left">
                                         <Link :href="route('menu.show', menu.id)">
-                                            {{ menu.starts_at }}
+                                            {{ formatDate(new Date(menu.starts_at)) }}
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left">
-                                            {{ menu.ends_at }}
+                                            {{ formatDate(new Date(menu.ends_at)) }}
                                     </td>
                                     <td class="p-2 text-left">
                                         <Link :href="route('category.show', menu.catering_company_id)" v-if="menu.catering_company_id">

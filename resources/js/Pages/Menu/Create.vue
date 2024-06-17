@@ -26,12 +26,11 @@ const form = useForm({
     starts_at: new Date(),
     ends_at: new Date(),
     catering_company_id: '',
-    menu_items: []
 });
 
 const filteredMenuItems = computed(() => {
     // return props.menu_items
-    return props.menu_items.filter(mi => mi.catering_company_id == form.catering_company_id)
+    return Object.groupBy(props.menu_items.filter(mi => mi.catering_company_id == form.catering_company_id), ({meat}) => meat)
 })
 
 let menu_date = ref()
@@ -57,7 +56,11 @@ const setDays = () => {
     }
     while(currentDay.isBefore(endDay))
     {
-        dayRows.value[currentRow].days.push(currentDay.format('DD/MM/YYYY'))
+        dayRows.value[currentRow].days.push({
+            date: currentDay.format('DD/MM/YYYY'),
+            save_date: currentDay.format('YYYY-MM-DD'),
+            menu_item_id: ''
+        })
         
         if(currentDay.day() == 6)
         {
@@ -82,7 +85,21 @@ const breadcrumbs = [
 let status = ref('')
 
 const submit = () => {
-    form.post(route('menu.store'), {
+    form
+    .transform((data) => ({
+        ...data,
+        menu_items: dayRows.value.reduce((carry, week) => {
+            carry = [
+                ...carry,
+                ...week.days.filter(d => d.menu_item_id).map(d => ({
+                    date: d.save_date,
+                    menu_item_id: d.menu_item_id
+                }))
+            ]
+            return carry
+        }, []),
+    }))
+    .post(route('menu.store'), {
         onSuccess: () => {
             status.value = `Menu successfully created`
             form.reset()
@@ -128,24 +145,27 @@ const submit = () => {
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
-                                            <th class="p-2 w-56">Sunday</th>
-                                            <th class="p-2 w-56">Monday</th>
-                                            <th class="p-2 w-56">Tuesdau</th>
-                                            <th class="p-2 w-56">Wednesday</th>
-                                            <th class="p-2 w-56">Thursday</th>
-                                            <th class="p-2 w-56">Friday</th>
-                                            <th class="p-2 w-56">Saturday</th>
+                                            <th class="p-2 min-w-56">Sunday</th>
+                                            <th class="p-2 min-w-56">Monday</th>
+                                            <th class="p-2 min-w-56">Tuesdau</th>
+                                            <th class="p-2 min-w-56">Wednesday</th>
+                                            <th class="p-2 min-w-56">Thursday</th>
+                                            <th class="p-2 min-w-56">Friday</th>
+                                            <th class="p-2 min-w-56">Saturday</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr v-for="week in dayRows" >
-                                            <td v-for="day in week.days" class="border border-gray-200 p-2" :class="day ? '' : 'bg-gray-100'">
-                                                <div class="grid" v-if="day">
-                                                    <h4 class="font-bold">{{ day }}</h4>
+                                            <td v-for="day in week.days" class="border border-gray-300 p-2" :class="day && day.menu_item_id ? '' : 'bg-gray-200'">
+                                                <div class="grid gap-2" v-if="day">
+                                                    <h4 class="font-bold text-xs">{{ day.date }}</h4>
                                                     <div class="grid">
-                                                        <select name="" id="">
+                                                        <select name="" class="text-xs w-full" id="" v-model="day.menu_item_id">
                                                             <option value="">- Select -</option>
-                                                            <option :value="menu_item.id" v-for="menu_item in filteredMenuItems">{{ menu_item.name }}</option>
+                                                            <option :value="null">No Catering</option>
+                                                            <optgroup v-for="(meat, key) in filteredMenuItems" :label="key">
+                                                                <option :value="menu_item.id" v-for="menu_item in meat">{{ menu_item.name }}</option>
+                                                            </optgroup>
                                                         </select>
                                                     </div>
                                                 </div>
@@ -157,12 +177,8 @@ const submit = () => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div class="grid grid-cols-7">
-                                        
-                                </div>
                                 
                             </div>
-
 
                             <FormFooter 
                             :cancel_href="route('menu.index')" 
