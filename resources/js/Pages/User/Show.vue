@@ -96,7 +96,7 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">Guardian</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <Link :href="route('student.edit', student.id)" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
+                                            <Link :href="route('guardian.edit', guardian.id)" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
                                         </span>
                                     </td>
                                 </tr>

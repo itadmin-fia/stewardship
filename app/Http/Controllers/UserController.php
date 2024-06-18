@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
+use App\Models\Family;
+use App\Models\Guardian;
 use App\Models\Notification;
 use App\Models\Role;
 use App\Models\Skill;
+use App\Models\Staff;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -53,6 +58,7 @@ class UserController extends Controller
         return Inertia::render('User/Create', [
             'notifications' => $notifications,
             'roles' => $roles,
+            'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
         ]);
     }
 
@@ -65,7 +71,37 @@ class UserController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'email' => 'required|string|email|max:255|unique:'.User::class,
+            'guardian_relationship' => 'required_if_accepted:guardian',
+            'student_number' => 'required_if_accepted:student',
+            'student_category_id' => 'required_if_accepted:student',
+            'staff_category_id' => 'required_if_accepted:staff'
         ]);
+
+        $family = $request->student || $request->guardian ? Family::create(['name' => $request->last_name]) : null;
+
+        $staff = $request->staff ? Staff::create([
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'category_id' => $request->staff_category_id,
+            'family_id' => $family?->id,
+        ]) : null;
+
+        $student = $request->student ? Student::create([
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'student_number' => $request->student_number,
+            'category_id' => $request->student_category_id,
+            'family_id' => $family?->id,
+        ]) : null;
+
+        $guardian = $request->guardian ? Guardian::create([
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'relationship' => $request->guardian_relationship,
+            'family_id' => $family?->id,
+        ]) : null;
+
+        
         
         $user = User::create([
             'email' => $request->email,
@@ -73,6 +109,10 @@ class UserController extends Controller
             'last_name' => $request->last_name,
             'role_id' => $request->role_id,
             'password' => $this->generateHashedPassword(),
+            'family_id' => $family?->id,
+            'staff_id' => $staff?->id,
+            'student_id' => $student?->id,
+            'guardian_id' => $guardian?->id,
         ]);
 
         $user->notifications()->attach($request->notifications);
@@ -104,6 +144,7 @@ class UserController extends Controller
             'user' => $user->load('notifications'),
             'roles' => fn() => Role::select('id', 'name')->get(),
             'notifications' => $notifications,
+            'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
         ]);
     }
 

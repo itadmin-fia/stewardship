@@ -5,6 +5,7 @@ import NameInputs from '@/Components/NameInputs.vue';
 import NotificationsSelectionList from '@/Components/NotificationsSelectionList.vue'
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import Checkbox from '@/Components/Checkbox.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
@@ -15,6 +16,7 @@ import { ref } from 'vue';
 defineProps({
     roles: Array,
     notifications: Array,
+    categories: Array,
 });
 
 const form = useForm({
@@ -22,7 +24,15 @@ const form = useForm({
     last_name: '',
     email: '',
     role_id: '',
-    notifications: []
+    notifications: [],
+    guardian: false,
+    staff: false,
+    student: false,
+    staff_category_id: '',
+    student_category_id: '',
+    student_number: '',
+    guardian_relationship: '',
+
 });
 
 const breadcrumbs = [
@@ -99,6 +109,66 @@ const submit = () => {
                                     <option :value="null">None</option>
                                     <option :value="role.id" v-for="role in roles">{{ role.name }}</option>
                                 </select>
+                            </div>
+
+                            <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100">
+                                <Checkbox v-model:checked="form.staff" label="Staff" />
+                                <div class="flex gap-4 flex-col md:flex-row" v-if="form.staff">
+                                    <div class="flex-1 grid">
+                                        <InputLabel for="category_id" value="Staff Category"/>
+                                        <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="category_id" id="category_id" v-model.number="form.staff_category_id">
+                                            <option value="">- Select -</option>
+                                            <option :value="category.id" v-for="category in categories.filter(c => c.type == 'staff')">{{ category.name }}</option>
+                                        </select>
+                                        <InputError class="mt-2" :message="form.errors.staff_category_id" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100">
+                                <Checkbox v-model:checked="form.student" label="Student" />
+                                <div class="flex gap-4 flex-col md:flex-row" v-if="form.student">
+                                    <div class="flex-1">
+                                        <InputLabel for="student_number" value="Student Number" />
+
+                                        <TextInput
+                                            id="student_number"
+                                            name="student_number"
+                                            type="text"
+                                            class="mt-1 block w-full"
+                                            v-model="form.student_number"
+                                        />
+
+                                        <InputError class="mt-2" :message="form.errors.student_number" />
+                                    </div>
+                                    <div class="flex-1 grid">
+                                        <InputLabel for="category_id" value="Student Category"/>
+                                        <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="category_id" id="category_id" v-model.number="form.student_category_id">
+                                            <option value="">- Select -</option>
+                                            <option :value="category.id" v-for="category in categories.filter(c => c.type == 'student')">{{ category.name }}</option>
+                                        </select>
+                                        <InputError class="mt-2" :message="form.errors.student_category_id" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100">
+                                <Checkbox v-model:checked="form.guardian" label="Guardian" />
+                                <div class="flex gap-4 flex-col md:flex-row" v-if="form.guardian">
+                                    <div class="flex-1">
+                                        <InputLabel for="guardian_relationship" value="Guardian Relationship" />
+
+                                        <TextInput
+                                            id="guardian_relationship"
+                                            name="guardian_relationship"
+                                            type="text"
+                                            class="mt-1 block w-full"
+                                            v-model="form.guardian_relationship"
+                                        />
+
+                                        <InputError class="mt-2" :message="form.errors.guardian_relationship" />
+                                    </div>
+                                </div>
                             </div>
 
                             <NotificationsSelectionList :notifications="notifications" :form="form" v-if="notifications?.length"/>
