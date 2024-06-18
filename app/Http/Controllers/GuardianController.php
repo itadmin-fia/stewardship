@@ -71,7 +71,7 @@ class GuardianController extends Controller
     public function show(Guardian $guardian)
     {
         return Inertia::render('Guardian/Show', [
-            'guardian' => $guardian->load('family:id,name', 'family.guardians:id,first_name,family_id', 'family.guardians:id,first_name,family_id')
+            'guardian' => $guardian->load('family:id,name', 'family.guardians:id,first_name,family_id', 'family.students:id,first_name,family_id')
         ]);
     }
 

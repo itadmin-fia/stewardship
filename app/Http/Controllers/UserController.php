@@ -88,7 +88,7 @@ class UserController extends Controller
     public function show(User $user)
     {
         return Inertia::render('User/Show', [
-            'user' => $user->load('role:id,name', 'notifications')
+            'user' => $user->load('role:id,name', 'notifications', 'family:id,name', 'family.guardians:id,first_name,family_id', 'family.students:id,first_name,family_id')
         ]);
     }
 

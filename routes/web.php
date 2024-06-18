@@ -3,6 +3,7 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CatererController;
 use App\Http\Controllers\CateringCompanyController;
+use App\Http\Controllers\DailyMealOrderController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FamilyGuardianController;
 use App\Http\Controllers\FamilyStudentController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserMealOrderController;
 use App\Models\Guardian;
 use App\Models\Student;
 use Illuminate\Foundation\Application;
@@ -105,6 +107,8 @@ Route::delete('/admin/menus/{menu}', [MenuController::class, 'destroy'])->middle
 Route::get('/admin/menus/{menu}/order', [MealOrderController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_order.create');
 Route::post('/admin/menus/{menu}/order', [MealOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('meal_order.store');
 
+Route::get('/admin/meal_orders/{date}', [DailyMealOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('daily.meal_order.index');
+
 Route::get('/admin/menu_items', [MenuItemController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_item.index');
 Route::get('/admin/menu_items/create', [MenuItemController::class, 'create'])->middleware(['auth', 'verified'])->name('menu_item.create');
 Route::get('/admin/menu_items/{menu_item}', [MenuItemController::class, 'show'])->middleware(['auth', 'verified'])->name('menu_item.show');
@@ -137,6 +141,8 @@ Route::put('/admin/students/{student}', [StudentController::class, 'update'])->m
 Route::post('/admin/students', [StudentController::class, 'store'])->middleware(['auth', 'verified'])->name('student.store');
 Route::delete('/admin/students/{student}', [StudentController::class, 'destroy'])->middleware(['auth', 'verified'])->name('student.destroy');
 
+Route::get('/admin/users/meal_orders/{date}', [UserMealOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('user.meal_order.index');
+
 Route::get('/admin/users', [UserController::class, 'index'])->middleware(['auth', 'verified'])->name('user.index');
 Route::get('/admin/users/create', [UserController::class, 'create'])->middleware(['auth', 'verified'])->name('user.create');
 Route::get('/admin/users/{user}', [UserController::class, 'show'])->middleware(['auth', 'verified'])->name('user.show');
@@ -144,6 +150,8 @@ Route::get('/admin/users/{user}/edit', [UserController::class, 'edit'])->middlew
 Route::put('/admin/users/{user}', [UserController::class, 'update'])->middleware(['auth', 'verified'])->name('user.update');
 Route::post('/admin/users', [UserController::class, 'store'])->middleware(['auth', 'verified'])->name('user.store');
 Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->middleware(['auth', 'verified'])->name('user.destroy');
+
+
 
 // Lists
 

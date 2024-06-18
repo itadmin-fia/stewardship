@@ -1,12 +1,16 @@
+import dayjs from 'dayjs'
+
 export const formatDate = (date) => {
     if(!date) {
         return ''
     }
-    const day = date.getDate();
-    const month = date.getMonth() + 1;
-    const year = date.getFullYear();
+    // const day = date.getDate();
+    // const month = date.getMonth() + 1;
+    // const year = date.getFullYear();
 
-    return `${day}/${month}/${year}`;
+    // return `${day}/${month}/${year}`;
+
+    return dayjs(date).format('DD/MM/YYYY')
 }
 
 export const formatDateRange = (dates) => {
@@ -37,4 +41,18 @@ export const formatDateTime = (date) => {
     const minute = date.getMinutes()
 
     return `${day}/${month}/${year} ${hour}:${minute}`;
+}
+
+export const formatDateForUrlParameter = (date) => {
+    if(!date) {
+        return ''
+    }
+
+    return dayjs(date).format('YYYY-MM-DD')
+
+    // const day = date.getDate();
+    // const month = date.getMonth() + 1;
+    // const year = date.getFullYear();
+
+    // return `${year}-${month}-${day}`;
 }

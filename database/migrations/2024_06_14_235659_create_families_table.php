@@ -31,7 +31,7 @@ return new class extends Migration
             $table->foreignIdFor(Family::class)->nullable()->constrained()->nullOnDelete();
         });
 
-        Schema::table('user', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table) {
             $table->foreignIdFor(Family::class)->nullable()->constrained()->nullOnDelete();
         });
     }

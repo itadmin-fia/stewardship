@@ -61,7 +61,7 @@ const breadcrumbs = [
                             <h3 class="uppercase text-xs font-bold text-primary-500 flex justify-between items-center">
                                 Family
                             </h3>
-                            <Table  :loading="false" :columns="3" :items_length="((guardian.family?.guardians?.length ?? 0) + (guardian.family?.guardians?.length ?? 0))">
+                            <Table  :loading="false" :columns="3" :items_length="((guardian.family?.guardians?.length ?? 0) + (guardian.family?.students?.length ?? 0))">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <TH heading="Name" width="w-64"></TH>
@@ -82,7 +82,7 @@ const breadcrumbs = [
                                         </span>
                                     </td>
                                 </tr>
-                                <tr class="border-b border-gray-200" v-for="student in student.family?.students ?? []" :key="student.id">
+                                <tr class="border-b border-gray-200" v-for="student in guardian.family?.students ?? []" :key="student.id">
                                     <td class="p-2 text-left">
                                         <Link :href="route('student.show', student.id)">
                                             <p class="text-sm">{{ student.first_name }} {{ student.last_name }}</p>

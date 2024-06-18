@@ -20,6 +20,7 @@ return new class extends Migration
             $table->foreignIdFor(Family::class)->nullable()->constrained()->cascadeOnDelete();
             $table->foreignIdFor(MealType::class)->constrained()->cascadeOnDelete();
             $table->morphs('orderable');
+            $table->boolean('supplied');
             $table->timestamps();
         });
     }
