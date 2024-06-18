@@ -2,7 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\CateringCompany;
+use App\Models\Family;
+use App\Models\Staff;
+use App\Models\Student;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -17,12 +21,45 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
+        $category = Category::create([
+            'type' => 'staff',
+            'name' => 'Full Time',
+            'code' => 'FT',
+        ]);
+
+        $studentCategory = Category::create([
+            'type' => 'student',
+            'name' => 'Elementary School',
+            'code' => 'ES',
+        ]);
+
+        $family = Family::create([
+            'name' => 'Taylor'
+        ]);
+
+        $staff = Staff::create([
+            'first_name' => 'Ben',
+            'last_name' => 'Taylor',
+            'category_id' => $category->id,
+            'family_id' => $family->id
+        ]);
+
+        Student::create([
+            'first_name' => 'Lyla-Grace',
+            'last_name' => 'Taylor',
+            'student_number' => 'test1234',
+            'category_id' => $studentCategory->id,
+            'family_id' => $family->id
+        ]);
+
         User::create([
             'first_name' => 'Ben',
             'last_name' => 'Taylor',
             'email' => 'benantonytaylor@gmail.com',
             'password' => Hash::make('password'),
-            'admin' => true
+            'admin' => true,
+            'staff_id' => $staff->id,
+            'family_id' => $family->id,
         ]);
 
         User::create([
@@ -33,9 +70,12 @@ class DatabaseSeeder extends Seeder
             'admin' => true
         ]);
 
-        CateringCompany::create([
-            'name' => 'Claribe',
-            'slug' => 'claribel',
+        $this->call([
+            MenuItemSeeder::class,
+            CategorySeeder::class,
+            MealTypeSeeder::class,
         ]);
+
+
     }
 }

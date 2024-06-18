@@ -7,6 +7,8 @@ use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FamilyGuardianController;
 use App\Http\Controllers\FamilyStudentController;
 use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\MealOrderController;
+use App\Http\Controllers\MealTypeController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\RoleController;
@@ -84,6 +86,14 @@ Route::put('/admin/guardians/{guardian}', [GuardianController::class, 'update'])
 Route::post('/admin/guardians', [GuardianController::class, 'store'])->middleware(['auth', 'verified'])->name('guardian.store');
 Route::delete('/admin/guardians/{guardian}', [GuardianController::class, 'destroy'])->middleware(['auth', 'verified'])->name('guardian.destroy');
 
+Route::get('/admin/meal_types', [MealTypeController::class, 'index'])->middleware(['auth', 'verified'])->name('meal_type.index');
+Route::get('/admin/meal_types/create', [MealTypeController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_type.create');
+Route::get('/admin/meal_types/{meal_type}', [MealTypeController::class, 'show'])->middleware(['auth', 'verified'])->name('meal_type.show');
+Route::get('/admin/meal_types/{meal_type}/edit', [MealTypeController::class, 'edit'])->middleware(['auth', 'verified'])->name('meal_type.edit');
+Route::put('/admin/meal_types/{meal_type}', [MealTypeController::class, 'update'])->middleware(['auth', 'verified'])->name('meal_type.update');
+Route::post('/admin/meal_types', [MealTypeController::class, 'store'])->middleware(['auth', 'verified'])->name('meal_type.store');
+Route::delete('/admin/meal_types/{meal_type}', [MealTypeController::class, 'destroy'])->middleware(['auth', 'verified'])->name('meal_type.destroy');
+
 Route::get('/admin/menus', [MenuController::class, 'index'])->middleware(['auth', 'verified'])->name('menu.index');
 Route::get('/admin/menus/create', [MenuController::class, 'create'])->middleware(['auth', 'verified'])->name('menu.create');
 Route::get('/admin/menus/{menu}', [MenuController::class, 'show'])->middleware(['auth', 'verified'])->name('menu.show');
@@ -91,6 +101,9 @@ Route::get('/admin/menus/{menu}/edit', [MenuController::class, 'edit'])->middlew
 Route::put('/admin/menus/{menu}', [MenuController::class, 'update'])->middleware(['auth', 'verified'])->name('menu.update');
 Route::post('/admin/menus', [MenuController::class, 'store'])->middleware(['auth', 'verified'])->name('menu.store');
 Route::delete('/admin/menus/{menu}', [MenuController::class, 'destroy'])->middleware(['auth', 'verified'])->name('menu.destroy');
+
+Route::get('/admin/menus/{menu}/order', [MealOrderController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_order.create');
+Route::post('/admin/menus/{menu}/order', [MealOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('meal_order.store');
 
 Route::get('/admin/menu_items', [MenuItemController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_item.index');
 Route::get('/admin/menu_items/create', [MenuItemController::class, 'create'])->middleware(['auth', 'verified'])->name('menu_item.create');

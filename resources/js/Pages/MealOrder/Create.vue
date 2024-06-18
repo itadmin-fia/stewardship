@@ -1,0 +1,254 @@
+<script setup>
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import FormFooter from '@/Components/FormFooter.vue';
+import NameInputs from '@/Components/NameInputs.vue';
+import NotificationsSelectionList from '@/Components/NotificationsSelectionList.vue'
+import InputError from '@/Components/InputError.vue';
+import InputLabel from '@/Components/InputLabel.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
+import TextInput from '@/Components/TextInput.vue';
+import Breadcrumbs from '@/Components/Breadcrumbs.vue';
+import { Head, useForm } from '@inertiajs/vue3';
+import { computed, ref, watch, onMounted } from 'vue';
+import { formatDateRange } from '@/helpers/dates'
+import {formatCentsToPesos} from '@/helpers/currency'
+import dayjs from 'dayjs'
+
+const props = defineProps({
+    menu: Object,
+    meal_types: Array,
+    staff: Array,
+    students: Array,
+});
+
+
+
+const dayRows = ref([]);
+
+const form = useForm({
+});
+
+const filteredMenuItems = computed(() => {
+    // return props.menu_items
+    return Object.groupBy(props.menu_items.filter(mi => mi.catering_company_id == form.catering_company_id), ({meat}) => meat)
+})
+
+const setDays = () => {
+
+    let currentDay = dayjs(props.menu.starts_at)
+    let endDay = dayjs(props.menu.ends_at).add(1, 'day')
+    let currentRow = 0
+    dayRows.value.push({days: []})
+    for(let i = 0; i < currentDay.day(); i++)
+    {
+        dayRows.value[currentRow].days.push('')
+    }
+    while(currentDay.isBefore(endDay))
+    {
+        let item = props.menu.selected_menu_items.find(smi => currentDay.isSame(dayjs(smi.date), 'day'))
+        console.log(item)
+        if(item) {
+            dayRows.value[currentRow].days.push({
+                date: currentDay.format('DD/MM/YYYY'),
+                menu_item: item.menu_item,
+                staff: props.staff.map(s => ({
+                    name: `${s.first_name} ${s.last_name}`,
+                    id: s.id,
+                    selected_menu_item_id: item.id,
+                    meal_type_id: ''
+                })),
+                students: props.students.map(s => ({
+                    name: `${s.first_name} ${s.last_name}`,
+                    id: s.id,
+                    selected_menu_item_id: item.id,
+                    meal_type_id: ''
+                }))
+            })
+        } else {
+            dayRows.value[currentRow].days.push("")
+        }
+        
+        if(currentDay.day() == 6)
+        {
+            currentRow++
+            dayRows.value.push({days: []})
+        }
+        currentDay = currentDay.add(1, 'day')
+    }
+}
+
+const totalPrice = computed(() => {
+
+    if(!dayRows.value) {
+        return formatCentsToPesos(0)
+    }
+
+    const price = dayRows.value?.reduce((carry, week) => {
+        carry += week.days.filter(d => d).reduce((day_carry, day) => {
+            day_carry += day.staff.reduce((staff_carry, staff) => {
+                staff_carry = props.meal_types.find(mt => mt.id == staff.meal_type_id)?.price ?? 0
+                return staff_carry
+            }, 0)
+            day_carry += day.students.reduce((student_carry, student) => {
+                student_carry = props.meal_types.find(mt => mt.id == student.meal_type_id)?.price ?? 0
+                return student_carry
+            }, 0)
+
+            return day_carry
+        }, 0)
+        return carry
+    }, 0) ?? 0
+    
+    return formatCentsToPesos(price)
+})
+
+
+const breadcrumbs = [
+    {
+        label: 'Menus',
+        href: route('menu.index')
+    },
+    {
+        label: 'Create',
+        href: ''
+    }
+]
+
+let status = ref('')
+
+const submit = () => {
+    form
+    .transform((data) => ({
+        ...data,
+        meal_orders: dayRows.value.reduce((carry, week) => {    
+        carry = [
+                ...carry,
+                ...week.days.filter(d => d).reduce((day_carry, day) => {
+                    day_carry = [
+                        ...day_carry,
+                        ...day.staff.filter(s => s.meal_type_id).reduce((staff_carry, s) => {
+                            staff_carry.push({
+                                meal_type_id: s.meal_type_id,
+                                orderable_id: s.id,
+                                orderable_type: 'Staff',
+                                selected_menu_item_id: s.selected_menu_item_id
+                            })
+                            return staff_carry
+                        }, []),
+                        ...day.students.filter(s => s.meal_type_id).reduce((student_carry, s) => {
+                            student_carry.push({
+                                meal_type_id: s.meal_type_id,
+                                orderable_id: s.id,
+                                orderable_type: 'Student',
+                                selected_menu_item_id: s.selected_menu_item_id
+                            })
+                            return student_carry
+                        }, [])
+                    ]
+                    return day_carry
+                }, [])
+            ]
+            return carry
+        }, [])
+    }))
+    .post(route('meal_order.store', props.menu.id), {
+        onSuccess: () => {
+            status.value = `Menu successfully created`
+            form.reset()
+            setTimeout(() => status.value = '', 2000)
+        },
+        onError: () => {
+            status.value = `Please correct the errors and try again`
+        }
+    });
+};
+
+onMounted(() => {
+    setDays()
+})
+</script>
+
+<template>
+    <Head title="Menu - Create" />
+
+    <AuthenticatedLayout>
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Create Menu</h2>
+        </template>
+        <div>
+            <Breadcrumbs :breadcrumbs="breadcrumbs" />
+            <div class="py-4 relative">
+                <div class="sm:px-6 lg:px-8">
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8">
+                        
+                        
+                        <form @submit.prevent="submit" class="grid gap-4">
+
+                            <div class="overflow-x-auto">
+                                <table class="table-fixed border-collapse w-full">
+                                    <thead>
+                                        <tr class="bg-secondary-200">
+                                            <th class="p-2 w-56">Sunday</th>
+                                            <th class="p-2 w-56">Monday</th>
+                                            <th class="p-2 w-56">Tuesdau</th>
+                                            <th class="p-2 w-56">Wednesday</th>
+                                            <th class="p-2 w-56">Thursday</th>
+                                            <th class="p-2 w-56">Friday</th>
+                                            <th class="p-2 w-56">Saturday</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="week in dayRows" >
+                                            <td v-for="day in week.days" class="border border-gray-200 align-top" :class="day ? '' : 'bg-gray-100'">
+                                                    <div class="menu_order_day_td" v-if="day" >
+                                                        <div class="grid h-full bg-secondary-50 p-2">
+                                                            <p class="text-sm text-secondary-600">{{ day.date }}</p>
+                                                            <div class="grid">
+                                                                <h3 class="font-bold">{{day.menu_item.name}}</h3>
+                                                                <div class="wysiwyg-content text-xs" v-html="day.menu_item.description"></div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="grid p-2">
+                                                            <div v-for="staff in day.staff" >
+                                                                <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
+                                                            
+                                                                    <select name="" class="text-xs w-full" id="" v-model="staff.meal_type_id">
+                                                                        <option value="">- Select -</option>
+                                                                        <option :value="null">No Meal</option>
+                                                                        <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
+                                                                    </select>
+                                                            </div>
+                                                            <div v-for="student in day.students">
+                                                                <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
+                                                                <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id">
+                                                                    <option value="">- Select -</option>
+                                                                    <option :value="null">No Meal</option>
+                                                                    <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                <div class="bg-gray-100" v-else></div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div class="fixed bottom-8 right-8 bg-white p-8 rounded-md shadow-lg">
+                                    Total Price: <span class="font-bold text-primary-600">{{ totalPrice }}</span>
+                                </div>
+                            </div>
+
+                            <FormFooter 
+                            :cancel_href="route('menu.index')" 
+                            :processing="form.processing" 
+                            primary_label="Create" 
+                            :errors="form.errors" 
+                            :status="status" 
+                            />
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </AuthenticatedLayout>
+</template>

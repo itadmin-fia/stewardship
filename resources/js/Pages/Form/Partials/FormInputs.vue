@@ -31,6 +31,21 @@ const props = defineProps({
                     <InputError class="mt-2" :message="form.errors[input.name]" />
                 </div>
 
+                <div class="flex-1" v-if="input.type == 'number_input'">
+                    <InputLabel :for="input.name" :value="input.label" />
+
+                    <TextInput
+                        :id="input.name"
+                        :name="input.name"
+                        :step="input.step"
+                        type="number"
+                        class="mt-1 block w-full"
+                        v-model.number="form[input.name]"
+                    />
+
+                    <InputError class="mt-2" :message="form.errors[input.name]" />
+                </div>
+
             
                 <div class="flex-1 grid" v-if="input.type == 'select'">
                     <InputLabel :for="input.name" :value="input.label"/>

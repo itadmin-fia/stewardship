@@ -1,0 +1,54 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Category;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class CategorySeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        
+
+        Category::create([
+            'type' => 'staff',
+            'name' => 'Part Time',
+            'code' => 'PT',
+        ]);
+
+        Category::create([
+            'type' => 'staff',
+            'name' => 'Supported Staff',
+            'code' => 'SS',
+        ]);
+
+        Category::create([
+            'type' => 'student',
+            'name' => 'Kindergarten',
+            'code' => 'KG',
+        ]);
+
+        Category::create([
+            'type' => 'student',
+            'name' => 'Elementary School',
+            'code' => 'ES',
+        ]);
+
+        Category::create([
+            'type' => 'student',
+            'name' => 'Middle School',
+            'code' => 'MS',
+        ]);
+
+        Category::create([
+            'type' => 'student',
+            'name' => 'High School',
+            'code' => 'HS',
+        ]);
+    }
+}

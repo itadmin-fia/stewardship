@@ -6,6 +6,7 @@ import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import AdminNav from '@/Components/AdminNav.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
+import ResponsiveNavExpandable from '@/Components/ResponsiveNavExpandable.vue';
 import Footer from './Partials/Footer.vue';
 import Toast from '@/Components/Toast.vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
@@ -138,25 +139,65 @@ const canView = (permission) => {
                     class="md:hidden"
                 >
                     <div class="pt-2 pb-3 space-y-1">
-                        
-                    </div>
-                    <div class="pt-2 pb-3 space-y-1 border-t border-gray-200" v-if="permissions || admin">
                         <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
                             Dashboard
                         </ResponsiveNavLink>
+                    </div>
+                    <ResponsiveNavExpandable 
+                        heading="Catering" 
+                        :active="route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*')"
+                        v-if="permissions || admin">
+                        
+                        <ResponsiveNavLink :href="route('menu.index')" :active="route().current('menu.*')" v-if="canView(permissions?.menu)">
+                            Menus
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('menu_item.index')" :active="route().current('menu_item.*')" v-if="canView(permissions?.menu_item)">
+                            Menu Items
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('meal_type.index')" :active="route().current('meal_type.*')" v-if="canView(permissions?.meal_type)">
+                            Meal Types
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('caterer.index')" :active="route().current('caterer.*')" v-if="canView(permissions?.caterer)">
+                        Caterers
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('catering_company.index')" :active="route().current('catering_company.*')" v-if="canView(permissions?.catering_company)">
+                            Catering Companies
+                        </ResponsiveNavLink>
+                    </ResponsiveNavExpandable>
+                        <ResponsiveNavExpandable 
+                        heading="Authentication" 
+                        :active="route().current('user.*') || route().current('role.*')"
+                        v-if="permissions || admin">
                         <ResponsiveNavLink :href="route('user.index')" :active="route().current('user.*')" v-if="canView(permissions?.user)">
                             Users
                         </ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('role.index')" :active="route().current('role.*')" v-if="canView(permissions?.role)">
                             Roles
                         </ResponsiveNavLink>
+                    </ResponsiveNavExpandable>
+                    <ResponsiveNavExpandable 
+                        heading="People" 
+                        :active="route().current('family.*') || route().current('guardian.*') || route().current('student.*') || route().current('staff.*') || route().current('category.*')"
+                        v-if="permissions || admin">
+                        <ResponsiveNavLink :href="route('family.index')" :active="route().current('family.*')" v-if="canView(permissions?.family)">
+                            Families
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('guardian.index')" :active="route().current('guardian.*')" v-if="canView(permissions?.guardian)">
+                            Guardians
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('staff.index')" :active="route().current('staff.*')" v-if="canView(permissions?.staff)">
+                            Staff
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('student.index')" :active="route().current('student.*')" v-if="canView(permissions?.student)">
+                            Students
+                        </ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('category.index')" :active="route().current('category.*')" v-if="canView(permissions?.category)">
                             Cateogies
                         </ResponsiveNavLink>
-                    </div>
+                    </ResponsiveNavExpandable>
 
                     <!-- Responsive Settings Options -->
-                    <div class="pt-4 pb-1 border-t border-gray-200" v-if="user">
+                    <div class="pt-4 pb-1 border-t border-primary-900" v-if="user">
                         <div class="px-4">
                             <div class="font-medium text-base text-secondary-100">
                                 {{ user.first_name }}
@@ -173,7 +214,7 @@ const canView = (permission) => {
                             </form>
                         </div>
                     </div>
-                    <div class="pt-4 pb-4 border-t border-gray-200" v-else="">
+                    <div class="pt-4 pb-4 border-t border-primary-900" v-else="">
                         <div class="">
                             <ResponsiveNavLink :href="route('login')"> Login </ResponsiveNavLink>
                         </div>

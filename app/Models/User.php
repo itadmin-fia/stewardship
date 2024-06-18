@@ -67,6 +67,21 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
+    public function staff(): BelongsTo
+    {
+        return $this->belongsTo(Staff::class);
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function guardian(): BelongsTo
+    {
+        return $this->belongsTo(Guardian::class);
+    }
+
     public function addRole($role_id)
     {
         $this->update([

@@ -62,7 +62,7 @@ const setSort = (newSort) => {
 
 const breadcrumbs = [
     {
-        label: 'Students',
+        label: 'Staff',
         href: ''
     },
 ]
@@ -71,12 +71,12 @@ const breadcrumbs = [
 </script>
 
 <template>
-    <Head title="Students" />
+    <Head title="Staff" />
 
     <AuthenticatedLayout>
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
-                Students
+                Staff
                 <CreateButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['staff'] ?? 0" :href="route('staff.create')" />
             </h2>
         </template>

@@ -24,7 +24,7 @@ const containerClasses = computed(() =>
 
 <template>
     <div class="">
-        <div @click="expanded = !expanded" class="cursor-pointer flex gap-4 justify-between items-center" :class="headingClasses">
+        <div @click="expanded = !expanded" class="cursor-pointer flex gap-4 justify-between items-center uppercase text-xs" :class="headingClasses">
             <span>{{ heading }}</span>
             <span>
                 <ChevronDownIcon class="h-4 w-4 text-secondary-800" v-if="!expanded"/>
