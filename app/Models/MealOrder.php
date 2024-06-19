@@ -12,6 +12,13 @@ class MealOrder extends Model
 {
     use HasFactory, HasFamily;
 
+    protected function casts(): array
+    {
+        return [
+            'supplied' => 'boolean',
+        ];
+    }
+
     protected $guarded = [];
 
     public function orderable(): MorphTo

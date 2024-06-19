@@ -13,6 +13,11 @@ class Guardian extends Model
 
     protected $guarded = [];
 
+    public function user()
+    {
+        return $this->hasOne(User::class);
+    }
+
     // public function students(): BelongsToMany
     // {
     //     return $this->belongsToMany(User::class, 'student_guardians', 'guardian_id', 'student_id' );

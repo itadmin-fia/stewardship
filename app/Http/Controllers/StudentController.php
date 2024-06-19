@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Family;
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
@@ -58,14 +60,33 @@ class StudentController extends Controller
             'last_name' => 'required',
             'category_id' => 'required',
             'student_number' => 'required|string|max:255|unique:'.Student::class,
+            'email' => 'required_if_accepted:user|nullable|string|email|max:255|unique:'.User::class,
+            'family_id' => 'required_if_declined:new_family'
         ]);
+
+        $family = $request->new_family 
+            ? Family::create(['name' => $request->last_name])
+            : Family::find($request->family_id);
         
         $student = Student::create([
             'student_number' => $request->student_number,
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'category_id' => $request->category_id,
+            'family_id' => $family->id,
         ]);
+
+        if($request->user)
+        {
+            User::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'email' => $request->email,
+                'password' => $this->generateHashedPassword(),
+                'family_id' => $family->id,
+                'guardian_id' => $guardian->id,
+            ]);
+        }
 
         $request->session()->flash('success', "{$student->first_name} was created");
         
@@ -78,7 +99,7 @@ class StudentController extends Controller
     public function show(Student $student)
     {
         return Inertia::render('Student/Show', [
-            'student' => $student->load('category:id,name,code', 'family:id,name', 'family.students:id,first_name,family_id', 'family.guardians:id,first_name,family_id')
+            'student' => $student->load('category:id,name,code', 'family:id,name', 'family.students:id,first_name,last_name,family_id', 'family.guardians:id,first_name,last_name,family_id')
         ]);
     }
 
@@ -88,7 +109,7 @@ class StudentController extends Controller
     public function edit(Student $student)
     {   
         return Inertia::render('Student/Edit', [
-            'student' => $student,
+            'student' => $student->load('user'),
             'categories' => fn() => Category::where('type', 'student')->select('id', 'name', 'code')->get(),
         ]);
     }
@@ -108,6 +129,7 @@ class StudentController extends Controller
                 'max:255',
                 Rule::unique('students')->ignore($student->id),
             ],
+            'email' => 'required_if_accepted:user|nullable|string|email|max:255|unique:'.User::class,
         ]);
         
         $student->update([
@@ -116,6 +138,18 @@ class StudentController extends Controller
             'student_number' => $request->student_number,
             'category_id' => $request->category_id,
         ]);
+
+        if($request->user)
+        {
+            User::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'email' => $request->email,
+                'password' => $this->generateHashedPassword(),
+                'family_id' => $student->family_id,
+                'guardian_id' => $student->id,
+            ]);
+        }
 
         $request->session()->flash('success', "{$student->first_name}'s record was updated");
 
@@ -134,5 +168,13 @@ class StudentController extends Controller
         $request->session()->flash('success', "Student {$first_name} was deleted");
         
         return to_route('student.index');
+    }
+
+    protected function generateHashedPassword()
+    {
+        $random = str_shuffle('abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ234567890!$%^&!$%^&');
+        $password = substr($random, 0, 10);
+
+        return Hash::make($password);
     }
 }

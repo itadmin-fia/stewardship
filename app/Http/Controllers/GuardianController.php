@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Family;
 use App\Models\Guardian;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
@@ -52,13 +54,32 @@ class GuardianController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'relationship' => 'required|string|max:255',
+            'email' => 'required_if_accepted:user|nullable|string|email|max:255|unique:'.User::class,
+            'family_id' => 'required_if_declined:new_family'
         ]);
+
+        $family = $request->new_family 
+            ? Family::create(['name' => $request->last_name])
+            : Family::find($request->family_id);
         
         $guardian = Guardian::create([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'relationship' => $request->relationship,
+            'family_id' => $family->id,
         ]);
+
+        if($request->user)
+        {
+            User::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'email' => $request->email,
+                'password' => $this->generateHashedPassword(),
+                'family_id' => $family->id,
+                'guardian_id' => $guardian->id,
+            ]);
+        }
 
         $request->session()->flash('success', "{$guardian->first_name} was created");
         
@@ -71,7 +92,7 @@ class GuardianController extends Controller
     public function show(Guardian $guardian)
     {
         return Inertia::render('Guardian/Show', [
-            'guardian' => $guardian->load('family:id,name', 'family.guardians:id,first_name,family_id', 'family.students:id,first_name,family_id')
+            'guardian' => $guardian->load('family:id,name', 'family.guardians:id,first_name,last_name,family_id', 'family.students:id,first_name,last_name,family_id')
         ]);
     }
 
@@ -81,7 +102,7 @@ class GuardianController extends Controller
     public function edit(Guardian $guardian)
     {   
         return Inertia::render('Guardian/Edit', [
-            'guardian' => $guardian,
+            'guardian' => $guardian->load('user'),
         ]);
     }
 
@@ -98,6 +119,7 @@ class GuardianController extends Controller
                 'string',
                 'max:255'
             ],
+            'email' => 'required_if_accepted:user|nullable|string|email|max:255|unique:'.User::class,
         ]);
         
         $guardian->update([
@@ -105,6 +127,18 @@ class GuardianController extends Controller
             'last_name' => $request->last_name,
             'relationship' => $request->relationship,
         ]);
+
+        if($request->user)
+        {
+            User::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'email' => $request->email,
+                'password' => $this->generateHashedPassword(),
+                'family_id' => $guardian->family_id,
+                'guardian_id' => $guardian->id,
+            ]);
+        }
 
         $request->session()->flash('success', "{$guardian->first_name}'s record was updated");
 
@@ -123,5 +157,13 @@ class GuardianController extends Controller
         $request->session()->flash('success', "Guardian {$first_name} was deleted");
         
         return to_route('guardian.index');
+    }
+
+    protected function generateHashedPassword()
+    {
+        $random = str_shuffle('abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ234567890!$%^&!$%^&');
+        $password = substr($random, 0, 10);
+
+        return Hash::make($password);
     }
 }

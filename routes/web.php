@@ -17,6 +17,7 @@ use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserMealOrderController;
+use App\Models\Family;
 use App\Models\Guardian;
 use App\Models\Student;
 use Illuminate\Foundation\Application;
@@ -172,3 +173,12 @@ Route::post('admin/lists/students', function(Request $request) {
     ], 200);
 
 })->middleware('auth')->name('student.list');
+
+Route::post('admin/lists/families', function(Request $request) {
+
+    return response()->json([
+        'items' => Family::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
+        ->select('id', 'name')->get()
+    ], 200);
+
+})->middleware('auth')->name('family.list');

@@ -72,7 +72,7 @@ class UserController extends Controller
             'last_name' => 'required',
             'email' => 'required|string|email|max:255|unique:'.User::class,
             'guardian_relationship' => 'required_if_accepted:guardian',
-            'student_number' => 'required_if_accepted:student',
+            'student_number' => 'required_if_accepted:student|string|max:255|unique:'.Student::class,
             'student_category_id' => 'required_if_accepted:student',
             'staff_category_id' => 'required_if_accepted:staff'
         ]);
@@ -128,7 +128,7 @@ class UserController extends Controller
     public function show(User $user)
     {
         return Inertia::render('User/Show', [
-            'user' => $user->load('role:id,name', 'notifications', 'family:id,name', 'family.guardians:id,first_name,family_id', 'family.students:id,first_name,family_id')
+            'user' => $user->load('role:id,name', 'notifications', 'family:id,name', 'family.guardians:id,first_name,last_name,family_id', 'family.students:id,first_name,last_name,family_id')
         ]);
     }
 
@@ -138,11 +138,10 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $notifications = Notification::select('id', 'name')->orderBy('name', 'asc')->get();
-        $roles = Role::select('id', 'name')->orderBy('name', 'asc')->get();
         
         return Inertia::render('User/Edit', [
             'user' => $user->load('notifications'),
-            'roles' => fn() => Role::select('id', 'name')->get(),
+            'roles' => fn() => Role::select('id', 'name')->orderBy('name', 'asc')->get(),
             'notifications' => $notifications,
             'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
         ]);
@@ -162,14 +161,46 @@ class UserController extends Controller
                 'email',
                 'max:255',
                 Rule::unique('users')->ignore($user->id),
+            'guardian_relationship' => 'required_if_accepted:guardian',
+            'student_number' => 'required_if_accepted:student|string|max:255|unique:'.Student::class,
+            'student_category_id' => 'required_if_accepted:student',
+            'staff_category_id' => 'required_if_accepted:staff'
             ],
         ]);
+
+        $family = $user->family ?? $request->student || $request->guardian ? Family::create(['name' => $request->last_name]) : null;
+
+        $staff = $user->staff ?? $request->staff ? Staff::create([
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'category_id' => $request->staff_category_id,
+            'family_id' => $family?->id,
+        ]) : null;
+
+        $student = $user->student ?? $request->student ? Student::create([
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'student_number' => $request->student_number,
+            'category_id' => $request->student_category_id,
+            'family_id' => $family?->id,
+        ]) : null;
+
+        $guardian = $user->guardian ?? $request->guardian ? Guardian::create([
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'relationship' => $request->guardian_relationship,
+            'family_id' => $family?->id,
+        ]) : null;
         
         $user->update([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'email' => $request->email,
             'role_id' => $request->role_id,
+            'family_id' => $family?->id,
+            'staff_id' => $staff?->id,
+            'student_id' => $student?->id,
+            'guardian_id' => $guardian?->id,
         ]);
 
         $user->notifications()->sync($request->notifications);

@@ -7,6 +7,7 @@ use App\Models\MealType;
 use App\Models\Menu;
 use App\Models\SelectedMenuItem;
 use App\Models\User;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -21,24 +22,13 @@ class UserMealOrderController extends Controller
      */
     public function index(Request $request, $date)
     {
-        $selectedMenuItem = null;
-        
-
-        if(Auth::user()->family_id)
-        {
-            $selectedMenuItem = SelectedMenuItem::whereDate('date', $date)
+        $selectedMenuItem = SelectedMenuItem::whereDate('date', $date)
             ->with('menu.cateringCompany')
             ->with('menuItem')
+            ->whereHas('mealOrders', fn($q) => $q->where('family_id', Auth::user()->family_id))
             ->with('mealOrders.orderable', 'mealOrders.mealType')
             ->first();
-        }
-        else
-        {
 
-        }
-        
-        
-        
         return Inertia::render('UserMealOrder/Index', [
             'selected_menu_item' => $selectedMenuItem,
         ]);

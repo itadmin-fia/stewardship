@@ -6,6 +6,8 @@ import NotificationsSelectionList from '@/Components/NotificationsSelectionList.
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import FindFamily from '@/Components/FindFamily.vue'
+import Checkbox from '@/Components/Checkbox.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
@@ -16,6 +18,10 @@ const form = useForm({
     first_name: '',
     last_name: '',
     relationship: '',
+    user: false,
+    email: '',
+    new_family: true,
+    family_id: ''
 });
 
 const breadcrumbs = [
@@ -82,6 +88,33 @@ const submit = () => {
                                 />
 
                                 <InputError class="mt-2" :message="form.errors.relationship" />
+                            </div>
+
+                            
+                            <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100">
+                                <Checkbox v-model:checked="form.new_family" label="New Family" />
+                                <div v-if="!form.new_family">
+                                    <FindFamily :form="form"/>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100">
+                                <Checkbox v-model:checked="form.user" label="User" />
+                                <div class="flex gap-4 flex-col md:flex-row" v-if="form.user">
+                                    <div class="flex-1">
+                                        <InputLabel for="email" value="Email" />
+
+                                        <TextInput
+                                            id="email"
+                                            name="email"
+                                            type="email"
+                                            class="mt-1 block w-full"
+                                            v-model="form.email"
+                                        />
+
+                                        <InputError class="mt-2" :message="form.errors.email" />
+                                    </div>
+                                </div>
                             </div>
 
                             <FormFooter 

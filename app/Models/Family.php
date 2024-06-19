@@ -26,4 +26,9 @@ class Family extends Model
     {
         return $this->hasMany(Staff::class);
     }
+
+    public function users()
+    {
+        return $this->hasMany(User::class);
+    }
 }

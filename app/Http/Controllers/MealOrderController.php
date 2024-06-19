@@ -87,12 +87,13 @@ class MealOrderController extends Controller
                 'meal_type_id' => $meal_order['meal_type_id'],
                 'orderable_id' => $meal_order['orderable_id'],
                 'orderable_type' => "App\\Models\\" . $meal_order['orderable_type'],
+                'supplied' => false,
             ]);
         }
 
         $request->session()->flash('success', "Your Meal order was created");
         
-        return to_route('meal.index');
+        return to_route('dashboard');
     }
 
     /**

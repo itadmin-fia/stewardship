@@ -8,6 +8,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
+import Checkbox from '@/Components/Checkbox.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { formatDateRange } from '@/helpers/dates'
@@ -21,11 +22,12 @@ const props = defineProps({
 
 
 const dayRows = ref([]);
+const disableWeekends = ref(true)
 
 const form = useForm({
     starts_at: new Date(),
     ends_at: new Date(),
-    catering_company_id: '',
+    catering_company_id: props.catering_companies.length == 1 ? props.catering_companies[0].id : '',
 });
 
 const filteredMenuItems = computed(() => {
@@ -37,6 +39,10 @@ let menu_date = ref()
 watch(menu_date, () => {
     form.starts_at = menu_date?.value?.[0]
     form.ends_at = menu_date?.value?.[1]
+    dayRows.value = []
+    setDays()
+})
+watch(disableWeekends, () => {
     dayRows.value = []
     setDays()
 })
@@ -56,11 +62,18 @@ const setDays = () => {
     }
     while(currentDay.isBefore(endDay))
     {
-        dayRows.value[currentRow].days.push({
-            date: currentDay.format('DD/MM/YYYY'),
-            save_date: currentDay.format('YYYY-MM-DD'),
-            menu_item_id: ''
-        })
+        if(([1,2,3,4,5].includes(currentDay.day()) || !disableWeekends.value))
+        {
+            dayRows.value[currentRow].days.push({
+                date: currentDay.format('DD/MM/YYYY'),
+                save_date: currentDay.format('YYYY-MM-DD'),
+                menu_item_id: ''
+            })
+        } else {
+            dayRows.value[currentRow].days.push({
+                
+            })
+        }
         
         if(currentDay.day() == 6)
         {
@@ -141,6 +154,10 @@ const submit = () => {
                                 <VueDatePicker  range v-model="menu_date" :format="formatDateRange" :teleport="true" input-class-name="input" id="menu_date" />
                             </div>
 
+                            <div>
+                                <Checkbox v-model:checked="disableWeekends" label="Disable Weekends" />
+                            </div>
+
                             <div class="overflow-x-auto">
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
@@ -156,8 +173,8 @@ const submit = () => {
                                     </thead>
                                     <tbody>
                                         <tr v-for="week in dayRows" >
-                                            <td v-for="day in week.days" class="border border-gray-300 p-2" :class="day && day.menu_item_id ? '' : 'bg-gray-200'">
-                                                <div class="grid gap-2" v-if="day">
+                                            <td v-for="day in week.days" class="" :class="day && day.menu_item_id ? '' : 'bg-gray-200'">
+                                                <div class="grid gap-2 border border-gray-300 p-2" v-if="day?.date">
                                                     <h4 class="font-bold text-xs">{{ day.date }}</h4>
                                                     <div class="grid">
                                                         <select name="" class="text-xs w-full" id="" v-model="day.menu_item_id">

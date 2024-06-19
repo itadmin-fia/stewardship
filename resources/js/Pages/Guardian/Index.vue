@@ -107,9 +107,7 @@ const breadcrumbs = [
                                     <td class="px-2 py-1">
                                        
                                     </td>
-                                    
-                                    
-                                    <td></td>
+
                                 </tr>
                             </template>
 

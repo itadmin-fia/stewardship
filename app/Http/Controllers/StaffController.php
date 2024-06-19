@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Family;
 use App\Models\Staff;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
@@ -56,13 +58,32 @@ class StaffController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'category_id' => 'required',
+            'email' => 'required_if_accepted:user|nullable|string|email|max:255|unique:'.User::class,
+            'family_id' => 'required_if_declined:new_family'
         ]);
+
+        $family = $request->new_family 
+            ? Family::create(['name' => $request->last_name])
+            : Family::find($request->family_id);
         
         $staff = Staff::create([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'category_id' => $request->category_id,
+            'family_id' => $family->id,
         ]);
+
+        if($request->user)
+        {
+            User::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'email' => $request->email,
+                'password' => $this->generateHashedPassword(),
+                'staff_id' => $staff->id,
+                'family_id' => $staff->family_id,
+            ]);
+        }
 
         $request->session()->flash('success', "{$staff->first_name} was created");
         
@@ -85,7 +106,7 @@ class StaffController extends Controller
     public function edit(Staff $staff)
     {   
         return Inertia::render('Staff/Edit', [
-            'staff' => $staff,
+            'staff' => $staff->load('user'),
             'categories' => fn() => Category::where('type', 'staff')->select('id', 'name', 'code')->get(),
         ]);
     }
@@ -99,6 +120,7 @@ class StaffController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'category_id' => 'required',
+            'email' => 'required_if_accepted:user|nullable|string|email|max:255|unique:'.User::class,
         ]);
         
         $staff->update([
@@ -106,6 +128,18 @@ class StaffController extends Controller
             'last_name' => $request->last_name,
             'category_id' => $request->category_id,
         ]);
+
+        if($request->user)
+        {
+            User::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'email' => $request->email,
+                'password' => $this->generateHashedPassword(),
+                'family_id' => $staff->family_id,
+                'guardian_id' => $staff->id,
+            ]);
+        }
 
         $request->session()->flash('success', "{$staff->first_name}'s record was updated");
 
@@ -124,5 +158,13 @@ class StaffController extends Controller
         $request->session()->flash('success', "Staff {$first_name} was deleted");
         
         return to_route('staff.index');
+    }
+
+    protected function generateHashedPassword()
+    {
+        $random = str_shuffle('abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ234567890!$%^&!$%^&');
+        $password = substr($random, 0, 10);
+
+        return Hash::make($password);
     }
 }

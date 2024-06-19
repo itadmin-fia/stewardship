@@ -75,7 +75,7 @@ const breadcrumbs = [
                                     </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <Link :href="route('guardian.edit', guardians.id)" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
+                                            <Link :href="route('guardian.edit', guardian.id)" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
                                             <DeleteButton :heading="`Remove ${guardian.first_name} ${guardian.last_name} from Family`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['family'] ?? 0" :href="route('family.guardian.destroy', [family.id, guardian.id])" /> 
                                         </span>
                                     </td>
