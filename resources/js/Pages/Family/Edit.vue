@@ -18,6 +18,7 @@ const props = defineProps({
 const form = useForm({
     id: props.family.id,
     name: props.family.name,
+    code: props.family.code,
     guardians: props.family.guardians ?? []
 });
 
@@ -78,6 +79,23 @@ const submit = () => {
                                 />
 
                                 <InputError class="mt-2" :message="form.errors.name" />
+                            </div>
+
+                            <div>
+                                <InputLabel for="code" value="Code" />
+
+                                <TextInput
+                                    id="code"
+                                    name="code"
+                                    type="text"
+                                    class="mt-1 block w-full"
+                                    v-model="form.code"
+                                    required
+                                    autofocus
+                                    autocomplete="code"
+                                />
+
+                                <InputError class="mt-2" :message="form.errors.code" />
                             </div>
 
                             <FormFooter 

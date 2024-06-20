@@ -35,6 +35,7 @@ class RoleController extends Controller
      */
     public function create()
     {
+        // dd(Role::PERMISSIONS);
         return Inertia::render('Role/Create', [
             'permissions' => Role::PERMISSIONS
         ]);
@@ -63,7 +64,8 @@ class RoleController extends Controller
     public function show(Role $role)
     {
         return Inertia::render('Role/Show', [
-            'role' => $role->load('users:role_id,id,first_name,last_name')
+            'role' => $role->load('users:role_id,id,first_name,last_name'),
+            'permissions' => Role::PERMISSIONS
         ]);
     }
 

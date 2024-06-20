@@ -69,7 +69,7 @@ class MenuController extends Controller
         
         $request->session()->flash('success', "Menu was created");
         
-        return to_route('menu.create');
+        return to_route('menu.index');
     }
 
     /**

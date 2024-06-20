@@ -11,16 +11,22 @@ class Role extends Model
     use HasFactory;
 
     const PERMISSIONS = [
-        'student',
-        'staff',
-        'categories',
-        'caterer',
-        'catering_company',
-        'family',
-        'menu_item',
-        'menu',
-        'role',
-        'user',
+        'authentication' => [
+            'role',
+            'user',
+        ],
+        'catering' => [
+            'menu_item',
+            'menu',
+            'caterer',
+            'catering_company',
+        ],
+        'people' => [
+            'student',
+            'staff',
+            'categories',
+            'family',
+        ]
     ];
 
     protected $guarded = [];

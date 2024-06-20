@@ -23,6 +23,7 @@ class FamilyController extends Controller
         $sort_direction = $request->input('sort_direction', 'asc');
         
         $families = Family::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
+            ->when($request->filled('code'), fn($q) => $q->where('code', 'LIKE', '%' . $request->code . '%'))
             ->with('students:id,first_name,last_name,student_number,family_id', 'guardians:id,first_name,last_name,family_id')
             ->orderBy($sort, $sort_direction)
             ->paginate(30);
@@ -52,6 +53,7 @@ class FamilyController extends Controller
         
         Family::create([
             'name' => $request->name,
+            'code' => $request->code,
         ]);
         
         return to_route('family.create');
@@ -93,6 +95,7 @@ class FamilyController extends Controller
         
         $family->update([
             'name' => $request->name,
+            'code' => $request->code,
         ]);
 
         return to_route('family.index');

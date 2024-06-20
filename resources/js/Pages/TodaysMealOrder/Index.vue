@@ -1,0 +1,151 @@
+<script setup>
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import Breadcrumbs from '@/Components/Breadcrumbs.vue';
+import CreateButton from '@/Components/CreateButton.vue';
+import EditButton from '@/Components/EditButton.vue';
+import DeleteButton from '@/Components/DeleteButton.vue';
+import { Head, useForm } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
+import { computed, onMounted, ref, watch } from 'vue';
+import { router } from '@inertiajs/vue3'
+import throttle from 'lodash/throttle'
+import Table from '@/Components/Table.vue';
+import TH from '@/Components/TH.vue';
+import { formatDate, formatDateForUrlParameter } from '@/helpers/dates'
+import {formatCentsToPesos} from '@/helpers/currency'
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
+import dayjs from 'dayjs';
+
+const props = defineProps({
+    selected_menu_item: Object,
+});
+
+const form = useForm({});
+const today = dayjs().format('YYYY-MM-DD')
+let date = ref(dayjs().format('YYYY-MM-DD'))
+
+const mealOrders = computed(() => {
+    return props.selected_menu_item.meal_orders.sort((a, b) => {
+        if (`${a.orderable.first_name} ${a.orderable.last_name}` < `${b.orderable.first_name} ${b.orderable.last_name}`) {
+            return -1;
+        }
+        if (`${a.orderable.first_name} ${a.orderable.last_name}` > `${b.orderable.first_name} ${b.orderable.last_name}`) {
+            return 1;
+        }
+        return 0;
+    })
+})
+
+const breadcrumbs = [
+    {
+        label: 'Today\'s Meal Orders',
+        href: ''
+    },
+]
+
+let status = ref('')
+
+const supply = (order) => {
+    form.transform((data) => ({
+        date: date.value
+    })).post(route('meal_order.supply', order.id), {preserveScroll: true})
+};
+
+const unsupply = (order) => {
+    form.transform((data) => ({
+        date: date.value
+    })).delete(route('meal_order.unsupply', order.id), {preserveScroll: true})
+};
+
+</script>
+
+<template>
+    <Head title="Today's Meal Orders" />
+
+    <AuthenticatedLayout>
+        <template #header>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
+                Today's Meal Orders
+                
+            </h2>
+        </template>
+        <div>
+            <Breadcrumbs :breadcrumbs="breadcrumbs" />
+
+            <div class="py-4" v-if="!selected_menu_item?.menu_item">
+                <div class="sm:px-6 lg:px-8">
+                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid" >
+                        <p class="text-center">There are no meal orders for today</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="py-4">
+                <div class="sm:px-6 lg:px-8">
+                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-2" v-if="selected_menu_item?.menu_item">
+                        <h3 class="font-bold">{{ selected_menu_item.menu_item.name }}</h3>
+                        <div class="wysiwyg-content" v-html="selected_menu_item.menu_item.description">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="py-4">
+                <div class="sm:px-6 lg:px-8">
+                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-2" v-if="selected_menu_item?.menu_item">
+                        <h3 class="uppercase text-xs font-bold text-primary-500 flex justify-between items-center">
+                            Unsupplied
+                        </h3>
+                        <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4">
+                            <Table  :loading="false" :columns="3" :items_length="selected_menu_item.meal_orders.length">
+                            <template v-slot:head>
+                                <tr class="border-b-2 border-gray-800">
+                                    <TH heading="Name" width="w-44"></TH>
+                                    <TH heading="Meal Type" width="w-44"></TH>
+                                </tr>
+                            </template>
+
+                                <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => !o.supplied)">
+                                    <td class="p-2 text-left">
+                                        {{ order.orderable.first_name }} {{ order.orderable.last_name }}
+                                    </td>
+                                    <td class="p-2 text-left">{{ order.meal_type.name }}</td>
+                                    <td class="p-2 text-left"><button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="supply(order)">Supply</button></td>
+                                </tr>
+                                
+
+                            </Table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="py-4">
+                <div class="sm:px-6 lg:px-8">
+                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-2" v-if="selected_menu_item?.menu_item">
+                        <h3 class="uppercase text-xs font-bold text-primary-500 flex justify-between items-center">
+                            Supplied
+                        </h3>
+                        <div v-if="selected_menu_item?.meal_orders?.length">
+                            <Table  :loading="false" :columns="3" :items_length="selected_menu_item.meal_orders.length">
+                            <template v-slot:head>
+                                <tr class="border-b-2 border-gray-800">
+                                    <TH heading="Name" width="w-44"></TH>
+                                    <TH heading="Meal Type" width="w-44"></TH>
+                                </tr>
+                            </template>
+
+                                <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => o.supplied)">
+                                    <td class="p-2 text-left">
+                                        {{ order.orderable.first_name }} {{ order.orderable.last_name }}
+                                    </td>
+                                    <td class="p-2 text-left">{{ order.meal_type.name }}</td>
+                                    <td class="p-2 text-left"><button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unsupply(order)">Unsupply</button></td>
+                                </tr>
+                            </Table>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </AuthenticatedLayout>
+</template>

@@ -97,10 +97,10 @@ const breadcrumbs = [
                         <Table  :loading="loading" :columns="5" :items_length="users.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="first_name" @setSort="setSort" width="w-48">
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="first_name" @setSort="setSort" width="w-56">
                                         
                                     </SortableTH>
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Email" sort_label="email" @setSort="setSort" width="w-48">
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Email" sort_label="email" @setSort="setSort" width="w-64">
                                         
                                     </SortableTH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Role" sort_label="role_name" @setSort="setSort" width="w-48">

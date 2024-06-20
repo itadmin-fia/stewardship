@@ -7,6 +7,7 @@ use App\Models\MealType;
 use App\Models\Menu;
 use App\Models\SelectedMenuItem;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,6 +23,11 @@ class UserMealOrderController extends Controller
      */
     public function index(Request $request, $date)
     {
+        $startOfMonth = Carbon::parse($date)->startOfMonth()->startOfDay();
+        $endOfMonth = Carbon::parse($date)->endOfMonth()->endOfDay();
+
+        $selectedMenuItems = SelectedMenuItem::whereBetween('date', [$startOfMonth, $endOfMonth])->get();
+        
         $selectedMenuItem = SelectedMenuItem::whereDate('date', $date)
             ->with('menu.cateringCompany')
             ->with('menuItem')
@@ -31,6 +37,7 @@ class UserMealOrderController extends Controller
 
         return Inertia::render('UserMealOrder/Index', [
             'selected_menu_item' => $selectedMenuItem,
+            'selected_menu_items' => $selectedMenuItems,
         ]);
     }
 

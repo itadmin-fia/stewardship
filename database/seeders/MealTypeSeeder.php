@@ -14,31 +14,31 @@ class MealTypeSeeder extends Seeder
     public function run(): void
     {
         MealType::create([
-            'name' => 'Regular ES',
-            'code' => 'ES',
+            'name' => 'Elementary Regular',
+            'code' => 'ER',
             'price' => 15500,
-            'cost' => 12000,
-        ]);
-
-        MealType::create([
-            'name' => 'Regular MS/HS',
-            'code' => 'R',
-            'price' => 20000,
             'cost' => 15000,
         ]);
 
         MealType::create([
-            'name' => 'Hearty ES',
+            'name' => 'Elementary Hardy',
             'code' => 'EH',
-            'price' => 18000,
-            'cost' => 15000,
+            'price' => 20000,
+            'cost' => 18000,
         ]);
 
         MealType::create([
-            'name' => 'Hearty MS/HS',
+            'name' => 'Regular',
+            'code' => 'R',
+            'price' => 18000,
+            'cost' => 20000,
+        ]);
+
+        MealType::create([
+            'name' => 'Hardy',
             'code' => 'H',
             'price' => 23000,
-            'cost' => 15000,
+            'cost' => 23000,
         ]);
     }
 }

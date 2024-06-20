@@ -19,6 +19,7 @@ defineProps({
 });
 
 let name = ref('')
+let code = ref('')
 let sort = ref('name')
 let sort_direction = ref('asc')
 const loading = ref(false)
@@ -29,6 +30,7 @@ const getRecords = () => {
     router.get(route('family.index'), { 
         only: ['families'],
         name: name.value, 
+        code: code.value, 
         sort: sort.value, 
         sort_direction: sort_direction.value 
     }, {
@@ -84,6 +86,11 @@ const breadcrumbs = [
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="name" @setSort="setSort" width="w-64">
                                         
                                     </SortableTH>
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Code" sort_label="code" @setSort="setSort" width="w-64">
+                                        
+                                    </SortableTH>
+                                    <TH heading="" width="w-44">Guardians</TH>
+                                    <TH heading="" width="w-44">Students</TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
                                 <tr class="bg-gray-200">
@@ -96,8 +103,17 @@ const breadcrumbs = [
                                             placeholder="Search"
                                         />
                                     </td>
-                                    <td class="px-2 py-1">Guardians</td>
-                                    <td class="px-2 py-1">Students</td>
+                                    <td class="px-2 py-1">
+                                        <input
+                                            id="code"
+                                            type="text"
+                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                                            v-model="code"
+                                            placeholder="Search"
+                                        />
+                                    </td>
+                                    <td class="px-2 py-1"></td>
+                                    <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
                                 </tr>
                             </template>
@@ -109,16 +125,19 @@ const breadcrumbs = [
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left">
+                                        {{ family.code }}
+                                    </td>
+                                    <td class="p-2 text-left">
                                         <div class="grid gap-4">
                                             <Link :href="route('guardian.show', guardian.id)" v-for="guardian in family.guardians">
-                                                {{ guardian.name }}
+                                                {{ guardian.first_name }} {{ guardian.last_name }}
                                             </Link>
                                         </div>
                                     </td>
                                     <td class="p-2 text-left">
                                         <div class="grid gap-4">
                                             <Link :href="route('student.show', student.id)" v-for="student in family.students">
-                                                {{ student.name }}
+                                                {{ student.first_name }} {{ student.last_name }}
                                             </Link>
                                         </div>
                                     </td>

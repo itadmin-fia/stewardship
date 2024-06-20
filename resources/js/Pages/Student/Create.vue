@@ -16,6 +16,7 @@ import { ref } from 'vue';
 
 defineProps({
     categories: Array,
+    meal_types: Array,
 });
 
 const form = useForm({
@@ -26,7 +27,8 @@ const form = useForm({
     user: false,
     email: '',
     new_family: true,
-    family_id: ''
+    family_id: '',
+    meal_type_id: '',
 });
 
 const breadcrumbs = [
@@ -103,6 +105,15 @@ const submit = () => {
                                     </select>
                                 </div>
                             </div>
+
+                            <div class="grid">
+                                <InputLabel for="meal_type_id" value="Default Meal Type"/>
+                                <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="meal_type_id" id="meal_type_id" v-model.number="form.meal_type_id">
+                                    <option value="">- Select -</option>
+                                    <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ meal_type.code }}</option>
+                                </select>
+                            </div>
+
                             <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100">
                                 <Checkbox v-model:checked="form.new_family" label="New Family" />
                                 <div v-if="!form.new_family">

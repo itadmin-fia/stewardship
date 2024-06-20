@@ -32,7 +32,10 @@ const form = useForm({
 
 const filteredMenuItems = computed(() => {
     // return props.menu_items
-    return Object.groupBy(props.menu_items.filter(mi => mi.catering_company_id == form.catering_company_id), ({meat}) => meat)
+    return props.menu_items.filter(mi => mi.catering_company_id == form.catering_company_id)
+})
+const groupedFilteredMenuItems = computed(() => {
+    return Object.groupBy(filteredMenuItems.value, ({meat}) => meat)
 })
 
 let menu_date = ref()
@@ -104,7 +107,7 @@ const submit = () => {
         menu_items: dayRows.value.reduce((carry, week) => {
             carry = [
                 ...carry,
-                ...week.days.filter(d => d.menu_item_id).map(d => ({
+                ...week.days.filter(d => d?.menu_item_id).map(d => ({
                     date: d.save_date,
                     menu_item_id: d.menu_item_id
                 }))
@@ -123,6 +126,25 @@ const submit = () => {
         }
     });
 };
+
+const allowRepeats = ref(false)
+
+const randomSelect = () => {
+    let totalItems = filteredMenuItems.value.map(mi => mi.id)
+    dayRows.value.forEach(week => {
+        week?.days?.filter(d => d.hasOwnProperty('menu_item_id'))?.forEach(day => {
+            const index = Math.floor(Math.random() * totalItems.length)
+            day.menu_item_id = totalItems[index]
+            if(!allowRepeats.value)
+            {
+                totalItems.splice(index,1)
+            } 
+            if(totalItems.length == 0) {
+                totalItems = filteredMenuItems.value.map(mi => mi.id)
+            }
+        })
+    })
+}
 </script>
 
 <template>
@@ -148,27 +170,35 @@ const submit = () => {
                                     <option :value="catering_company.id" v-for="catering_company in catering_companies">{{ catering_company.name }}</option>
                                 </select>
                             </div>
-
-                            <div>
-                                <InputLabel for="menu_date" value="Menu Date Range" class="mb-1" />
-                                <VueDatePicker  range v-model="menu_date" :format="formatDateRange" :teleport="true" input-class-name="input" id="menu_date" />
-                            </div>
-
-                            <div>
+                            <div class="bg-gray-50 border border-gray-100 rounded p-4 flex gap-8 items-center">
+                                <div>
                                 <Checkbox v-model:checked="disableWeekends" label="Disable Weekends" />
+                            </div>
+                                <div class="flex-1">
+                                    <InputLabel for="menu_date" value="Menu Date Range" class="mb-1" />
+                                    <VueDatePicker  range v-model="menu_date" :format="formatDateRange" :teleport="true" input-class-name="input" id="menu_date" />
+                                </div>
+
+                            
+                            </div>
+                            <div class="bg-gray-50 border border-gray-100 rounded p-4 flex gap-8 justify-between items-center">
+                                <div>
+                                    <Checkbox v-model:checked="allowRepeats" label="Allow Repeats" />
+                                </div>
+                                <button class="bg-primary-800 hover:bg-primary-900 text-white p-4 py-2 rounded shadow" @click.prevent="randomSelect">Make Random Meal Selection</button>
                             </div>
 
                             <div class="overflow-x-auto">
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
-                                            <th class="p-2 min-w-56">Sunday</th>
-                                            <th class="p-2 min-w-56">Monday</th>
-                                            <th class="p-2 min-w-56">Tuesdau</th>
-                                            <th class="p-2 min-w-56">Wednesday</th>
-                                            <th class="p-2 min-w-56">Thursday</th>
-                                            <th class="p-2 min-w-56">Friday</th>
-                                            <th class="p-2 min-w-56">Saturday</th>
+                                            <th class="p-2 w-56">Sunday</th>
+                                            <th class="p-2 w-56">Monday</th>
+                                            <th class="p-2 w-56">Tuesdau</th>
+                                            <th class="p-2 w-56">Wednesday</th>
+                                            <th class="p-2 w-56">Thursday</th>
+                                            <th class="p-2 w-56">Friday</th>
+                                            <th class="p-2 w-56">Saturday</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -180,7 +210,7 @@ const submit = () => {
                                                         <select name="" class="text-xs w-full" id="" v-model="day.menu_item_id">
                                                             <option value="">- Select -</option>
                                                             <option :value="null">No Catering</option>
-                                                            <optgroup v-for="(meat, key) in filteredMenuItems" :label="key">
+                                                            <optgroup v-for="(meat, key) in groupedFilteredMenuItems" :label="key">
                                                                 <option :value="menu_item.id" v-for="menu_item in meat">{{ menu_item.name }}</option>
                                                             </optgroup>
                                                         </select>

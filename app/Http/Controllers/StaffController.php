@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Family;
+use App\Models\MealType;
 use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -46,6 +47,7 @@ class StaffController extends Controller
     {       
         return Inertia::render('Staff/Create', [
             'categories' => fn() => Category::where('type', 'staff')->select('id', 'name', 'code')->get(),
+            'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
         ]);
     }
 
@@ -70,6 +72,7 @@ class StaffController extends Controller
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'category_id' => $request->category_id,
+            'meal_type_id' => $request->meal_type_id,
             'family_id' => $family->id,
         ]);
 
@@ -108,6 +111,7 @@ class StaffController extends Controller
         return Inertia::render('Staff/Edit', [
             'staff' => $staff->load('user'),
             'categories' => fn() => Category::where('type', 'staff')->select('id', 'name', 'code')->get(),
+            'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
         ]);
     }
 
@@ -127,6 +131,7 @@ class StaffController extends Controller
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'category_id' => $request->category_id,
+            'meal_type_id' => $request->meal_type_id,
         ]);
 
         if($request->user)

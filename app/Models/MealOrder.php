@@ -36,4 +36,9 @@ class MealOrder extends Model
         return $this->belongsTo(MealType::class);
     }
 
+    public function menuOrder(): BelongsTo
+    {
+        return $this->belongsTo(MenuOrder::class);
+    }
+
 }

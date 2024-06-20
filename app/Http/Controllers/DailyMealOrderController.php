@@ -7,6 +7,7 @@ use App\Models\MealType;
 use App\Models\Menu;
 use App\Models\SelectedMenuItem;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -21,8 +22,10 @@ class DailyMealOrderController extends Controller
      */
     public function index(Request $request, $date)
     {
-        $sort = $request->input('sort', 'id');
-        $sort_direction = $request->input('sort_direction', 'asc');
+        $startOfMonth = Carbon::parse($date)->startOfMonth()->startOfDay();
+        $endOfMonth = Carbon::parse($date)->endOfMonth()->endOfDay();
+
+        $selectedMenuItems = SelectedMenuItem::whereBetween('date', [$startOfMonth, $endOfMonth])->get();
 
         $selectedMenuItem = SelectedMenuItem::whereDate('date', $date)
             ->with('menu.cateringCompany')
@@ -32,6 +35,7 @@ class DailyMealOrderController extends Controller
         
         return Inertia::render('DailyMealOrder/Index', [
             'selected_menu_item' => $selectedMenuItem,
+            'selected_menu_items' => $selectedMenuItems
         ]);
     }
 
@@ -69,78 +73,17 @@ class DailyMealOrderController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request, Menu $menu)
-    {   
-        $request->validate([
-        ]);
-        
-        foreach ($request->meal_orders as $meal_order) 
-        {
-            MealOrder::create([
-                'selected_menu_item_id' => $meal_order['selected_menu_item_id'],
-                'family_id' => Auth::user()->family_id,
-                'meal_type_id' => $meal_order['meal_type_id'],
-                'orderable_id' => $meal_order['orderable_id'],
-                'orderable_type' => "App\\Models\\" . $meal_order['orderable_type'],
-            ]);
-        }
-
-        $request->session()->flash('success', "Your Meal order was created");
-        
-        return to_route('meal.index');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(MealOrder $meal_order)
-    {
-        return Inertia::render('MealOrder/Show', [
-            'meal_order' => $meal_order->load('category:id,name,code', 'family:id,name', 'family.meal_orders:id,first_name,family_id', 'family.guardians:id,first_name,family_id')
-        ]);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(MealOrder $meal_order)
-    {   
-        return Inertia::render('MealOrder/Edit', [
-            'meal_order' => $meal_order,
-            'categories' => fn() => Category::where('type', 'meal_order')->select('id', 'name', 'code')->get(),
-        ]);
-    }
 
     /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, MealOrder $meal_order)
     {
-        $request->validate([
-            'first_name' => 'required',
-            'last_name' => 'required',
-            'category_id' => 'required',
-            'meal_order_number' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('meal_orders')->ignore($meal_order->id),
-            ],
+        $meal_order->update([
+            'supplied' => true
         ]);
         
-        $meal_order->update([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'meal_order_number' => $request->meal_order_number,
-            'category_id' => $request->category_id,
-        ]);
-
-        $request->session()->flash('success', "{$meal_order->first_name}'s record was updated");
-
-        return to_route('meal_order.index');
+        return to_route('daily.meal_order.index', [$request->date]);
     }
 
     /**

@@ -168,29 +168,29 @@ class UserController extends Controller
             ],
         ]);
 
-        $family = $user->family ?? $request->student || $request->guardian ? Family::create(['name' => $request->last_name]) : null;
+        $family = $user->family ?? ($request->student || $request->guardian ? Family::create(['name' => $request->last_name]) : null);
 
-        $staff = $user->staff ?? $request->staff ? Staff::create([
+        $staff = $user->staff ?? ($request->staff ? Staff::create([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'category_id' => $request->staff_category_id,
             'family_id' => $family?->id,
-        ]) : null;
+        ]) : null);
 
-        $student = $user->student ?? $request->student ? Student::create([
+        $student = $user->student ?? ($request->student ? Student::create([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'student_number' => $request->student_number,
             'category_id' => $request->student_category_id,
             'family_id' => $family?->id,
-        ]) : null;
+        ]) : null);
 
-        $guardian = $user->guardian ?? $request->guardian ? Guardian::create([
+        $guardian = $user->guardian ?? ($request->guardian ? Guardian::create([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'relationship' => $request->guardian_relationship,
             'family_id' => $family?->id,
-        ]) : null;
+        ]) : null);
         
         $user->update([
             'first_name' => $request->first_name,

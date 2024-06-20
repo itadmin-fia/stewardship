@@ -9,13 +9,16 @@ import { Head, useForm, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 const props = defineProps({
-    permissions: Array
+    permissions: Object
 });
 
 const form = useForm({
     name: '',
-    permissions: props.permissions.reduce((carry, permission) => {
-        carry[permission] = 0
+    permissions: Object.keys(props.permissions).reduce((carry, permission_category) => {
+        props.permissions[permission_category].reduce((pc_carry, permission) => {
+            pc_carry[permission] = 0
+            return pc_carry
+        }, carry)
         return carry
     }, {})
 });
@@ -80,18 +83,22 @@ const submit = () => {
                                 <InputError class="mt-2" :message="form.errors.name" />
                             </div>
 
-                            <div class="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
-                                <div class="grid" v-for="(permission, key) in form.permissions">
-                                    <InputLabel for="key" :value="key.replaceAll('_', ' ')" class="capitalize"/>
-                                    <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="key" id="" v-model.number="form.permissions[key]">
-                                        <option value="0">None</option>
-                                        <option value="1">View</option>
-                                        <option value="2">Edit</option>
-                                        <option value="3">Create</option>
-                                        <option value="4">Delete</option>
-                                    </select>
+                            <div class="grid gap-4">
+                                <div v-for="(permission_category, category_name) in permissions" class="rounded bg-gray-50 border border-gray-100 p-4 grid gap-2">
+                                    <h3 class="uppercase text-xs font-bold text-primary-500">{{ category_name.replaceAll('_', ' ') }}</h3>
+                                    <div class="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
+                                        <div class="grid" v-for="(permission) in permissions[category_name]">
+                                            <InputLabel :for="permission.replaceAll('_', ' ')" :value="permission.replaceAll('_', ' ')" class="capitalize"/>
+                                            <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" :id="permission.replaceAll('_', ' ')" v-model.number="form.permissions[permission]">
+                                                <option value="0">None</option>
+                                                <option value="1">View</option>
+                                                <option value="2">Edit</option>
+                                                <option value="3">Create</option>
+                                                <option value="4">Delete</option>
+                                            </select>
+                                        </div>
+                                    </div>
                                 </div>
-
                             </div>
 
                             <FormFooter 

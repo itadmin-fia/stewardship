@@ -16,6 +16,7 @@ import { ref } from 'vue';
 const props = defineProps({
     staff: Object,
     categories: Array,
+    meal_types: Array,
 });
 
 const form = useForm({
@@ -23,6 +24,7 @@ const form = useForm({
     first_name: props.staff.first_name ?? '',
     last_name: props.staff.last_name ?? '',
     category_id: props.staff.category_id ?? '',
+    meal_type_id: props.staff.meal_type_id ?? '',
     user: false,
     email: ''
 });
@@ -83,6 +85,14 @@ const submit = () => {
                                 <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="category_id" id="category_id" v-model.number="form.category_id">
                                     <option value="">- Select -</option>
                                     <option :value="category.id" v-for="category in categories">{{ category.name }}</option>
+                                </select>
+                            </div>
+
+                            <div class="grid">
+                                <InputLabel for="meal_type_id" value="Default Meal Type"/>
+                                <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="meal_type_id" id="meal_type_id" v-model.number="form.meal_type_id">
+                                    <option value="">- Select -</option>
+                                    <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ meal_type.code }}</option>
                                 </select>
                             </div>
 

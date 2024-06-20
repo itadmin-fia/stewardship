@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Family;
+use App\Models\MealType;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -47,6 +48,7 @@ class StudentController extends Controller
     {       
         return Inertia::render('Student/Create', [
             'categories' => fn() => Category::where('type', 'student')->select('id', 'name', 'code')->get(),
+            'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
         ]);
     }
 
@@ -74,6 +76,7 @@ class StudentController extends Controller
             'last_name' => $request->last_name,
             'category_id' => $request->category_id,
             'family_id' => $family->id,
+            'meal_type_id' => $request->meal_type_id,
         ]);
 
         if($request->user)
@@ -111,6 +114,7 @@ class StudentController extends Controller
         return Inertia::render('Student/Edit', [
             'student' => $student->load('user'),
             'categories' => fn() => Category::where('type', 'student')->select('id', 'name', 'code')->get(),
+            'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
         ]);
     }
 
@@ -137,6 +141,7 @@ class StudentController extends Controller
             'last_name' => $request->last_name,
             'student_number' => $request->student_number,
             'category_id' => $request->category_id,
+            'meal_type_id' => $request->meal_type_id,
         ]);
 
         if($request->user)

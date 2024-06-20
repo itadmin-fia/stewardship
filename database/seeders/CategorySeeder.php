@@ -17,13 +17,19 @@ class CategorySeeder extends Seeder
 
         Category::create([
             'type' => 'staff',
-            'name' => 'Part Time',
+            'name' => 'Part Time supported Staff',
             'code' => 'PT',
         ]);
 
         Category::create([
             'type' => 'staff',
-            'name' => 'Supported Staff',
+            'name' => 'Full Time supported Staff',
+            'code' => 'FT',
+        ]);
+
+        Category::create([
+            'type' => 'staff',
+            'name' => 'Salaried Staff',
             'code' => 'SS',
         ]);
 
@@ -35,7 +41,7 @@ class CategorySeeder extends Seeder
 
         Category::create([
             'type' => 'student',
-            'name' => 'Elementary School',
+            'name' => 'Elementary',
             'code' => 'ES',
         ]);
 

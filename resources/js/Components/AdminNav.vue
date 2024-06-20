@@ -59,11 +59,17 @@
 
           Dashboard
       </AdminNavLink>
+      <AdminNavLink :href="route('today.meal_order.index')" :active="route().current('today.meal_order.*')" v-if="canView(permissions?.today.meal_order)">
+          Today's Meal Orders
+      </AdminNavLink>
       <AdminNavLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('user.meal_order.*')" v-if="canView(permissions?.user.meal_order)">
           My Meal Orders
       </AdminNavLink>
       <AdminNavLink :href="route('daily.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('daily.meal_order.*')" v-if="canView(permissions?.daily.meal_order)">
           Daily Meal Orders
+      </AdminNavLink>
+      <AdminNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')" v-if="canView(permissions?.user.menu_order)">
+          My Menu Orders
       </AdminNavLink>
       <AdminNavExpandable heading="Catering" :active="route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*')">
         <AdminNavLink :href="route('menu.index')" :active="route().current('menu.*')" v-if="canView(permissions?.menu)">

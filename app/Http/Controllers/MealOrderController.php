@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MealOrder;
 use App\Models\MealType;
 use App\Models\Menu;
+use App\Models\MenuOrder;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -78,6 +79,11 @@ class MealOrderController extends Controller
     {   
         $request->validate([
         ]);
+
+        $menuOrder = MenuOrder::create([
+            'menu_id' => $menu->id,
+            'family_id' => Auth::user()->family_id,
+        ]);
         
         foreach ($request->meal_orders as $meal_order) 
         {
@@ -88,6 +94,7 @@ class MealOrderController extends Controller
                 'orderable_id' => $meal_order['orderable_id'],
                 'orderable_type' => "App\\Models\\" . $meal_order['orderable_type'],
                 'supplied' => false,
+                'menu_order_id' => $menuOrder->id,
             ]);
         }
 

@@ -8,6 +8,7 @@ import TH from '@/Components/TH.vue';
 
 const props = defineProps({
     role: Object,
+    permissions: Object,
 });
 
 
@@ -22,6 +23,24 @@ const breadcrumbs = [
         href: ''
     }
 ]
+
+const permissionLevel = (permission_number) => {
+    switch (permission_number) {
+        case 0:
+            return 'None'
+        case 1:
+            return 'View'
+        case 2:
+            return 'Edit'
+        case 3:
+            return 'Create'
+        case 4:
+            return 'Delete'
+    
+        default:
+            return 'Unspecified'
+    }
+}
 
 
 </script>
@@ -77,6 +96,26 @@ const breadcrumbs = [
                     </div>
                 </div>
             </div>
+
+            <div class="py-4">
+                <div class="sm:px-6 lg:px-8">
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">
+                        <div class="grid gap-4">
+                            <div v-for="(permission_category, category_name) in permissions" class="rounded bg-gray-50 border border-gray-100 p-4 grid gap-2">
+                                <h3 class="uppercase text-xs font-bold text-primary-500">{{ category_name.replaceAll('_', ' ') }}</h3>
+                                <div class="grid gap-8 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+                                    <div class="flex flex-col flex-1" v-for="(permission) in permissions[category_name]">
+                                        <span class="font-bold capitalize mr-2">{{permission.replaceAll('_', ' ')}}:</span><span class="text-secondary-600">{{ permissionLevel(role.permissions[permission]) }}</span>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
         </div>
     </AuthenticatedLayout>
 </template>

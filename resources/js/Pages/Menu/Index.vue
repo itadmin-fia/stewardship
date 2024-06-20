@@ -127,7 +127,7 @@ const breadcrumbs = [
                                             {{ formatDate(new Date(menu.ends_at)) }}
                                     </td>
                                     <td class="p-2 text-left">
-                                        <Link :href="route('category.show', menu.catering_company_id)" v-if="menu.catering_company_id">
+                                        <Link :href="route('catering_company.show', menu.catering_company_id)" v-if="menu.catering_company_id">
                                             {{ menu.catering_company_name }}
                                         </Link>
                                     </td>

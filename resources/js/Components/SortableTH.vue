@@ -10,7 +10,7 @@
     });
 
     let show_sort = computed(() => props.sort == props.sort_label)
-    let rotate = computed(() => props.sort_direction == 'desc')
+    let rotate = computed(() => props.sort_direction == 'asc')
 </script>
 
 <template>
