@@ -13,6 +13,9 @@ import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
+defineProps({
+    notifications: Array,
+});
 
 const form = useForm({
     first_name: '',
@@ -21,7 +24,8 @@ const form = useForm({
     user: false,
     email: '',
     new_family: true,
-    family_id: ''
+    family_id: '',
+    notifications: [],
 });
 
 const breadcrumbs = [
@@ -100,7 +104,7 @@ const submit = () => {
 
                             <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100">
                                 <Checkbox v-model:checked="form.user" label="User" />
-                                <div class="flex gap-4 flex-col md:flex-row" v-if="form.user">
+                                <div class="flex gap-4 flex-col" v-if="form.user">
                                     <div class="flex-1">
                                         <InputLabel for="email" value="Email" />
 
@@ -114,6 +118,7 @@ const submit = () => {
 
                                         <InputError class="mt-2" :message="form.errors.email" />
                                     </div>
+                                    <NotificationsSelectionList :notifications="notifications" :form="form" v-if="notifications?.length"/>
                                 </div>
                             </div>
 

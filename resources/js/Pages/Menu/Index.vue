@@ -47,6 +47,19 @@ const refreshList = () => {
     })
 }
 
+const sendFamilyEmailNotification = (menu_id) => {
+    router.post(route('menu.families.notification', menu_id), {}, {
+        preserveState: true,
+        onSuccess: () => {
+            refreshList()
+        },
+        onError: () => {
+            
+        }
+    })
+}
+
+
 const setSort = (newSort) => {
     if(sort.value == newSort)
     {
@@ -83,7 +96,7 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="4" :items_length="menus.data.length">
+                        <Table  :loading="loading" :columns="5" :items_length="menus.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-48">
@@ -93,6 +106,7 @@ const breadcrumbs = [
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Catering Company" sort_label="catering_company_name" @setSort="setSort" width="w-48">
                                         
                                     </SortableTH>
+                                    <TH heading="Family Notification" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
                                 <tr class="bg-gray-200">
@@ -112,7 +126,7 @@ const breadcrumbs = [
                                         </select>
                                     </td>
                                     
-                                    
+                                    <td></td>
                                     <td></td>
                                 </tr>
                             </template>
@@ -130,6 +144,10 @@ const breadcrumbs = [
                                         <Link :href="route('catering_company.show', menu.catering_company_id)" v-if="menu.catering_company_id">
                                             {{ menu.catering_company_name }}
                                         </Link>
+                                    </td>
+                                    <td class="p-2 text-left">
+                                        <button class="button button-primary" v-if="!menu.notified_families_at" @click="sendFamilyEmailNotification(menu.id)">Send Email Notification</button>
+                                        <span v-else>{{ formatDate(new Date(menu.notified_families_at)) }}</span>
                                     </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">

@@ -11,6 +11,7 @@ use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\MealOrderController;
 use App\Http\Controllers\MealTypeController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\MenuFamilyNotificationController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StaffController;
@@ -21,7 +22,9 @@ use App\Http\Controllers\UserMealOrderController;
 use App\Http\Controllers\UserMenuOrderController;
 use App\Models\Family;
 use App\Models\Guardian;
+use App\Models\Notification;
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -106,6 +109,8 @@ Route::get('/admin/menus/{menu}/edit', [MenuController::class, 'edit'])->middlew
 Route::put('/admin/menus/{menu}', [MenuController::class, 'update'])->middleware(['auth', 'verified'])->name('menu.update');
 Route::post('/admin/menus', [MenuController::class, 'store'])->middleware(['auth', 'verified'])->name('menu.store');
 Route::delete('/admin/menus/{menu}', [MenuController::class, 'destroy'])->middleware(['auth', 'verified'])->name('menu.destroy');
+Route::post('/admin/menus/{menu}/families/notification', MenuFamilyNotificationController::class)->middleware(['auth', 'verified'])->name('menu.families.notification');
+
 
 Route::get('/admin/menus/{menu}/order', [MealOrderController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_order.create');
 Route::post('/admin/menus/{menu}/order', [MealOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('meal_order.store');
@@ -195,3 +200,16 @@ Route::post('admin/lists/families', function(Request $request) {
     ], 200);
 
 })->middleware('auth')->name('family.list');
+
+Route::get('/unsubscribe/{notification}/{user}', function(Request $request, Notification $notification, User $user) {
+    if (! $request->hasValidSignature()) {
+        abort(401);
+    }
+
+    $user->notifications()->detach($notification->id);
+
+    $request->session()->flash('success', "You have been unsubscribed from the {$notification->name} email list");
+
+    return to_route('home');
+
+})->name('unsubscribe');

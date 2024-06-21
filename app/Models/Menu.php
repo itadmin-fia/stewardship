@@ -17,7 +17,7 @@ class Menu extends Model
     protected function casts(): array
     {
         return [
-            'start_at' => 'date',
+            'starts_at' => 'date',
             'ends_at' => 'date',
         ];
     }

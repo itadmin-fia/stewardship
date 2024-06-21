@@ -78,28 +78,42 @@ const setDays = (applyDefaults = false) => {
 }
 
 const totalPrice = computed(() => {
-
+    
     if(!dayRows.value) {
-        return formatCentsToPesos(0)
+        return {total: 0}
     }
 
-    const price = dayRows.value?.reduce((carry, week) => {
-        carry += week.days.filter(d => d).reduce((day_carry, day) => {
-            day_carry += day.staff.reduce((staff_carry, staff) => {
-                staff_carry = props.meal_types.find(mt => mt.id == staff.meal_type_id)?.price ?? 0
+
+
+    const priceGroup = dayRows.value?.reduce((carry, week) => {
+        carry = week.days.filter(d => d).reduce((day_carry, day) => {
+            day_carry = day.staff.reduce((staff_carry, staff) => {
+                if(!staff_carry[staff.name.replace(' ', '_')])
+                {
+                    staff_carry[staff.name.replace(' ', '_')] = 0
+                }
+                staff_carry[staff.name.replace(' ', '_')] += props.meal_types.find(mt => mt.id == staff.meal_type_id)?.price ?? 0
+                
                 return staff_carry
-            }, 0)
-            day_carry += day.students.reduce((student_carry, student) => {
-                student_carry = props.meal_types.find(mt => mt.id == student.meal_type_id)?.price ?? 0
+            }, day_carry)
+            day_carry = day.students.reduce((student_carry, student) => {
+                if(!student_carry[student.name.replace(' ', '_')])
+                {
+                    student_carry[student.name.replace(' ', '_')] = 0
+                }
+                student_carry[student.name.replace(' ', '_')] += props.meal_types.find(mt => mt.id == student.meal_type_id)?.price ?? 0
                 return student_carry
-            }, 0)
+            }, day_carry)
 
             return day_carry
-        }, 0)
+        }, carry)
         return carry
-    }, 0) ?? 0
-    
-    return formatCentsToPesos(price)
+    }, {}) ?? {total: 0}
+
+    const total = Object.keys(priceGroup).reduce((t, name) => t+= priceGroup[name],0)
+    priceGroup['total'] = total
+    return priceGroup
+    // return formatCentsToPesos(price)
 })
 
 
@@ -239,8 +253,10 @@ onMounted(() => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div class="fixed bottom-8 right-8 bg-white p-8 rounded-md shadow-lg">
-                                    Total Price: <span class="font-bold text-primary-600">{{ totalPrice }}</span>
+                                <div class="fixed bottom-8 right-8 bg-white p-8 rounded-md shadow-lg grid gap-1">
+                                    <div v-for="(price, name) in totalPrice" class="flex gap-8 justify-between" :class="{'border-t-2 border-primary-900 pt-1': name == 'total'}">
+                                        <span class="capitalize">{{ name.replaceAll('_', ' ') }}</span><span class="font-bold text-primary-600">{{ formatCentsToPesos(price) }}</span>
+                                    </div>
                                 </div>
                             </div>
 

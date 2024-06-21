@@ -17,6 +17,7 @@ import { ref } from 'vue';
 defineProps({
     categories: Array,
     meal_types: Array,
+    notifications: Array,
 });
 
 const form = useForm({
@@ -29,6 +30,7 @@ const form = useForm({
     new_family: true,
     family_id: '',
     meal_type_id: '',
+    notifications: [],
 });
 
 const breadcrumbs = [
@@ -123,7 +125,7 @@ const submit = () => {
 
                             <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100">
                                 <Checkbox v-model:checked="form.user" label="User" />
-                                <div class="flex gap-4 flex-col md:flex-row" v-if="form.user">
+                                <div class="flex gap-4 flex-col" v-if="form.user">
                                     <div class="flex-1">
                                         <InputLabel for="email" value="Email" />
 
@@ -137,6 +139,7 @@ const submit = () => {
 
                                         <InputError class="mt-2" :message="form.errors.email" />
                                     </div>
+                                    <NotificationsSelectionList :notifications="notifications" :form="form" v-if="notifications?.length"/>
                                 </div>
                             </div>
 

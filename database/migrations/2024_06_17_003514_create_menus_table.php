@@ -18,6 +18,7 @@ return new class extends Migration
             $table->id();
             $table->date('starts_at');
             $table->date('ends_at');
+            $table->dateTime('notified_families_at')->nullable();
             $table->foreignIdFor(CateringCompany::class)->constrained()->cascadeOnDelete();
             $table->timestamps();
         });

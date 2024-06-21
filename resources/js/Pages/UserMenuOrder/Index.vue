@@ -134,10 +134,10 @@ const breadcrumbs = [
                                         </Link>
                                     </td>
                                     <td class="p-2 text-right ">
-                                        <CreateButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['menu'] ?? 0" :href="route('user.menu_order.create', menu.id)" v-if="!menu.menu_order_id"/>
+                                        <CreateButton :admin="$page.props.auth.user.admin" :permission="3" :href="route('user.menu_order.create', menu.id)" v-if="!menu.menu_order_id"/>
                                         <span class="flex gap-2 items-center justify-end" v-else>
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['menu'] ?? 0" :href="route('user.menu_order.edit', [menu.id, menu.menu_order_id])" />
-                                            <DeleteButton :heading="`Delete Menu`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['menu'] ?? 0" :href="route('user.menu_order.destroy', menu.menu_order_id)" />    
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="2" :href="route('user.menu_order.edit', [menu.id, menu.menu_order_id])" />
+                                            <DeleteButton :heading="`Delete Menu`" :admin="$page.props.auth.user.admin" :permission="4" :href="route('user.menu_order.destroy', menu.menu_order_id)" />    
                                         </span>
                                     </td>
                                 </tr>

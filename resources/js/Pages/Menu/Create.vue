@@ -176,7 +176,7 @@ const randomSelect = () => {
                             </div>
                                 <div class="flex-1">
                                     <InputLabel for="menu_date" value="Menu Date Range" class="mb-1" />
-                                    <VueDatePicker  range v-model="menu_date" :format="formatDateRange" :teleport="true" input-class-name="input" id="menu_date" />
+                                    <VueDatePicker  range v-model="menu_date" :format="formatDateRange" :teleport="true" input-class-name="input" id="menu_date" timezone="UTC" />
                                 </div>
 
                             

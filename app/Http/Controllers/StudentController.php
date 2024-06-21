@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Family;
 use App\Models\MealType;
+use App\Models\Notification;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -49,6 +50,7 @@ class StudentController extends Controller
         return Inertia::render('Student/Create', [
             'categories' => fn() => Category::where('type', 'student')->select('id', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
+            'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
         ]);
     }
 
@@ -81,14 +83,16 @@ class StudentController extends Controller
 
         if($request->user)
         {
-            User::create([
+            $user = User::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
                 'password' => $this->generateHashedPassword(),
                 'family_id' => $family->id,
-                'guardian_id' => $guardian->id,
+                'student_id' => $guardian->id,
             ]);
+
+            $user->notifications()->sync($request->notifications);
         }
 
         $request->session()->flash('success', "{$student->first_name} was created");
@@ -115,6 +119,7 @@ class StudentController extends Controller
             'student' => $student->load('user'),
             'categories' => fn() => Category::where('type', 'student')->select('id', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
+            'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
         ]);
     }
 
@@ -146,14 +151,16 @@ class StudentController extends Controller
 
         if($request->user)
         {
-            User::create([
+            $user = User::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
                 'password' => $this->generateHashedPassword(),
                 'family_id' => $student->family_id,
-                'guardian_id' => $student->id,
+                'student_id' => $student->id,
             ]);
+
+            $user->notifications()->sync($request->notifications);
         }
 
         $request->session()->flash('success', "{$student->first_name}'s record was updated");

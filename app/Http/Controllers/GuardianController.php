@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Family;
 use App\Models\Guardian;
+use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -42,6 +43,7 @@ class GuardianController extends Controller
     public function create()
     {       
         return Inertia::render('Guardian/Create', [
+            'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
         ]);
     }
 
@@ -71,7 +73,7 @@ class GuardianController extends Controller
 
         if($request->user)
         {
-            User::create([
+            $user = User::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
@@ -79,6 +81,8 @@ class GuardianController extends Controller
                 'family_id' => $family->id,
                 'guardian_id' => $guardian->id,
             ]);
+
+            $user->notifications()->sync($request->notifications);
         }
 
         $request->session()->flash('success', "{$guardian->first_name} was created");
@@ -103,6 +107,7 @@ class GuardianController extends Controller
     {   
         return Inertia::render('Guardian/Edit', [
             'guardian' => $guardian->load('user'),
+            'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
         ]);
     }
 
@@ -130,7 +135,7 @@ class GuardianController extends Controller
 
         if($request->user)
         {
-            User::create([
+            $user = User::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
@@ -138,6 +143,8 @@ class GuardianController extends Controller
                 'family_id' => $guardian->family_id,
                 'guardian_id' => $guardian->id,
             ]);
+
+            $user->notifications()->sync($request->notifications);
         }
 
         $request->session()->flash('success', "{$guardian->first_name}'s record was updated");

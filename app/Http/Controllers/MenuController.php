@@ -27,7 +27,7 @@ class MenuController extends Controller
         
         $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
             ->when($request->filled('catering_company'), fn($q) => $q->where('catering_company_id', $request->catering_company))
-            ->select('menus.id', 'menus.starts_at', 'menus.ends_at', 'menus.catering_company_id', 'catering_companies.name as catering_company_name', 'catering_companies.slug as catering_company_slug')
+            ->select('menus.id', 'menus.starts_at', 'menus.ends_at', 'menus.notified_families_at', 'menus.catering_company_id', 'catering_companies.name as catering_company_name', 'catering_companies.slug as catering_company_slug')
             ->orderBy($sort, $sort_direction)
             ->paginate(30);
         

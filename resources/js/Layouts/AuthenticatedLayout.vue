@@ -223,7 +223,7 @@ const canView = (permission) => {
             </nav>
 
             <!-- Page Content -->
-            <main class="grid" v-if="permissions || admin">
+            <main class="grid" >
                 <!-- Page Heading -->
                 <header class="bg-white shadow" v-if="$slots.header">
                     <div class="py-6 px-4 sm:px-6 lg:px-8">
@@ -237,9 +237,7 @@ const canView = (permission) => {
                     </div>
                 </div>
             </main>
-            <main v-else>
-                <slot />
-            </main>
+
             <Toast :success="$page.props.flash.success" :error="$page.props.flash.error" :status="$page.props.flash.status" />
         </div>
         <Footer></Footer>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Family;
 use App\Models\MealType;
+use App\Models\Notification;
 use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -48,6 +49,7 @@ class StaffController extends Controller
         return Inertia::render('Staff/Create', [
             'categories' => fn() => Category::where('type', 'staff')->select('id', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
+            'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
         ]);
     }
 
@@ -78,7 +80,7 @@ class StaffController extends Controller
 
         if($request->user)
         {
-            User::create([
+            $user = User::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
@@ -86,6 +88,8 @@ class StaffController extends Controller
                 'staff_id' => $staff->id,
                 'family_id' => $staff->family_id,
             ]);
+
+            $user->notifications()->sync($request->notifications);
         }
 
         $request->session()->flash('success', "{$staff->first_name} was created");
@@ -112,6 +116,7 @@ class StaffController extends Controller
             'staff' => $staff->load('user'),
             'categories' => fn() => Category::where('type', 'staff')->select('id', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
+            'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
         ]);
     }
 
@@ -136,14 +141,16 @@ class StaffController extends Controller
 
         if($request->user)
         {
-            User::create([
+            $user = User::create([
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
                 'password' => $this->generateHashedPassword(),
                 'family_id' => $staff->family_id,
-                'guardian_id' => $staff->id,
+                'staff_id' => $staff->id,
             ]);
+
+            $user->notifications()->sync($request->notifications);
         }
 
         $request->session()->flash('success', "{$staff->first_name}'s record was updated");

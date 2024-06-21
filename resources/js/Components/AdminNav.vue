@@ -59,19 +59,21 @@
 
           Dashboard
       </AdminNavLink>
-      <AdminNavLink :href="route('today.meal_order.index')" :active="route().current('today.meal_order.*')" v-if="canView(permissions?.today.meal_order)">
+      <AdminNavLink :href="route('today.meal_order.index')" :active="route().current('today.meal_order.*')" v-if="canView(permissions?.todays_meal_order)">
           Today's Meal Orders
       </AdminNavLink>
-      <AdminNavLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('user.meal_order.*')" v-if="canView(permissions?.user.meal_order)">
+      <AdminNavLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('user.meal_order.*')">
           My Meal Orders
       </AdminNavLink>
       <AdminNavLink :href="route('daily.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('daily.meal_order.*')" v-if="canView(permissions?.daily.meal_order)">
           Daily Meal Orders
       </AdminNavLink>
-      <AdminNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')" v-if="canView(permissions?.user.menu_order)">
+      <AdminNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')">
           My Menu Orders
       </AdminNavLink>
-      <AdminNavExpandable heading="Catering" :active="route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*')">
+      <AdminNavExpandable heading="Catering" :active="route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*')"
+      v-if="canView(permissions?.menu) || canView(permissions?.menu_item) || canView(permissions?.meal_type) || canView(permissions?.caterer) || canView(permissions?.catering_company)"
+      >
         <AdminNavLink :href="route('menu.index')" :active="route().current('menu.*')" v-if="canView(permissions?.menu)">
             Menus
         </AdminNavLink>
@@ -89,7 +91,7 @@
         </AdminNavLink>
       </AdminNavExpandable>
 
-      <AdminNavExpandable heading="Authentication" :active="route().current('user.*') || route().current('role.*')">
+      <AdminNavExpandable heading="Authentication" :active="route().current('user.*') || route().current('role.*')" v-if="canView(permissions?.user) || canView(permissions?.role)">
         <AdminNavLink :href="route('user.index')" :active="route().current('user.*')" v-if="canView(permissions?.user)">
           Users
         </AdminNavLink>
@@ -98,7 +100,7 @@
         </AdminNavLink>
       </AdminNavExpandable>
 
-      <AdminNavExpandable heading="People" :active="route().current('family.*') || route().current('guardian.*') || route().current('student.*') || route().current('staff.*') || route().current('category.*')">
+      <AdminNavExpandable heading="People" :active="route().current('family.*') || route().current('guardian.*') || route().current('student.*') || route().current('staff.*') || route().current('category.*')" v-if="canView(permissions?.family) || canView(permissions?.guardian) || canView(permissions?.staff) || canView(permissions?.student) || canView(permissions?.category)">
         <AdminNavLink :href="route('family.index')" :active="route().current('family.*')" v-if="canView(permissions?.family)">
           Families
       </AdminNavLink>
