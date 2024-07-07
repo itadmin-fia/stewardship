@@ -5,7 +5,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 </script>
 
 <template>
-       <Head title="Roles" />
+       <Head title="Dashboard" />
 
 <AuthenticatedLayout>
         <template #header>

@@ -194,7 +194,7 @@ const randomSelect = () => {
                                         <tr class="bg-secondary-200">
                                             <th class="p-2 w-56">Sunday</th>
                                             <th class="p-2 w-56">Monday</th>
-                                            <th class="p-2 w-56">Tuesdau</th>
+                                            <th class="p-2 w-56">Tuesday</th>
                                             <th class="p-2 w-56">Wednesday</th>
                                             <th class="p-2 w-56">Thursday</th>
                                             <th class="p-2 w-56">Friday</th>

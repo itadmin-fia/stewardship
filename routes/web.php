@@ -13,6 +13,7 @@ use App\Http\Controllers\MealTypeController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MenuFamilyNotificationController;
 use App\Http\Controllers\MenuItemController;
+use App\Http\Controllers\MenuOrderController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
@@ -23,19 +24,38 @@ use App\Http\Controllers\UserMenuOrderController;
 use App\Models\Family;
 use App\Models\Guardian;
 use App\Models\Notification;
+use App\Models\SelectedMenuItem;
 use App\Models\Student;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
+Route::get('/', function (Request $request) {
+
+    $date = $request->date ?? now('Asia/Manila')->format('Y-m-d');
+
+    $startOfMonth = Carbon::parse($date)->startOfMonth()->startOfDay();
+    $endOfMonth = Carbon::parse($date)->endOfMonth()->endOfDay();
+
+    $selectedMenuItems = SelectedMenuItem::whereBetween('date', [$startOfMonth, $endOfMonth])->get();
+
+    $selectedMenuItem = SelectedMenuItem::whereDate('date', $date)
+        ->with('menu.cateringCompany')
+        ->with('menuItem')
+        ->with('mealOrders.orderable', 'mealOrders.mealType')
+        ->first();
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
+        'selected_menu_item' => $selectedMenuItem,
+        'selected_menu_items' => $selectedMenuItems,
+        'date' => $date,
     ]);
 })->name('home');
 
@@ -114,6 +134,14 @@ Route::post('/admin/menus/{menu}/families/notification', MenuFamilyNotificationC
 
 Route::get('/admin/menus/{menu}/order', [MealOrderController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_order.create');
 Route::post('/admin/menus/{menu}/order', [MealOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('meal_order.store');
+
+Route::get('/admin/menu_orders', [MenuOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_order.index');
+Route::delete('/admin/menu_orders/{menu_order}', [MenuOrderController::class, 'destroy'])->middleware(['auth', 'verified'])->name('menu_order.destroy');
+Route::get('/admin/menus/{menu}/order', [MenuOrderController::class, 'create'])->middleware(['auth', 'verified'])->name('menu_order.create');
+Route::get('/admin/menus/{menu}/order/{menu_order}', [MenuOrderController::class, 'show'])->middleware(['auth', 'verified'])->name('menu_order.show');
+Route::get('/admin/menus/{menu}/order/{menu_order}/edit', [MenuOrderController::class, 'edit'])->middleware(['auth', 'verified'])->name('menu_order.edit');
+Route::put('/admin/menus/{menu}/order/{menu_order}', [MenuOrderController::class, 'update'])->middleware(['auth', 'verified'])->name('menu_order.update');
+Route::post('/admin/menus/{menu}', [MenuOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('menu_order.store');
 
 Route::get('/admin/meal_orders/today', [TodaysMealOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('today.meal_order.index');
 Route::get('/admin/meal_orders/{date}', [DailyMealOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('daily.meal_order.index');
@@ -196,6 +224,8 @@ Route::post('admin/lists/families', function(Request $request) {
 
     return response()->json([
         'items' => Family::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
+        ->with('staff:id,family_id,first_name,last_name,meal_type_id')
+        ->with('students:id,family_id,first_name,last_name,meal_type_id')
         ->select('id', 'name')->get()
     ], 200);
 

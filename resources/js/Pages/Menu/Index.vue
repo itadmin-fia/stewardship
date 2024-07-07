@@ -108,6 +108,7 @@ const breadcrumbs = [
                                     </SortableTH>
                                     <TH heading="Family Notification" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
+                                    <TH heading="" width="w-44"></TH>
                                 </tr>
                                 <tr class="bg-gray-200">
                                     <td class="px-2 py-1">
@@ -125,7 +126,7 @@ const breadcrumbs = [
                                         <option :value="catering_company.id" v-for="catering_company in catering_companies">{{ catering_company.name }}</option>
                                         </select>
                                     </td>
-                                    
+                                    <td></td>
                                     <td></td>
                                     <td></td>
                                 </tr>
@@ -148,6 +149,11 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">
                                         <button class="button button-primary" v-if="!menu.notified_families_at" @click="sendFamilyEmailNotification(menu.id)">Send Email Notification</button>
                                         <span v-else>{{ formatDate(new Date(menu.notified_families_at)) }}</span>
+                                    </td>
+                                    <td class="p-2 text-left">
+                                        <Link :href="route('menu_order.create', menu.id)" class="button button-primary">
+                                            Create Menu Order
+                                        </Link>
                                     </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">

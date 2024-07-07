@@ -71,6 +71,9 @@
       <AdminNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')">
           My Menu Orders
       </AdminNavLink>
+      <AdminNavLink :href="route('menu_order.index')" :active="route().current('menu_order.*')">
+          Menu Orders
+      </AdminNavLink>
       <AdminNavExpandable heading="Catering" :active="route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*')"
       v-if="canView(permissions?.menu) || canView(permissions?.menu_item) || canView(permissions?.meal_type) || canView(permissions?.caterer) || canView(permissions?.catering_company)"
       >
