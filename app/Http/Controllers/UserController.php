@@ -43,7 +43,7 @@ class UserController extends Controller
         return Inertia::render('User/Index', [
             'users' => $users,
             'roles' => fn() => Role::select('id', 'name')->get(),
-            'notifications' => fn() => Notification::select('id', 'name', 'staff', 'publication', 'project')->get(),
+            'notifications' => fn() => Notification::select('id', 'name', 'staff')->get(),
         ]);
     }
 
