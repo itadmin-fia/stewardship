@@ -29,22 +29,25 @@ const setDays = () => {
     let currentDay = dayjs(props.menu.starts_at)
     let endDay = dayjs(props.menu.ends_at).add(1, 'day')
     let currentRow = 0
+    let initialIndex = props.menu.disable_weekends ? 1 : 0
     dayRows.value.push({days: []})
-    for(let i = 0; i < currentDay.day(); i++)
+    for(let i = initialIndex; i < currentDay.day(); i++)
     {
         dayRows.value[currentRow].days.push('')
     }
     while(currentDay.isBefore(endDay))
     {
         let item = props.menu.selected_menu_items.find(smi => currentDay.isSame(dayjs(smi.date), 'day'))
-        console.log(item)
-        if(item) {
-            dayRows.value[currentRow].days.push({
-                date: currentDay.format('DD/MM/YYYY'),
-                menu_item: item.menu_item
-            })
-        } else {
-            dayRows.value[currentRow].days.push("")
+        if(([1,2,3,4,5].includes(currentDay.day()) || !props.menu.disable_weekends))
+        {
+            if(item) {
+                dayRows.value[currentRow].days.push({
+                    date: currentDay.format('DD/MM/YYYY'),
+                    menu_item: item.menu_item
+                })
+            } else {
+                dayRows.value[currentRow].days.push("")
+            }
         }
         
         if(currentDay.day() == 6)
@@ -92,13 +95,13 @@ onMounted(() => {
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
-                                            <th class="p-2 min-w-32">Sunday</th>
+                                            <th class="p-2 min-w-32" v-if="!menu.disable_weekends">Sunday</th>
                                             <th class="p-2 min-w-32">Monday</th>
                                             <th class="p-2 min-w-32">Tuesday</th>
                                             <th class="p-2 min-w-32">Wednesday</th>
                                             <th class="p-2 min-w-32">Thursday</th>
                                             <th class="p-2 min-w-32">Friday</th>
-                                            <th class="p-2 min-w-32">Saturday</th>
+                                            <th class="p-2 min-w-32" v-if="!menu.disable_weekends">Saturday</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -115,7 +118,7 @@ onMounted(() => {
                                             </td>
                                         </tr>
                                         <tr v-if="!dayRows.length">
-                                            <td colspan="7" class="border border-gray-200 p-2 text-center">Select a date range for the menu</td>
+                                            <td :colspan="menu.disable_weekends ? 5 : 7" class="border border-gray-200 p-2 text-center">Select a date range for the menu</td>
                                         </tr>
                                     </tbody>
                                 </table>

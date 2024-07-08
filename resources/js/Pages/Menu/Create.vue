@@ -22,12 +22,12 @@ const props = defineProps({
 
 
 const dayRows = ref([]);
-const disableWeekends = ref(true)
 
 const form = useForm({
     starts_at: new Date(),
     ends_at: new Date(),
     catering_company_id: props.catering_companies.length == 1 ? props.catering_companies[0].id : '',
+    disable_weekends: true,
 });
 
 const filteredMenuItems = computed(() => {
@@ -45,10 +45,14 @@ watch(menu_date, () => {
     dayRows.value = []
     setDays()
 })
-watch(disableWeekends, () => {
-    dayRows.value = []
-    setDays()
-})
+
+watch(
+    () => form.disable_weekends,
+    () => {
+        dayRows.value = []
+        setDays()
+    }
+)
 
 const setDays = () => {
     if(!form.starts_at || !form.ends_at)
@@ -58,25 +62,22 @@ const setDays = () => {
     let currentDay = dayjs(form.starts_at)
     let endDay = dayjs(form.ends_at).add(1, 'day')
     let currentRow = 0
+    let initialIndex = form.disable_weekends ? 1 : 0
     dayRows.value.push({days: []})
-    for(let i = 0; i < currentDay.day(); i++)
+    for(let i = initialIndex; i < currentDay.day(); i++)
     {
-        dayRows.value[currentRow].days.push('')
+            dayRows.value[currentRow].days.push('')
     }
     while(currentDay.isBefore(endDay))
     {
-        if(([1,2,3,4,5].includes(currentDay.day()) || !disableWeekends.value))
+        if(([1,2,3,4,5].includes(currentDay.day()) || !form.disable_weekends))
         {
             dayRows.value[currentRow].days.push({
                 date: currentDay.format('DD/MM/YYYY'),
                 save_date: currentDay.format('YYYY-MM-DD'),
                 menu_item_id: ''
             })
-        } else {
-            dayRows.value[currentRow].days.push({
-                
-            })
-        }
+        } 
         
         if(currentDay.day() == 6)
         {
@@ -104,6 +105,8 @@ const submit = () => {
     form
     .transform((data) => ({
         ...data,
+        starts_at: dayjs(data.starts_at).format('YYYY-MM-DD'),
+        ends_at: dayjs(data.ends_at).format('YYYY-MM-DD'),
         menu_items: dayRows.value.reduce((carry, week) => {
             carry = [
                 ...carry,
@@ -172,14 +175,14 @@ const randomSelect = () => {
                             </div>
                             <div class="bg-gray-50 border border-gray-100 rounded p-4 flex gap-8 items-center">
                                 <div>
-                                <Checkbox v-model:checked="disableWeekends" label="Disable Weekends" />
+                                <Checkbox v-model:checked="form.disable_weekends" label="Disable Weekends" />
                             </div>
                                 <div class="flex-1">
                                     <InputLabel for="menu_date" value="Menu Date Range" class="mb-1" />
-                                    <VueDatePicker  range v-model="menu_date" :format="formatDateRange" :teleport="true" input-class-name="input" id="menu_date" timezone="UTC" />
+                                    <VueDatePicker  range v-model="menu_date" :format="formatDateRange" :teleport="true" input-class-name="input" id="menu_date" />
                                 </div>
 
-                            
+                            {{ form.starts_at }}
                             </div>
                             <div class="bg-gray-50 border border-gray-100 rounded p-4 flex gap-8 justify-between items-center">
                                 <div>
@@ -192,13 +195,13 @@ const randomSelect = () => {
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
-                                            <th class="p-2 w-56">Sunday</th>
+                                            <th class="p-2 w-56" v-if="!form.disable_weekends">Sunday</th>
                                             <th class="p-2 w-56">Monday</th>
                                             <th class="p-2 w-56">Tuesday</th>
                                             <th class="p-2 w-56">Wednesday</th>
                                             <th class="p-2 w-56">Thursday</th>
                                             <th class="p-2 w-56">Friday</th>
-                                            <th class="p-2 w-56">Saturday</th>
+                                            <th class="p-2 w-56" v-if="!form.disable_weekends">Saturday</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -220,7 +223,7 @@ const randomSelect = () => {
                                             </td>
                                         </tr>
                                         <tr v-if="!dayRows.length">
-                                            <td colspan="7" class="border border-gray-200 p-2 text-center">Select a date range for the menu</td>
+                                            <td :colspan="form.disable_weekends ? 5 : 7" class="border border-gray-200 p-2 text-center">Select a date range for the menu</td>
                                         </tr>
                                     </tbody>
                                 </table>

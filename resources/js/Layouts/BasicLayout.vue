@@ -51,7 +51,9 @@ const canView = (permission) => {
                         <div class="flex justify-between">
                             <!-- Navigation Links -->
                             <div class="hidden space-x-8 md:-my-px md:ml-6 md:flex">
-
+                                <NavLink :href="route('dashboard')" :active="route().current('dashboard')"
+                                        >Dashboard</NavLink
+                                    >
                             </div>
                             <div class="hidden md:flex md:ml-6">
                     
