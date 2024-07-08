@@ -40,43 +40,46 @@ const setDays = (applyDefaults = false) => {
     let currentDay = dayjs(props.menu.starts_at)
     let endDay = dayjs(props.menu.ends_at).add(1, 'day')
     let currentRow = 0
+    let initialIndex = props.menu.disable_weekends ? 1 : 0
     dayRows.value.push({days: []})
-    for(let i = 0; i < currentDay.day(); i++)
+    for(let i = initialIndex; i < currentDay.day(); i++)
     {
         dayRows.value[currentRow].days.push('')
     }
     while(currentDay.isBefore(endDay))
     {
         let item = props.menu.selected_menu_items.find(smi => currentDay.isSame(dayjs(smi.date), 'day'))
-        console.log(item)
-        if(item) {
-            dayRows.value[currentRow].days.push({
-                date: currentDay.format('DD/MM/YYYY'),
-                disabled: (currentDay.format('YYYYMMDD') < changeableDate),
-                menu_item: item.menu_item,
-                staff: props.staff.map((s) => {
-                    const mealOrder = props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Staff' && mo.orderable_id == s.id);
-                    return {
-                        name: `${s.first_name} ${s.last_name}`,
-                        id: s.id,
-                        selected_menu_item_id: item.id,
-                        meal_order_id: mealOrder?.id ?? null,
-                        meal_type_id: applyDefaults ? s.meal_type_id : (mealOrder?.meal_type_id ?? null)
-                    };
-                }),
-                students: props.students.map((s) => {
-                    const mealOrder = props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Student' && mo.orderable_id == s.id)
-                    return {
-                        name: `${s.first_name} ${s.last_name}`,
-                        id: s.id,
-                        selected_menu_item_id: item.id,
-                        meal_order_id: mealOrder?.id ?? null,
-                        meal_type_id: applyDefaults ? s.meal_type_id : (mealOrder?.meal_type_id ?? null)
-                    }
+        if(([1,2,3,4,5].includes(currentDay.day()) || !props.menu.disable_weekends))
+        {
+            if(item) {
+                dayRows.value[currentRow].days.push({
+                    date: currentDay.format('DD/MM/YYYY'),
+                    disabled: (currentDay.format('YYYYMMDD') < changeableDate),
+                    menu_item: item.menu_item,
+                    staff: props.staff.map((s) => {
+                        const mealOrder = props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Staff' && mo.orderable_id == s.id);
+                        return {
+                            name: `${s.first_name} ${s.last_name}`,
+                            id: s.id,
+                            selected_menu_item_id: item.id,
+                            meal_order_id: mealOrder?.id ?? null,
+                            meal_type_id: applyDefaults ? s.meal_type_id : (mealOrder?.meal_type_id ?? null)
+                        };
+                    }),
+                    students: props.students.map((s) => {
+                        const mealOrder = props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Student' && mo.orderable_id == s.id)
+                        return {
+                            name: `${s.first_name} ${s.last_name}`,
+                            id: s.id,
+                            selected_menu_item_id: item.id,
+                            meal_order_id: mealOrder?.id ?? null,
+                            meal_type_id: applyDefaults ? s.meal_type_id : (mealOrder?.meal_type_id ?? null)
+                        }
+                    })
                 })
-            })
-        } else {
-            dayRows.value[currentRow].days.push("")
+            } else {
+                dayRows.value[currentRow].days.push("")
+            }
         }
         
         if(currentDay.day() == 6)
@@ -89,28 +92,42 @@ const setDays = (applyDefaults = false) => {
 }
 
 const totalPrice = computed(() => {
-
+    
     if(!dayRows.value) {
-        return formatCentsToPesos(0)
+        return {total: 0}
     }
 
-    const price = dayRows.value?.reduce((carry, week) => {
-        carry += week.days.filter(d => d).reduce((day_carry, day) => {
-            day_carry += day.staff.reduce((staff_carry, staff) => {
-                staff_carry = props.meal_types.find(mt => mt.id == staff.meal_type_id)?.price ?? 0
+
+
+    const priceGroup = dayRows.value?.reduce((carry, week) => {
+        carry = week.days.filter(d => d).reduce((day_carry, day) => {
+            day_carry = day.staff.reduce((staff_carry, staff) => {
+                if(!staff_carry[staff.name.replace(' ', '_')])
+                {
+                    staff_carry[staff.name.replace(' ', '_')] = 0
+                }
+                staff_carry[staff.name.replace(' ', '_')] += props.meal_types.find(mt => mt.id == staff.meal_type_id)?.price ?? 0
+                
                 return staff_carry
-            }, 0)
-            day_carry += day.students.reduce((student_carry, student) => {
-                student_carry = props.meal_types.find(mt => mt.id == student.meal_type_id)?.price ?? 0
+            }, day_carry)
+            day_carry = day.students.reduce((student_carry, student) => {
+                if(!student_carry[student.name.replace(' ', '_')])
+                {
+                    student_carry[student.name.replace(' ', '_')] = 0
+                }
+                student_carry[student.name.replace(' ', '_')] += props.meal_types.find(mt => mt.id == student.meal_type_id)?.price ?? 0
                 return student_carry
-            }, 0)
+            }, day_carry)
 
             return day_carry
-        }, 0)
+        }, carry)
         return carry
-    }, 0) ?? 0
-    
-    return formatCentsToPesos(price)
+    }, {}) ?? {total: 0}
+
+    const total = Object.keys(priceGroup).reduce((t, name) => t+= priceGroup[name],0)
+    priceGroup['total'] = total
+    return priceGroup
+    // return formatCentsToPesos(price)
 })
 
 
@@ -207,13 +224,13 @@ onMounted(() => {
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
-                                            <th class="p-2 w-56">Sunday</th>
+                                            <th class="p-2 w-56" v-if="!menu.disable_weekends">Sunday</th>
                                             <th class="p-2 w-56">Monday</th>
                                             <th class="p-2 w-56">Tuesday</th>
                                             <th class="p-2 w-56">Wednesday</th>
                                             <th class="p-2 w-56">Thursday</th>
                                             <th class="p-2 w-56">Friday</th>
-                                            <th class="p-2 w-56">Saturday</th>
+                                            <th class="p-2 w-56" v-if="!menu.disable_weekends">Saturday</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -252,8 +269,10 @@ onMounted(() => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div class="fixed bottom-8 right-8 bg-white p-8 rounded-md shadow-lg">
-                                    Total Price: <span class="font-bold text-primary-600">{{ totalPrice }}</span>
+                                <div class="fixed bottom-4 left-4 bg-white p-8 rounded-md shadow-lg z-50">
+                                    <div v-for="(price, name) in totalPrice" class="flex gap-8 justify-between" :class="{'border-t-2 border-primary-900 pt-1': name == 'total'}">
+                                        <span class="capitalize">{{ name.replaceAll('_', ' ') }}</span><span class="font-bold text-primary-600">{{ formatCentsToPesos(price) }}</span>
+                                    </div>
                                 </div>
                             </div>
 

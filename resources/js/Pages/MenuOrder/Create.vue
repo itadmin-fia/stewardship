@@ -77,34 +77,37 @@ const setDays = (applyDefaults = false) => {
     let currentDay = dayjs(props.menu.starts_at)
     let endDay = dayjs(props.menu.ends_at).add(1, 'day')
     let currentRow = 0
+    let initialIndex = props.menu.disable_weekends ? 1 : 0
     dayRows.value.push({days: []})
-    for(let i = 0; i < currentDay.day(); i++)
+    for(let i = initialIndex; i < currentDay.day(); i++)
     {
         dayRows.value[currentRow].days.push('')
     }
     while(currentDay.isBefore(endDay))
     {
         let item = props.menu.selected_menu_items.find(smi => currentDay.isSame(dayjs(smi.date), 'day'))
-        console.log(item)
-        if(item) {
-            dayRows.value[currentRow].days.push({
-                date: currentDay.format('DD/MM/YYYY'),
-                menu_item: item.menu_item,
-                staff: staff.value.map(s => ({
-                    name: `${s.first_name} ${s.last_name}`,
-                    id: s.id,
-                    selected_menu_item_id: item.id,
-                    meal_type_id: applyDefaults ? s.meal_type_id : ''
-                })),
-                students: students.value.map(s => ({
-                    name: `${s.first_name} ${s.last_name}`,
-                    id: s.id,
-                    selected_menu_item_id: item.id,
-                    meal_type_id: applyDefaults ? s.meal_type_id : ''
-                }))
-            })
-        } else {
-            dayRows.value[currentRow].days.push("")
+        if(([1,2,3,4,5].includes(currentDay.day()) || !props.menu.disable_weekends))
+        {
+            if(item) {
+                dayRows.value[currentRow].days.push({
+                    date: currentDay.format('DD/MM/YYYY'),
+                    menu_item: item.menu_item,
+                    staff: staff.value.map(s => ({
+                        name: `${s.first_name} ${s.last_name}`,
+                        id: s.id,
+                        selected_menu_item_id: item.id,
+                        meal_type_id: applyDefaults ? s.meal_type_id : ''
+                    })),
+                    students: students.value.map(s => ({
+                        name: `${s.first_name} ${s.last_name}`,
+                        id: s.id,
+                        selected_menu_item_id: item.id,
+                        meal_type_id: applyDefaults ? s.meal_type_id : ''
+                    }))
+                })
+            } else {
+                dayRows.value[currentRow].days.push("")
+            }
         }
         
         if(currentDay.day() == 6)
@@ -276,13 +279,13 @@ const defaultSelect = () => {
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
-                                            <th class="p-2 w-56">Sunday</th>
+                                            <th class="p-2 w-56" v-if="!menu.disable_weekends">Sunday</th>
                                             <th class="p-2 w-56">Monday</th>
                                             <th class="p-2 w-56">Tuesday</th>
                                             <th class="p-2 w-56">Wednesday</th>
                                             <th class="p-2 w-56">Thursday</th>
                                             <th class="p-2 w-56">Friday</th>
-                                            <th class="p-2 w-56">Saturday</th>
+                                            <th class="p-2 w-56" v-if="!menu.disable_weekends">Saturday</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -321,7 +324,7 @@ const defaultSelect = () => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div class="fixed bottom-8 right-8 bg-white p-8 rounded-md shadow-lg grid gap-1">
+                                <div class="fixed bottom-4 left-4 bg-white p-8 rounded-md shadow-lg grid gap-1 z-50">
                                     <div v-for="(price, name) in totalPrice" class="flex gap-8 justify-between" :class="{'border-t-2 border-primary-900 pt-1': name == 'total'}">
                                         <span class="capitalize">{{ name.replaceAll('_', ' ') }}</span><span class="font-bold text-primary-600">{{ formatCentsToPesos(price) }}</span>
                                     </div>
