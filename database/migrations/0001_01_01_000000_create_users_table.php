@@ -36,7 +36,7 @@ return new class extends Migration
             $table->id();
             $table->string('first_name');
             $table->string('last_name');
-            $table->string('student_number');
+            $table->string('student_number')->nullable();
             $table->foreignIdFor(Category::class)->nullable()->constrained()->nullOnDelete();
             $table->timestamps();
         });

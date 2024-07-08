@@ -70,7 +70,7 @@ import axios from 'axios';
     
     let status = ref('')
     const submit = () => {
-        form.post(route('family.gardian.store', props.family.id), {
+        form.post(route('family.guardian.store', props.family.id), {
             preserveScroll: true,
             onSuccess: () => {
                 form.reset()

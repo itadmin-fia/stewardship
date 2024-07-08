@@ -85,7 +85,7 @@ const breadcrumbs = [
                         <Table  :loading="loading" :columns="5" :items_length="meal_types.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="meal_type_name" @setSort="setSort" width="w-48">
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="name" @setSort="setSort" width="w-48">
                                         
                                     </SortableTH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Code" sort_label="code" @setSort="setSort" width="w-48">

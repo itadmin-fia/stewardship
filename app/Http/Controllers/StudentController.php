@@ -63,7 +63,7 @@ class StudentController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'category_id' => 'required',
-            'student_number' => 'required|string|max:255|unique:'.Student::class,
+            'student_number' => 'nullable|string|max:255|unique:'.Student::class,
             'email' => 'required_if_accepted:user|nullable|string|email|max:255|unique:'.User::class,
             'family_id' => 'required_if_declined:new_family'
         ]);
@@ -89,7 +89,7 @@ class StudentController extends Controller
                 'email' => $request->email,
                 'password' => $this->generateHashedPassword(),
                 'family_id' => $family->id,
-                'student_id' => $guardian->id,
+                'student_id' => $student->id,
             ]);
 
             $user->notifications()->sync($request->notifications);
@@ -133,7 +133,7 @@ class StudentController extends Controller
             'last_name' => 'required',
             'category_id' => 'required',
             'student_number' => [
-                'required',
+                'nullable',
                 'string',
                 'max:255',
                 Rule::unique('students')->ignore($student->id),

@@ -253,7 +253,7 @@ onMounted(() => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div class="fixed bottom-8 right-8 bg-white p-8 rounded-md shadow-lg grid gap-1">
+                                <div class="fixed bottom-8 left-8 bg-white p-8 rounded-md shadow-lg grid gap-1">
                                     <div v-for="(price, name) in totalPrice" class="flex gap-8 justify-between" :class="{'border-t-2 border-primary-900 pt-1': name == 'total'}">
                                         <span class="capitalize">{{ name.replaceAll('_', ' ') }}</span><span class="font-bold text-primary-600">{{ formatCentsToPesos(price) }}</span>
                                     </div>

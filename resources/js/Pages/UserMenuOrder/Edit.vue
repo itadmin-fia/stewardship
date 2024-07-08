@@ -252,7 +252,7 @@ onMounted(() => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div class="fixed bottom-8 right-8 bg-white p-8 rounded-md shadow-lg">
+                                <div class="fixed bottom-8 left-8 bg-white p-8 rounded-md shadow-lg">
                                     Total Price: <span class="font-bold text-primary-600">{{ totalPrice }}</span>
                                 </div>
                             </div>
