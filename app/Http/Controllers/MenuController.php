@@ -91,7 +91,7 @@ class MenuController extends Controller
         return Inertia::render('Menu/Edit', [
             'menu' => $menu->load('selectedMenuItems:id,menu_id,menu_item_id,description,date'),
             'catering_companies' => fn() => CateringCompany::select('id', 'name', 'slug')->get(),
-            'menu_items' => fn() => MenuItem::select('id', 'name', 'catering_company_id')->get(),
+            'menu_items' => fn() => MenuItem::select('id', 'name', 'description', 'catering_company_id')->get(),
         ]);
     }
 

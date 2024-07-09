@@ -11,6 +11,7 @@ import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, ref, watch } from 'vue';
 import { formatDateRange, formatDate } from '@/helpers/dates'
+import WysiwygInput from '@/Components/WysiwygInput.vue';
 import dayjs from 'dayjs'
 
 const props = defineProps({
@@ -64,7 +65,8 @@ const setDays = () => {
             dayRows.value[currentRow].days.push({
                 date: currentDay.format('DD/MM/YYYY'),
                 save_date: currentDay.format('YYYY-MM-DD'),
-                menu_item_id: ''
+                menu_item_id: '',
+                description: '',
             })
         } 
         
@@ -76,7 +78,9 @@ const setDays = () => {
         currentDay = currentDay.add(1, 'day')
     }
 }
-
+const setDescription = (day, weekIndex, dayIndex) => {
+    dayRows.value[weekIndex].days[dayIndex].description = props.menu_items.find(mi => mi.id == day.menu_item_id)?.description
+}
 onMounted(() => {
     let currentDay = dayjs(props.menu.starts_at)
     let endDay = dayjs(props.menu.ends_at).add(1, 'day')
@@ -96,13 +100,15 @@ onMounted(() => {
                 dayRows.value[currentRow].days.push({
                     date: currentDay.format('DD/MM/YYYY'),
                     save_date: currentDay.format('YYYY-MM-DD'),
-                    menu_item_id: item.menu_item_id
+                    menu_item_id: item.menu_item_id,
+                    description: item.description
                 })
             } else {
                 dayRows.value[currentRow].days.push({
                 date: currentDay.format('DD/MM/YYYY'),
                 save_date: currentDay.format('YYYY-MM-DD'),
-                menu_item_id: ''
+                menu_item_id: '',
+                description: '',
             })
             }
         }
@@ -144,7 +150,8 @@ const submit = () => {
                 ...carry,
                 ...week.days.filter(d => d.menu_item_id).map(d => ({
                     date: d.save_date,
-                    menu_item_id: d.menu_item_id
+                    menu_item_id: d.menu_item_id,
+                    description: d.description
                 }))
             ]
             return carry
@@ -206,18 +213,24 @@ const submit = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="week in dayRows" >
-                                            <td v-for="day in week.days" class="border border-gray-300 p-2" :class="day && day.menu_item_id ? '' : 'bg-gray-200'">
+                                        <tr v-for="(week, weekIndex) in dayRows" >
+                                            <td v-for="(day, dayIndex) in week.days" class="border border-gray-300 p-2 align-top" :class="day && day.menu_item_id ? '' : 'bg-gray-200'">
                                                 <div class="grid gap-2" v-if="day">
                                                     <h4 class="font-bold text-xs">{{ day.date }}</h4>
                                                     <div class="grid">
-                                                        <select name="" class="text-xs w-full" id="" v-model="day.menu_item_id">
+                                                        <select name="" class="text-xs w-full" id="" v-model="day.menu_item_id" @change="setDescription(day, weekIndex, dayIndex)">
                                                             <option value="">- Select -</option>
                                                             <option :value="null">No Catering</option>
                                                             <optgroup v-for="(meat, key) in filteredMenuItems" :label="key">
                                                                 <option :value="menu_item.id" v-for="menu_item in meat">{{ menu_item.name }}</option>
                                                             </optgroup>
                                                         </select>
+                                                        <div class="grid bg-white">
+                                                            <WysiwygInput
+                                                                v-model="day['description']"
+                                                                v-if="day.description"
+                                                            />
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div v-else></div>

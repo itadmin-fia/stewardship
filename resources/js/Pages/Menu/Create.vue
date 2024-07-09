@@ -213,7 +213,7 @@ const setDescription = (day, weekIndex, dayIndex) => {
                                     </thead>
                                     <tbody>
                                         <tr v-for="(week, weekIndex) in dayRows" >
-                                            <td v-for="(day, dayIndex) in week.days" class="" :class="day && day.menu_item_id ? '' : 'bg-gray-200'">
+                                            <td v-for="(day, dayIndex) in week.days" class="align-top" :class="day && day.menu_item_id ? '' : 'bg-gray-200'">
                                                 <div class="grid gap-2 border border-gray-300 p-2" v-if="day?.date">
                                                     <h4 class="font-bold text-xs">{{ day.date }}</h4>
                                                     <div class="grid gap-2">
