@@ -65,7 +65,7 @@
       <AdminNavLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('user.meal_order.*')">
           My Meal Orders
       </AdminNavLink>
-      <AdminNavLink :href="route('daily.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('daily.meal_order.*')" v-if="canView(permissions?.daily.meal_order)">
+      <AdminNavLink :href="route('daily.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('daily.meal_order.*')" v-if="canView(permissions?.meal_order)">
           Daily Meal Orders
       </AdminNavLink>
       <AdminNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')">

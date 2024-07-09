@@ -72,7 +72,7 @@ class UserController extends Controller
             'last_name' => 'required',
             'email' => 'required|string|email|max:255|unique:'.User::class,
             'guardian_relationship' => 'required_if_accepted:guardian',
-            'student_number' => 'nullable|string|max:255|unique:'.Student::class,
+            'student_number' => ['nullable','string','max:255','unique:'.Student::class],
             'student_category_id' => 'required_if_accepted:student',
             'staff_category_id' => 'required_if_accepted:staff'
         ]);
@@ -162,7 +162,7 @@ class UserController extends Controller
                 'max:255',
                 Rule::unique('users')->ignore($user->id),
             'guardian_relationship' => 'required_if_accepted:guardian',
-            'student_number' => 'nullable|string|max:255|unique:'.Student::class,
+            'student_number' => ['nullable','string','max:255','unique:'.Student::class],
             'student_category_id' => 'required_if_accepted:student',
             'staff_category_id' => 'required_if_accepted:staff'
             ],
