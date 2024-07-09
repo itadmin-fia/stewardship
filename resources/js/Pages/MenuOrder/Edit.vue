@@ -236,7 +236,7 @@ onMounted(() => {
                                     </thead>
                                     <tbody>
                                         <tr v-for="week in dayRows" >
-                                            <td v-for="day in week.days" class="border border-gray-200 align-top" :class="day ? '' : 'bg-gray-100'">
+                                            <td v-for="day in week.days" class="border border-gray-200 align-top h-1" :class="day ? '' : 'bg-gray-100'">
                                                     <div class="menu_order_day_td" v-if="day" >
                                                         <div class="grid h-full bg-secondary-50 p-2">
                                                             <p class="text-sm text-secondary-600">{{ day.date }}</p>

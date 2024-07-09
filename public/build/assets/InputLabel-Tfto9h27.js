@@ -1,0 +1,1 @@
+import{o as e,e as t,t as o,r}from"./app-PsGsOkiy.js";const n={class:"block font-medium text-sm text-primary-900 dark:text-primary-300"},l={key:0},c={key:1},p={__name:"InputLabel",props:{value:String},setup(a){return(s,i)=>(e(),t("label",n,[a.value?(e(),t("span",l,o(a.value),1)):(e(),t("span",c,[r(s.$slots,"default")]))]))}};export{p as _};

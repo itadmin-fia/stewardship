@@ -29,3 +29,9 @@
 .button-primary {
 @apply bg-primary-800 hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:ring-primary-500
 }
+
+.day-tr {
+@apply p-2;
+width: 100px;
+min-width: 100px;
+}

@@ -79,7 +79,7 @@ const setDays = () => {
         let item = props.selected_menu_items.find(smi => currentDay.isSame(dayjs(smi.date), 'day'))
         if(item) {
             dayRows.value[currentRow].days.push({
-                date: currentDay.format('DD MMMM'),
+                date: currentDay.format('DD MMM'),
                 save_date: currentDay.format('YYYY-MM-DD'),
             })
         } else {
@@ -120,22 +120,20 @@ onMounted(() => {
                                     <table class="table-fixed border-collapse w-full">
                                         <thead>
                                             <tr class="bg-secondary-200">
-                                                <th class="p-2 min-w-56">Sunday</th>
-                                                <th class="p-2 min-w-56">Monday</th>
-                                                <th class="p-2 min-w-56">Tuesday</th>
-                                                <th class="p-2 min-w-56">Wednesday</th>
-                                                <th class="p-2 min-w-56">Thursday</th>
-                                                <th class="p-2 min-w-56">Friday</th>
-                                                <th class="p-2 min-w-56">Saturday</th>
+                                                <th class="day-tr ">Sun</th>
+                                                <th class="day-tr">Mon</th>
+                                                <th class="day-tr">Tues</th>
+                                                <th class="day-tr">Wed</th>
+                                                <th class="day-tr">Thurs</th>
+                                                <th class="day-tr">Fri</th>
+                                                <th class="day-tr">Sat</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr v-for="week in dayRows" >
-                                                <td v-for="day in week.days" class="border border-gray-100 p-2" :class="{'bg-gray-200': !day, 'bg-primary-100': today == day.save_date}">
-                                                    <div class="grid gap-2" v-if="day">
-                                                        <button class="font-bold text-xs px-4 py-2 rounded shadow" :class="day.save_date == date ? 'bg-primary-500 text-white' : 'bg-secondary-100 text-secondary-900 hover:bg-secondary-300'" @click.prevent="date = day.save_date">{{ day.date }}</button>
-                                                    </div>
-                                                    <div v-else></div>
+                                                <td v-for="day in week.days" class="border border-gray-100 p-2 text-center" :class="{'bg-gray-200': !day, 'bg-primary-100': today == day.save_date}">
+                                                        <button class="font-bold text-xs px-4 py-2 rounded shadow" :class="day.save_date == date ? 'bg-primary-500 text-white' : 'bg-secondary-100 text-secondary-900 hover:bg-secondary-300'" @click.prevent="date = day.save_date" v-if="day">{{ day.date }}</button>
+
                                                 </td>
                                             </tr>
                                         </tbody>

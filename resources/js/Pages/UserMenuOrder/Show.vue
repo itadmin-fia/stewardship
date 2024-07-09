@@ -161,13 +161,13 @@ onMounted(() => {
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
-                                            <th class="p-2 w-64" v-if="!menu.disable_weekends">Sunday</th>
-                                            <th class="p-2 w-64">Monday</th>
-                                            <th class="p-2 w-64">Tuesday</th>
-                                            <th class="p-2 w-64">Wednesday</th>
-                                            <th class="p-2 w-64">Thursday</th>
-                                            <th class="p-2 w-64">Friday</th>
-                                            <th class="p-2 w-64" v-if="!menu.disable_weekends">Saturday</th>
+                                            <th class="p-2 w-64" v-if="!menu.disable_weekends">Sun</th>
+                                            <th class="p-2 w-64">Mon</th>
+                                            <th class="p-2 w-64">Tues</th>
+                                            <th class="p-2 w-64">Wed</th>
+                                            <th class="p-2 w-64">Thurs</th>
+                                            <th class="p-2 w-64">Fri</th>
+                                            <th class="p-2 w-64" v-if="!menu.disable_weekends">Sat</th>
                                         </tr>
                                     </thead>
                                     <tbody>
