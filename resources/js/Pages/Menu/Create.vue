@@ -13,6 +13,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { formatDateRange } from '@/helpers/dates'
 import dayjs from 'dayjs'
+import WysiwygInput from '@/Components/WysiwygInput.vue';
 
 const props = defineProps({
     catering_companies: Array,
@@ -75,7 +76,8 @@ const setDays = () => {
             dayRows.value[currentRow].days.push({
                 date: currentDay.format('DD/MM/YYYY'),
                 save_date: currentDay.format('YYYY-MM-DD'),
-                menu_item_id: ''
+                menu_item_id: '',
+                description: ''
             })
         } 
         
@@ -112,7 +114,8 @@ const submit = () => {
                 ...carry,
                 ...week.days.filter(d => d?.menu_item_id).map(d => ({
                     date: d.save_date,
-                    menu_item_id: d.menu_item_id
+                    menu_item_id: d.menu_item_id,
+                    description: d.description
                 }))
             ]
             return carry
@@ -138,6 +141,7 @@ const randomSelect = () => {
         week?.days?.filter(d => d.hasOwnProperty('menu_item_id'))?.forEach(day => {
             const index = Math.floor(Math.random() * totalItems.length)
             day.menu_item_id = totalItems[index]
+            day.description = filteredMenuItems.value[index].description
             if(!allowRepeats.value)
             {
                 totalItems.splice(index,1)
@@ -147,6 +151,11 @@ const randomSelect = () => {
             }
         })
     })
+}
+const setDescription = (day, weekIndex, dayIndex) => {
+    dayRows.value[weekIndex].days[dayIndex].description = props.menu_items.find(mi => mi.id == day.menu_item_id)?.description
+    // day.description = props.menu_items.find(mi => mi.id == day.menu_item_id)?.description
+    console.log(props.menu_items.find(mi => mi.id == day.menu_item_id)?.description)
 }
 </script>
 
@@ -181,8 +190,6 @@ const randomSelect = () => {
                                     <InputLabel for="menu_date" value="Menu Date Range" class="mb-1" />
                                     <VueDatePicker  range v-model="menu_date" :format="formatDateRange" :teleport="true" input-class-name="input" id="menu_date" />
                                 </div>
-
-                            {{ form.starts_at }}
                             </div>
                             <div class="bg-gray-50 border border-gray-100 rounded p-4 flex gap-8 justify-between items-center">
                                 <div>
@@ -205,18 +212,24 @@ const randomSelect = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="week in dayRows" >
-                                            <td v-for="day in week.days" class="" :class="day && day.menu_item_id ? '' : 'bg-gray-200'">
+                                        <tr v-for="(week, weekIndex) in dayRows" >
+                                            <td v-for="(day, dayIndex) in week.days" class="" :class="day && day.menu_item_id ? '' : 'bg-gray-200'">
                                                 <div class="grid gap-2 border border-gray-300 p-2" v-if="day?.date">
                                                     <h4 class="font-bold text-xs">{{ day.date }}</h4>
-                                                    <div class="grid">
-                                                        <select name="" class="text-xs w-full" id="" v-model="day.menu_item_id">
+                                                    <div class="grid gap-2">
+                                                        <select name="" class="text-xs w-full" id="" v-model="day.menu_item_id" @change="setDescription(day, weekIndex, dayIndex)">
                                                             <option value="">- Select -</option>
                                                             <option :value="null">No Catering</option>
                                                             <optgroup v-for="(meat, key) in groupedFilteredMenuItems" :label="key">
                                                                 <option :value="menu_item.id" v-for="menu_item in meat">{{ menu_item.name }}</option>
                                                             </optgroup>
                                                         </select>
+                                                        <div class="grid bg-white">
+                                                            <WysiwygInput
+                                                                v-model="day['description']"
+                                                                v-if="day.description"
+                                                            />
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div v-else></div>

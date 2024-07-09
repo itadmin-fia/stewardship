@@ -145,7 +145,7 @@ onMounted(() => {
                                     <div class="sm:px-6 lg:px-8">
                                         <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-2" v-if="selected_menu_item?.menu_item">
                                             <h3 class="font-bold">{{ selected_menu_item.menu_item.name }}</h3>
-                                            <div class="wysiwyg-content" v-html="selected_menu_item.menu_item.description">
+                                            <div class="wysiwyg-content" v-html="selected_menu_item.description">
                                             </div>
                                             
                                         </div>

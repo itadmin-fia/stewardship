@@ -56,6 +56,7 @@ const setDays = (applyDefaults = false) => {
                     date: currentDay.format('DD/MM/YYYY'),
                     disabled: (currentDay.format('YYYYMMDD') < changeableDate),
                     menu_item: item.menu_item,
+                    description: item.description,
                     staff: props.staff.map((s) => {
                         const mealOrder = props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Staff' && mo.orderable_id == s.id);
                         return {
@@ -241,7 +242,7 @@ onMounted(() => {
                                                             <p class="text-sm text-secondary-600">{{ day.date }}</p>
                                                             <div class="grid">
                                                                 <h3 class="font-bold">{{day.menu_item.name}}</h3>
-                                                                <div class="wysiwyg-content text-xs" v-html="day.menu_item.description"></div>
+                                                                <div class="wysiwyg-content text-xs" v-html="day.description"></div>
                                                             </div>
                                                         </div>
                                                         <div class="grid p-2">

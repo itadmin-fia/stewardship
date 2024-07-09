@@ -38,7 +38,8 @@ class Menu extends Model
         {
             $this->selectedMenuItems()->create([
                 'date' => $menu_item['date'],
-                'menu_item_id' => $menu_item['menu_item_id']
+                'menu_item_id' => $menu_item['menu_item_id'],
+                'description' => $menu_item['description'],
             ]);
         }
     }
@@ -52,7 +53,8 @@ class Menu extends Model
             if($selectedMenuItem = $this->selectedMenuItems->first(fn($item) => $item->date->format('Y-m-d') == $menu_item['date']))
             {
                 $selectedMenuItem->update([
-                    'menu_item_id' => $menu_item['menu_item_id']
+                    'menu_item_id' => $menu_item['menu_item_id'],
+                    'description' => $menu_item['description'],
                 ]);
 
                 array_splice($selectedMenuItemIds, array_search($selectedMenuItem->id, $selectedMenuItemIds), 1);
@@ -61,7 +63,8 @@ class Menu extends Model
             {
                 $this->selectedMenuItems()->create([
                     'date' => $menu_item['date'],
-                    'menu_item_id' => $menu_item['menu_item_id']
+                    'menu_item_id' => $menu_item['menu_item_id'],
+                    'description' => $menu_item['description'],
                 ]);
             }
         }

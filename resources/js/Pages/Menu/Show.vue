@@ -43,6 +43,7 @@ const setDays = () => {
             if(item) {
                 dayRows.value[currentRow].days.push({
                     date: currentDay.format('DD/MM/YYYY'),
+                    description: item.description,
                     menu_item: item.menu_item
                 })
             } else {
@@ -111,7 +112,7 @@ onMounted(() => {
                                                     <p class="text-sm text-secondary-600">{{ day.date }}</p>
                                                     <div class="grid">
                                                         <h3 class="font-bold">{{day.menu_item.name}}</h3>
-                                                        <div class="wysiwyg-content text-xs" v-html="day.menu_item.description"></div>
+                                                        <div class="wysiwyg-content text-xs" v-html="day.description"></div>
                                                     </div>
                                                 </div>
                                                 <div v-else></div>

@@ -68,7 +68,7 @@ class UserMealOrderController extends Controller
         }
         
         return Inertia::render('MealOrder/Create', [
-            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,date', 'selectedMenuItems.menuItem:id,name,description,meat'),
+            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'students' => $students,
             'staff' => $staff,

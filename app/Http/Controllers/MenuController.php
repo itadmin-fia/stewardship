@@ -44,7 +44,7 @@ class MenuController extends Controller
     {       
         return Inertia::render('Menu/Create', [
             'catering_companies' => fn() => CateringCompany::select('id', 'name', 'slug')->get(),
-            'menu_items' => fn() => MenuItem::select('id', 'name', 'meat', 'catering_company_id')->get(),
+            'menu_items' => fn() => MenuItem::select('id', 'name', 'meat', 'description', 'catering_company_id')->get(),
         ]);
     }
 
@@ -79,7 +79,7 @@ class MenuController extends Controller
     public function show(Menu $menu)
     {
         return Inertia::render('Menu/Show', [
-            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,date', 'selectedMenuItems.menuItem:id,name,description,meat')
+            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,description,meat')
         ]);
     }
 
@@ -89,7 +89,7 @@ class MenuController extends Controller
     public function edit(Menu $menu)
     {   
         return Inertia::render('Menu/Edit', [
-            'menu' => $menu->load('selectedMenuItems:id,menu_id,menu_item_id,date'),
+            'menu' => $menu->load('selectedMenuItems:id,menu_id,menu_item_id,description,date'),
             'catering_companies' => fn() => CateringCompany::select('id', 'name', 'slug')->get(),
             'menu_items' => fn() => MenuItem::select('id', 'name', 'catering_company_id')->get(),
         ]);

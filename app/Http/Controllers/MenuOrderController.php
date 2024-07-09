@@ -36,7 +36,7 @@ class MenuOrderController extends Controller
     public function create(Menu $menu)
     {               
         return Inertia::render('MenuOrder/Create', [
-            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,date', 'selectedMenuItems.menuItem:id,name,description,meat'),
+            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
         ]);
     }
@@ -77,7 +77,7 @@ class MenuOrderController extends Controller
         $staff = $menuOrder->family->staff;
         
         return Inertia::render('MenuOrder/Show', [
-            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,date', 'selectedMenuItems.menuItem:id,name,description,meat'),
+            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'menu_order' => $menuOrder,
             'students' => $students,
             'staff' => $staff,
@@ -93,7 +93,7 @@ class MenuOrderController extends Controller
         $staff = $menuOrder->family->staff;
         
         return Inertia::render('MenuOrder/Edit', [
-            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,date', 'selectedMenuItems.menuItem:id,name,description,meat'),
+            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'menu_order' => $menuOrder,
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'students' => $students,

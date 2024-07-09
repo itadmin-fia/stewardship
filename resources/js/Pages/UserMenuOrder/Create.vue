@@ -53,6 +53,7 @@ const setDays = (applyDefaults = false) => {
                 dayRows.value[currentRow].days.push({
                     date: currentDay.format('DD/MM/YYYY'),
                     menu_item: item.menu_item,
+                    description: item.description,
                     staff: props.staff.map(s => ({
                         name: `${s.first_name} ${s.last_name}`,
                         id: s.id,
@@ -228,7 +229,7 @@ onMounted(() => {
                                                             <p class="text-sm text-secondary-600">{{ day.date }}</p>
                                                             <div class="grid">
                                                                 <h3 class="font-bold">{{day.menu_item.name}}</h3>
-                                                                <div class="wysiwyg-content text-xs" v-html="day.menu_item.description"></div>
+                                                                <div class="wysiwyg-content text-xs" v-html="day.description"></div>
                                                             </div>
                                                         </div>
                                                         <div class="grid p-2">

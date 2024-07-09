@@ -205,7 +205,7 @@ onMounted(() => {
                                                             <p class="text-sm text-secondary-600">{{ day.date }}</p>
                                                             <div class="grid">
                                                                 <h3 class="font-bold">{{day.menu_item.name}}</h3>
-                                                                <div class="wysiwyg-content text-xs" v-html="day.menu_item.description"></div>
+                                                                <div class="wysiwyg-content text-xs" v-html="day.description"></div>
                                                             </div>
                                                         </div>
                                                         <div class="grid p-2">
