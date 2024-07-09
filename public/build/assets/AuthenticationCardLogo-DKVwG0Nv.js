@@ -1,1 +1,0 @@
-import{o as a,c as t,w as e,u as o,j as n,a as s}from"./app-CSLVgnum.js";const c=s("img",{src:"/faith_international_academy.gif",alt:"Faith International Academy Logo",class:"h-48 w-auto"},null,-1),u={__name:"AuthenticationCardLogo",setup(r){return(i,_)=>(a(),t(o(n),{href:"/"},{default:e(()=>[c]),_:1}))}};export{u as _};

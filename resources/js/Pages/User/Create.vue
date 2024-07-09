@@ -32,6 +32,7 @@ const form = useForm({
     student_category_id: '',
     student_number: '',
     guardian_relationship: '',
+    password: '',
 
 });
 
@@ -101,6 +102,20 @@ const submit = () => {
                                 />
 
                                 <InputError class="mt-2" :message="form.errors.email" />
+                            </div>
+
+                            <div class="flex-1">
+                                <InputLabel for="password" value="Password" />
+
+                                <TextInput
+                                    id="password"
+                                    name="password"
+                                    type="text"
+                                    class="mt-1 block w-full"
+                                    v-model="form.password"
+                                />
+
+                                <InputError class="mt-2" :message="form.errors.password" />
                             </div>
 
                             <div class="grid">

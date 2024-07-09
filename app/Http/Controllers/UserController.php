@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
 {
@@ -74,7 +75,8 @@ class UserController extends Controller
             'guardian_relationship' => 'required_if_accepted:guardian',
             'student_number' => ['nullable','string','max:255','unique:'.Student::class],
             'student_category_id' => 'required_if_accepted:student',
-            'staff_category_id' => 'required_if_accepted:staff'
+            'staff_category_id' => 'required_if_accepted:staff',
+            'password' => ['nullable', 'string', Password::default()]
         ]);
 
         $family = $request->student || $request->guardian ? Family::create(['name' => $request->last_name]) : null;
@@ -108,7 +110,7 @@ class UserController extends Controller
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'role_id' => $request->role_id,
-            'password' => $this->generateHashedPassword(),
+            'password' => $this->generateHashedPassword($request->password),
             'family_id' => $family?->id,
             'staff_id' => $staff?->id,
             'student_id' => $student?->id,
@@ -224,10 +226,10 @@ class UserController extends Controller
         return to_route('user.index');
     }
 
-    protected function generateHashedPassword()
+    protected function generateHashedPassword($password = null)
     {
         $random = str_shuffle('abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ234567890!$%^&!$%^&');
-        $password = substr($random, 0, 10);
+        $password = $password ?? substr($random, 0, 10);
 
         return Hash::make($password);
     }
