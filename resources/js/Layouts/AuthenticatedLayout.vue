@@ -195,7 +195,9 @@ const canView = (permission) => {
                             Cateogies
                         </ResponsiveNavLink>
                     </ResponsiveNavExpandable>
-
+                    <ResponsiveNavLink :href="route('log.index')" :active="route().current('log.*')" v-if="canView(0)">
+                            Logs
+                        </ResponsiveNavLink>
                     <!-- Responsive Settings Options -->
                     <div class="pt-4 pb-1 border-t border-primary-900" v-if="user">
                         <div class="px-4">

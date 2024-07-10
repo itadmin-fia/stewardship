@@ -8,6 +8,7 @@ use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FamilyGuardianController;
 use App\Http\Controllers\FamilyStudentController;
 use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\LogController;
 use App\Http\Controllers\MealOrderController;
 use App\Http\Controllers\MealTypeController;
 use App\Http\Controllers\MenuController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\TodaysMealOrderController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserMealOrderController;
 use App\Http\Controllers\UserMenuOrderController;
+use App\Http\Middleware\IsAdmin;
 use App\Models\Family;
 use App\Models\Guardian;
 use App\Models\Notification;
@@ -243,3 +245,6 @@ Route::get('/unsubscribe/{notification}/{user}', function(Request $request, Noti
     return to_route('home');
 
 })->name('unsubscribe');
+
+Route::get('/admin/logs', [LogController::class, 'index'])->middleware([IsAdmin::class])->name('log.index');
+Route::delete('/admin/logs', [LogController::class, 'destroy'])->middleware([IsAdmin::class])->name('log.destroy');
