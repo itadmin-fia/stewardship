@@ -40,18 +40,18 @@ class UserMenuOrderController extends Controller
 
         if(Auth::user()->guardian)
         {
-            $students = $user->guardian->family->students;
-            $staff = $user->guardian->family->staff;
+            $students = $user->guardian->family?->students  ?? [];
+            $staff = $user->guardian->family?->staff ?? [];
         } 
         elseif(Auth::user()->student)
         {
-            $students = $user->student->family->students;
-            $staff = $user->student->family->staff;
+            $students = $user->student->family?->students  ?? [];
+            $staff = $user->student->family?->staff ?? [];
         }
         elseif(Auth::user()->staff)
         {
-            $students = $user->staff->family->students;
-            $staff = $user->staff->family->staff;
+            $students = $user->staff->family?->students ?? [];
+            $staff = $user->staff->family?->staff ?? [];
         }
         
         return Inertia::render('UserMenuOrder/Create', [
@@ -164,6 +164,13 @@ class UserMenuOrderController extends Controller
 
         $request->session()->flash('success', "Your Menu order was updated");
         
+        return to_route('user.menu_order.index');
+    }
+
+    public function destroy(Request $request, MenuOrder $menuOrder)
+    {
+        $menuOrder->delete();
+
         return to_route('user.menu_order.index');
     }
 }

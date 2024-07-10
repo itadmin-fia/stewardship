@@ -20,7 +20,7 @@ class MealTypeController extends Controller
      */
     public function index(Request $request)
     {
-        $sort = $request->input('sort', 'meal_type_name');
+        $sort = $request->input('sort', 'name');
         $sort_direction = $request->input('sort_direction', 'asc');
         
         $meal_types = MealType::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
