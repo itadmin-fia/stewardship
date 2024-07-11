@@ -1,0 +1,1 @@
+import{o as t,c as e,t as o,k as n}from"./app-DJX8thoA.js";const r={class:"block font-medium text-sm text-primary-900 dark:text-primary-300"},l={key:0},c={key:1},p={__name:"InputLabel",props:{value:String},setup(a){return(s,i)=>(t(),e("label",r,[a.value?(t(),e("span",l,o(a.value),1)):(t(),e("span",c,[n(s.$slots,"default")]))]))}};export{p as _};

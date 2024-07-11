@@ -20,6 +20,7 @@ use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\MenuOrderController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SelectedMenuItemFinalizeController;
+use App\Http\Controllers\SelectedMenuItemReportController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TodaysMealOrderController;
@@ -164,6 +165,8 @@ Route::post('/admin/meal_orders/{meal_order}/supply', [TodaysMealOrderController
 Route::delete('/admin/meal_orders/{meal_order}/supply', [TodaysMealOrderController::class, 'destroy'])->middleware(['auth', 'verified'])->name('meal_order.unsupply');
 Route::post('/admin/selected_menu_item/{selected_menu_item}/finalize', [SelectedMenuItemFinalizeController::class, 'update'])->middleware(['auth', 'verified'])->name('selected_menu_item.finalize');
 Route::delete('/admin/selected_menu_item/{selected_menu_item}/finalize', [SelectedMenuItemFinalizeController::class, 'destroy'])->middleware(['auth', 'verified'])->name('selected_menu_item.unfinalize');
+
+Route::post('/admin/selected_menu_item/{selected_menu_item}/report', [SelectedMenuItemReportController::class, 'show'])->middleware(['auth', 'verified'])->name('selected_menu_item.report');
 
 Route::get('/admin/menu_items', [MenuItemController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_item.index');
 Route::get('/admin/menu_items/create', [MenuItemController::class, 'create'])->middleware(['auth', 'verified'])->name('menu_item.create');

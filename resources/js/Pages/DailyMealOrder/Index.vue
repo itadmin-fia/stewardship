@@ -100,6 +100,43 @@ const setDays = () => {
     }
 }
 
+const download = (fileType) => {
+    axios({
+        method: 'post',
+        url: route('selected_menu_item.report', props.selected_menu_item.id),
+        data: {
+            file_type: fileType,
+        },
+        responseType: fileType == 'csv' ? 'json' : "blob",
+    })
+    .then((response) => {
+        if(fileType == 'csv') {
+            var fileLink = document.createElement("a");
+            fileLink.href = response.data.href;
+            fileLink.setAttribute(
+                "download",
+                `selected_menu_item_${props.selected_menu_item.id}.csv`
+            );
+            document.body.appendChild(fileLink);
+            fileLink.click();
+        } else if (fileType == 'pdf') {
+            var fileURL = window.URL.createObjectURL(new Blob([response.data]));
+            var fileLink = document.createElement("a");
+            fileLink.href = fileURL;
+            fileLink.setAttribute(
+              "download",
+              `selected_menu_item_${props.selected_menu_item.id}.pdf`
+            );
+            document.body.appendChild(fileLink);
+            fileLink.click();
+        }
+        
+    })
+    .catch((error) => console.error(error.response))
+}
+
+
+
 onMounted(() => {
     setDays()
 })
@@ -156,7 +193,10 @@ onMounted(() => {
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-2" v-if="selected_menu_item?.menu_item">
-                        <h3 class="font-bold">{{ selected_menu_item.menu_item.name }}</h3>
+                        <h3 class="font-bold flex items-center gap-8 justify-between">
+                            <span>{{ selected_menu_item.menu_item.name }}</span>
+                            <button class="bg-primary-900 text-white px-4 py-2 rounded shadow" @click.prevent="download('csv')">Download Report</button>
+                        </h3>
                         <div class="wysiwyg-content" v-html="selected_menu_item.description">
                         </div>
                         <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4">
