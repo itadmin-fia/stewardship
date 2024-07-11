@@ -16,8 +16,11 @@ class Role extends Model
             'user',
         ],
         'catering' => [
+            'meal_type',
+            'meal_order',
             'menu_item',
             'menu',
+            'menu_order',
             'caterer',
             'catering_company',
         ],
