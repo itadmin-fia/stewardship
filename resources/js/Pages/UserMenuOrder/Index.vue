@@ -20,7 +20,7 @@ const props = defineProps({
     menus: Object,
     catering_companies: Array,
 });
-const startDate = dayjs().startOf('month').unix()
+const startDate = dayjs().subtract(1, 'day').startOf('month').unix()
 let catering_company = ref('')
 let sort = ref('starts_at')
 let sort_direction = ref('desc')

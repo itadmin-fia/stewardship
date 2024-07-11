@@ -71,7 +71,7 @@ class SelectedMenuItem extends Model
         }
 
         fclose($file);
-logger(url("storage/reports/selected_menu_item_{$this->id}.csv"));
+
         return url("storage/reports/selected_menu_item_{$this->id}.csv");
     }
 }
