@@ -8,10 +8,12 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import NotificationsSelectionList from '@/Components/NotificationsSelectionList.vue';
 
 const props = defineProps({
     user: Object,
     meal_types: Array,
+    notifications: Array,
 });
 
 const form = useForm({
@@ -20,6 +22,7 @@ const form = useForm({
     last_name: props.user.last_name,
     email: props.user.email,
     photo: null,
+    notifications: props.user?.notifications?.map(n => n.id) ?? [],
     default_meal_types: [
         ...props.user.family.staff?.map(s => ({
             id: s.id,
@@ -216,6 +219,9 @@ const clearPhotoFileInput = () => {
                         </select>
                     </div>
                 </div>
+            </div>
+            <div class="col-span-6 sm:col-span-4 grid gap-2">
+            <NotificationsSelectionList :notifications="notifications" :form="form" v-if="notifications?.length"/>
             </div>
 
         </template>

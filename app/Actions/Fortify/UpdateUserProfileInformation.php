@@ -50,6 +50,8 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 
             $person?->update(['meal_type_id' => $default_meal_type['meal_type_id']]);
         }
+
+        $user->notifications()->sync($input['notifications']);
     }
 
     /**
