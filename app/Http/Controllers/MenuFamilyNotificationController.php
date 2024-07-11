@@ -18,6 +18,8 @@ class MenuFamilyNotificationController extends Controller
     {        
         SendMenuNotificationToFamilies::dispatch($menu);   
 
+        request()->session()->flash('success', "Notification was sent");
+
         return to_route('menu.index');
     }
     

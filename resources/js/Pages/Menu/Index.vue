@@ -52,7 +52,7 @@ const sendFamilyEmailNotification = (menu_id) => {
     router.post(route('menu.families.notification', menu_id), {}, {
         preserveState: true,
         onSuccess: () => {
-            refreshList()
+            
         },
         onError: () => {
             
