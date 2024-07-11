@@ -32,7 +32,7 @@ class UserMealOrderController extends Controller
             ->with('menu.cateringCompany')
             ->with('menuItem')
             ->with([
-                'mealOrders' => fn($q) => $q->where('family_id', 1)->with('orderable', 'mealType'),
+                'mealOrders' => fn($q) => $q->where('family_id', Auth::user()->family_id)->with('orderable', 'mealType'),
             ])
             ->first();
 
