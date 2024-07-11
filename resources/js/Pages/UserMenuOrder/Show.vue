@@ -1,6 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
+import MenuOrderSummary from '@/Components/MenuOrderSummary.vue';
 import { Head } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
 import { formatDate } from '@/helpers/dates'
@@ -215,18 +216,7 @@ onMounted(() => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div class="fixed bottom-4 left-4 bg-white p-8 rounded-md shadow-lg z-50">
-                                    <div class="grid gap-8 grid-cols-3">
-                                        <span class="font-bold">Name</span>
-                                        <span class="font-bold text-right">Meal Count</span>
-                                        <span class="font-bold text-right">Price</span>
-                                    </div>
-                                    <div v-for="(item, name) in totalPrice" class="grid gap-8 grid-cols-3" :class="{'border-t-2 border-primary-900 pt-1': name == 'total'}">
-                                        <span class="capitalize">{{ name.replaceAll('_', ' ') }}</span>
-                                        <span class="text-right">{{ item.meal_count }}</span>
-                                        <span class="font-bold text-primary-600 text-right">{{ formatCentsToPesos(item.price) }}</span>
-                                    </div>
-                                </div>
+                                <MenuOrderSummary :total_price="totalPrice" />
                             </div>
                         </div>
                     </div>

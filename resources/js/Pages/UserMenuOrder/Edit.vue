@@ -1,6 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import FormFooter from '@/Components/FormFooter.vue';
+import MenuOrderSummary from '@/Components/MenuOrderSummary.vue';
 import NameInputs from '@/Components/NameInputs.vue';
 import NotificationsSelectionList from '@/Components/NotificationsSelectionList.vue'
 import InputError from '@/Components/InputError.vue';
@@ -110,10 +111,11 @@ const totalPrice = computed(() => {
                         meal_count: 0
                     }
                 }
-                if(staff.meal_type_price) {
+                const meal_type = props.meal_types.find(mt => mt.id == staff.meal_type_id)
+                if(meal_type) {
                     staff_carry[staff.name.replace(' ', '_')].meal_count++
                 }
-                staff_carry[staff.name.replace(' ', '_')].price += staff.meal_type_price ?? 0
+                staff_carry[staff.name.replace(' ', '_')].price += meal_type?.price ?? 0
                 
                 return staff_carry
             }, day_carry)
@@ -125,10 +127,11 @@ const totalPrice = computed(() => {
                         meal_count: 0
                     }
                 }
-                if(student.meal_type_price) {
+                const meal_type = props.meal_types.find(mt => mt.id == student.meal_type_id)
+                if(meal_type) {
                     student_carry[student.name.replace(' ', '_')].meal_count++
                 }
-                student_carry[student.name.replace(' ', '_')].price += student.meal_type_price ?? 0
+                student_carry[student.name.replace(' ', '_')].price += meal_type?.price ?? 0
                 return student_carry
             }, day_carry)
 
@@ -283,18 +286,7 @@ onMounted(() => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div class="fixed bottom-4 left-4 bg-white p-8 rounded-md shadow-lg z-50">
-                                    <div class="grid gap-8 grid-cols-3">
-                                        <span class="font-bold">Name</span>
-                                        <span class="font-bold text-right">Meal Count</span>
-                                        <span class="font-bold text-right">Price</span>
-                                    </div>
-                                    <div v-for="(item, name) in totalPrice" class="grid gap-8 grid-cols-3" :class="{'border-t-2 border-primary-900 pt-1': name == 'total'}">
-                                        <span class="capitalize">{{ name.replaceAll('_', ' ') }}</span>
-                                        <span class="text-right">{{ item.meal_count }}</span>
-                                        <span class="font-bold text-primary-600 text-right">{{ formatCentsToPesos(item.price) }}</span>
-                                    </div>
-                                </div>
+                                <MenuOrderSummary :total_price="totalPrice" />
                             </div>
 
                             <FormFooter 

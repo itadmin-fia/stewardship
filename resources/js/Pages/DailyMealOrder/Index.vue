@@ -4,7 +4,7 @@ import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import CreateButton from '@/Components/CreateButton.vue';
 import EditButton from '@/Components/EditButton.vue';
 import DeleteButton from '@/Components/DeleteButton.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
 import { computed, onMounted, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3'
@@ -38,6 +38,8 @@ const breadcrumbs = [
         href: ''
     },
 ]
+
+const canSeePrice = usePage().props.auth.user.role || usePage().props.auth.user.admin
 
 let status = ref('')
 const month = computed(() => {
@@ -135,7 +137,18 @@ const download = (fileType) => {
     .catch((error) => console.error(error.response))
 }
 
+const mealTypes = computed(() => {
 
+    const mealTypesGroup = props.selected_menu_item.meal_orders.reduce((carry, order) => {
+        if(!carry[order.meal_type.name]) {
+            carry[order.meal_type.name] = 0
+        }
+        carry[order.meal_type.name]++
+        return carry
+    }, {})
+
+    return mealTypesGroup
+})
 
 onMounted(() => {
     setDays()
@@ -193,19 +206,39 @@ onMounted(() => {
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-2" v-if="selected_menu_item?.menu_item">
-                        <h3 class="font-bold flex items-center gap-8 justify-between">
-                            <span>{{ selected_menu_item.menu_item.name }}</span>
-                            <button class="bg-primary-900 text-white px-4 py-2 rounded shadow" @click.prevent="download('csv')">Download Report</button>
-                        </h3>
-                        <div class="wysiwyg-content" v-html="selected_menu_item.description">
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <div class="grid gap-4">
+                                <h3 class="font-bold">
+                                    {{ selected_menu_item.menu_item.name }}
+                                </h3>
+                                <div class="wysiwyg-content" v-html="selected_menu_item.description">
+                                </div>
+                            </div>
+                            <div class="sm:col-start-2 lg:col-start-3">
+                                <div class="grid gap-4 bg-secondary-50 rounded-md p-4">
+                                    <button class="bg-primary-900 text-white px-4 py-2 rounded shadow" @click.prevent="download('csv')">Download Report</button>
+                                    <h3 class="font-bold flex gap-4 justify-between items-center">
+                                        <span>Meal Type Orders</span>
+                                    </h3>
+                                    <div class="grid gap-1">
+                                        <div class="flex gap-4 justify-between items-center border-b border-gray-200" v-for="(count, name) in mealTypes">
+                                            <div>{{ name }}</div>
+                                            <div>{{ count }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                        
+
+
                         <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4">
-                            <Table  :loading="false" :columns="3" :items_length="selected_menu_item.meal_orders.length">
+                            <Table  :loading="false" :columns="canSeePrice ? 3 : 2" :items_length="selected_menu_item.meal_orders.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <TH heading="Name" width="w-44"></TH>
                                     <TH heading="Meal Type" width="w-44"></TH>
-                                    <TH heading="Price" width="w-44"></TH>
+                                    <TH heading="Price" width="w-44" v-if="canSeePrice"></TH>
                                 </tr>
                             </template>
 
@@ -214,9 +247,9 @@ onMounted(() => {
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">{{ order.meal_type.name }}</td>
-                                    <td class="p-2 text-left">{{ formatCentsToPesos(order.meal_type.price) }}</td>
+                                    <td class="p-2 text-left" v-if="canSeePrice">{{ formatCentsToPesos(order.meal_type.price) }}</td>
                                 </tr>
-                                <tr class="bg-secondary-200">
+                                <tr class="bg-secondary-200" v-if="canSeePrice">
                                     <td class="p-2 text-left" colspan="2"></td>
                                     <td class="p-2 text-left">{{ formatCentsToPesos(totalPrice) }}</td>
                                 </tr>

@@ -55,6 +55,7 @@ class SelectedMenuItem extends Model
             'Last name',
             'Meal Type',
             'Price',
+            'Date',
         ]);
 
         foreach ($this->mealOrders as $index => $order) 
@@ -64,7 +65,8 @@ class SelectedMenuItem extends Model
                 $order->orderable->first_name,
                 $order->orderable->last_name,
                 $order->mealType->name,
-                ($order->mealType->price / 100)
+                ($order->mealType->price / 100),
+                $this->date->shiftTimezone('Asia/Manila')->format('m/d/Y')
             ];
 
             fputcsv($file, $data);

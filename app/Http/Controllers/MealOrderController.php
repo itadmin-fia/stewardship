@@ -39,40 +39,6 @@ class MealOrderController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create(Menu $menu)
-    {       
-        $students = null;
-        $staff = null;
-
-        $user = Auth::user()->load('staff', 'guardian', 'student');
-
-        if(Auth::user()->guardian)
-        {
-            $students = $user->guardian->family->students;
-            $staff = $user->guardian->family->staff;
-        } 
-        elseif(Auth::user()->student)
-        {
-            $students = $user->student->family->students;
-            $staff = $user->student->family->staff;
-        }
-        elseif(Auth::user()->staff)
-        {
-            $students = $user->staff->family->students;
-            $staff = $user->staff->family->staff;
-        }
-        
-        return Inertia::render('MealOrder/Create', [
-            'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
-            'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
-            'students' => $students,
-            'staff' => $staff,
-        ]);
-    }
-
-    /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request, Menu $menu)

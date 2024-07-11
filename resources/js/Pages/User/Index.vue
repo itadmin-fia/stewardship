@@ -23,6 +23,7 @@ const props = defineProps({
 let name = ref('')
 let email = ref('')
 let role = ref('')
+let notification = ref('')
 let sort = ref('first_name')
 let sort_direction = ref('asc')
 
@@ -35,6 +36,7 @@ watch(email, throttle((value) => {
 }, 300))
 
 watch(role, (value) => refreshList())
+watch(notification, (value) => refreshList())
 const loading = ref(false)
 const refreshList = () => {
     loading.value = true
@@ -43,6 +45,7 @@ const refreshList = () => {
         name: name.value, 
         email: email.value, 
         role: role.value, 
+        notification: notification.value,
         sort: sort.value, 
         sort_direction: sort_direction.value 
     }, {
@@ -106,6 +109,7 @@ const breadcrumbs = [
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Role" sort_label="role_name" @setSort="setSort" width="w-48">
                                         
                                     </SortableTH>
+                                    <TH heading="Notifications" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
                                 <tr class="bg-gray-200">
@@ -137,7 +141,16 @@ const breadcrumbs = [
                                         <option :value="role.id" v-for="role in roles">{{ role.name }}</option>
                                         </select>
                                     </td>
-                                    
+                                    <td class="px-2 py-1">
+                                        <select
+                                            id="name"
+                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                                            v-model="notification"
+                                        >
+                                        <option value="">- Select -</option>
+                                        <option :value="notification.id" v-for="notification in notifications">{{ notification.name }}</option>
+                                        </select>
+                                    </td>
                                     
                                     <td></td>
                                 </tr>
@@ -154,6 +167,13 @@ const breadcrumbs = [
                                         <Link :href="route('role.show', user.role_id)" v-if="user.role_id">
                                             {{ user.role_name }}
                                         </Link>
+                                    </td>
+                                    <td class="p-2 text-left">
+                                        <div class="flex gap-2 flex-wrap">
+                                            <span v-for="n in user.notifications">
+                                                {{ n.name }}
+                                            </span>
+                                        </div>
                                     </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">

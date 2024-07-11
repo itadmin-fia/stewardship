@@ -148,7 +148,6 @@ Route::delete('/admin/menus/{menu}', [MenuController::class, 'destroy'])->middle
 Route::post('/admin/menus/{menu}/families/notification', MenuFamilyNotificationController::class)->middleware(['auth', 'verified'])->name('menu.families.notification');
 
 
-Route::get('/admin/menus/{menu}/order', [MealOrderController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_order.create');
 Route::post('/admin/menus/{menu}/order', [MealOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('meal_order.store');
 
 Route::get('/admin/menu_orders', [MenuOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_order.index');

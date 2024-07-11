@@ -67,6 +67,19 @@ const unfinalize = () => {
     })).delete(route('selected_menu_item.unfinalize', props.selected_menu_item.id), {preserveScroll: true})
 };
 
+const mealTypes = computed(() => {
+
+const mealTypesGroup = props.selected_menu_item.meal_orders.reduce((carry, order) => {
+    if(!carry[order.meal_type.name]) {
+        carry[order.meal_type.name] = 0
+    }
+    carry[order.meal_type.name]++
+    return carry
+}, {})
+
+return mealTypesGroup
+})
+
 </script>
 
 <template>
@@ -92,9 +105,28 @@ const unfinalize = () => {
 
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
-                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-2" v-if="selected_menu_item?.menu_item">
-                        <h3 class="font-bold">{{ selected_menu_item.menu_item.name }}</h3>
-                        <div class="wysiwyg-content" v-html="selected_menu_item.menu_item.description">
+                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4" v-if="selected_menu_item?.menu_item">
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <div class="grid gap-4">
+                                <h3 class="font-bold">
+                                    {{ selected_menu_item.menu_item.name }}
+                                </h3>
+                                <div class="wysiwyg-content" v-html="selected_menu_item.description">
+                                </div>
+                            </div>
+                            <div class="sm:col-start-2 lg:col-start-3">
+                                <div class="grid gap-4 bg-secondary-50 rounded-md p-4">
+                                    <h3 class="font-bold flex gap-4 justify-between items-center">
+                                        <span>Meal Type Orders</span>
+                                    </h3>
+                                    <div class="grid gap-1">
+                                        <div class="flex gap-4 justify-between items-center border-b border-gray-200" v-for="(count, name) in mealTypes">
+                                            <div>{{ name }}</div>
+                                            <div>{{ count }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
