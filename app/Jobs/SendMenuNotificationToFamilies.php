@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Mail\MenuNotification;
 use App\Models\Menu;
 use App\Models\Notification;
+use App\Models\SentNotification;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -32,10 +33,16 @@ class SendMenuNotificationToFamilies implements ShouldQueue
     {
         $notification = Notification::where('name', 'Hotlunch')->first();
         
-        foreach (User::whereHas('notifications', fn($q) => $q->where('name', 'Hotlunch'))->get() as $user) 
+        foreach (User::whereHas('notifications', fn($q) => $q->where('name', 'Hotlunch'))->whereDoesntHave('sentNotifications', fn($q) => $q->where('menu_id', $this->menu->id))->get() as $user) 
         {
             Mail::to($user->email)
             ->queue(new MenuNotification($this->menu, $user, $notification->id));
+
+            SentNotification::create([
+                'user_id' => $user->id,
+                'notification_id' =>$notification->id,
+                'menu_id' => $this->menu->id,
+            ]);
         }
     }
 }
