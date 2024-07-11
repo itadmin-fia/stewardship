@@ -133,18 +133,30 @@ const totalPrice = computed(() => {
             day_carry = day.staff.reduce((staff_carry, staff) => {
                 if(!staff_carry[staff.name.replace(' ', '_')])
                 {
-                    staff_carry[staff.name.replace(' ', '_')] = 0
+                    staff_carry[staff.name.replace(' ', '_')] = {
+                        price: 0,
+                        meal_count: 0
+                    }
                 }
-                staff_carry[staff.name.replace(' ', '_')] += props.meal_types.find(mt => mt.id == staff.meal_type_id)?.price ?? 0
+                if(staff.meal_type_price) {
+                    staff_carry[staff.name.replace(' ', '_')].meal_count++
+                }
+                staff_carry[staff.name.replace(' ', '_')].price += staff.meal_type_price ?? 0
                 
                 return staff_carry
             }, day_carry)
             day_carry = day.students.reduce((student_carry, student) => {
                 if(!student_carry[student.name.replace(' ', '_')])
                 {
-                    student_carry[student.name.replace(' ', '_')] = 0
+                    student_carry[student.name.replace(' ', '_')] = {
+                        price: 0,
+                        meal_count: 0
+                    }
                 }
-                student_carry[student.name.replace(' ', '_')] += props.meal_types.find(mt => mt.id == student.meal_type_id)?.price ?? 0
+                if(student.meal_type_price) {
+                    student_carry[student.name.replace(' ', '_')].meal_count++
+                }
+                student_carry[student.name.replace(' ', '_')].price += student.meal_type_price ?? 0
                 return student_carry
             }, day_carry)
 
@@ -153,10 +165,11 @@ const totalPrice = computed(() => {
         return carry
     }, {}) ?? {total: 0}
 
-    const total = Object.keys(priceGroup).reduce((t, name) => t+= priceGroup[name],0)
-    priceGroup['total'] = total
+    priceGroup['total'] = {
+        price: Object.keys(priceGroup).reduce((t, name) => t += priceGroup[name].price ,0),
+        meal_count: Object.keys(priceGroup).reduce((t, name) => t += priceGroup[name].meal_count ,0)
+    }
     return priceGroup
-    // return formatCentsToPesos(price)
 })
 
 
@@ -325,9 +338,16 @@ const defaultSelect = () => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div class="fixed bottom-4 left-4 bg-white p-8 rounded-md shadow-lg grid gap-1 z-50">
-                                    <div v-for="(price, name) in totalPrice" class="flex gap-8 justify-between" :class="{'border-t-2 border-primary-900 pt-1': name == 'total'}">
-                                        <span class="capitalize">{{ name.replaceAll('_', ' ') }}</span><span class="font-bold text-primary-600">{{ formatCentsToPesos(price) }}</span>
+                                <div class="fixed bottom-4 left-4 bg-white p-8 rounded-md shadow-lg z-50">
+                                    <div class="grid gap-8 grid-cols-3">
+                                        <span class="font-bold">Name</span>
+                                        <span class="font-bold text-right">Meal Count</span>
+                                        <span class="font-bold text-right">Price</span>
+                                    </div>
+                                    <div v-for="(item, name) in totalPrice" class="grid gap-8 grid-cols-3" :class="{'border-t-2 border-primary-900 pt-1': name == 'total'}">
+                                        <span class="capitalize">{{ name.replaceAll('_', ' ') }}</span>
+                                        <span class="text-right">{{ item.meal_count }}</span>
+                                        <span class="font-bold text-primary-600 text-right">{{ formatCentsToPesos(item.price) }}</span>
                                     </div>
                                 </div>
                             </div>
