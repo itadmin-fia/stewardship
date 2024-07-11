@@ -216,7 +216,7 @@ onMounted(() => {
                             </div>
                             <div class="sm:col-start-2 lg:col-start-3">
                                 <div class="grid gap-4 bg-secondary-50 rounded-md p-4">
-                                    <button class="bg-primary-900 text-white px-4 py-2 rounded shadow" @click.prevent="download('csv')">Download Report</button>
+                                    <button class="button button-primary" @click.prevent="download('csv')">Download Report</button>
                                     <h3 class="font-bold flex gap-4 justify-between items-center">
                                         <span>Meal Type Orders</span>
                                     </h3>

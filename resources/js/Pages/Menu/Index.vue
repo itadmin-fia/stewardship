@@ -79,6 +79,41 @@ const breadcrumbs = [
     },
 ]
 
+const download = (menu_id, fileType) => {
+    axios({
+        method: 'post',
+        url: route('menu.report', menu_id),
+        data: {
+            file_type: fileType,
+        },
+        responseType: fileType == 'csv' ? 'json' : "blob",
+    })
+    .then((response) => {
+        if(fileType == 'csv') {
+            var fileLink = document.createElement("a");
+            fileLink.href = response.data.href;
+            fileLink.setAttribute(
+                "download",
+                `menu_${menu_id}.csv`
+            );
+            document.body.appendChild(fileLink);
+            fileLink.click();
+        } else if (fileType == 'pdf') {
+            var fileURL = window.URL.createObjectURL(new Blob([response.data]));
+            var fileLink = document.createElement("a");
+            fileLink.href = fileURL;
+            fileLink.setAttribute(
+              "download",
+              `menu_${menu_id}.pdf`
+            );
+            document.body.appendChild(fileLink);
+            fileLink.click();
+        }
+        
+    })
+    .catch((error) => console.error(error.response))
+}
+
 
 </script>
 
@@ -97,7 +132,7 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="5" :items_length="menus.data.length">
+                        <Table  :loading="loading" :columns="6" :items_length="menus.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-48">
@@ -107,6 +142,7 @@ const breadcrumbs = [
                                         
                                     </SortableTH>
                                     <TH heading="Family Notification" width="w-44"></TH>
+                                    <TH heading="" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
@@ -123,6 +159,7 @@ const breadcrumbs = [
                                         <option :value="catering_company.id" v-for="catering_company in catering_companies">{{ catering_company.name }}</option>
                                         </select>
                                     </td>
+                                    <td></td>
                                     <td></td>
                                     <td></td>
                                     <td></td>
@@ -148,6 +185,9 @@ const breadcrumbs = [
                                         <Link :href="route('menu_order.create', menu.id)" class="button button-primary">
                                             Create Menu Order
                                         </Link>
+                                    </td>
+                                    <td class="p-2 text-left">
+                                        <button class="button button-primary" @click.prevent="download(menu.id, 'csv')">Download Report</button>
                                     </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">

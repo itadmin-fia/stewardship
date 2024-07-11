@@ -18,6 +18,7 @@ use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MenuFamilyNotificationController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\MenuOrderController;
+use App\Http\Controllers\MenuReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SelectedMenuItemFinalizeController;
 use App\Http\Controllers\SelectedMenuItemReportController;
@@ -166,6 +167,7 @@ Route::post('/admin/selected_menu_item/{selected_menu_item}/finalize', [Selected
 Route::delete('/admin/selected_menu_item/{selected_menu_item}/finalize', [SelectedMenuItemFinalizeController::class, 'destroy'])->middleware(['auth', 'verified'])->name('selected_menu_item.unfinalize');
 
 Route::post('/admin/selected_menu_item/{selected_menu_item}/report', [SelectedMenuItemReportController::class, 'show'])->middleware(['auth', 'verified'])->name('selected_menu_item.report');
+Route::post('/admin/menu/{menu}/report', [MenuReportController::class, 'show'])->middleware(['auth', 'verified'])->name('menu.report');
 
 Route::get('/admin/menu_items', [MenuItemController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_item.index');
 Route::get('/admin/menu_items/create', [MenuItemController::class, 'create'])->middleware(['auth', 'verified'])->name('menu_item.create');

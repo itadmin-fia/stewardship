@@ -57,11 +57,11 @@ class SelectedMenuItem extends Model
             'Price',
             'Date',
         ]);
-
-        foreach ($this->mealOrders as $index => $order) 
+        $index = 0;
+        foreach ($this->mealOrders as $order) 
         {
             $data = [
-                $index + 1,
+                ++$index,
                 $order->orderable->first_name,
                 $order->orderable->last_name,
                 $order->mealType->name,

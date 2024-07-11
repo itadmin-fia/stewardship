@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 
 class Menu extends Model
 {
@@ -70,6 +72,47 @@ class Menu extends Model
         }
 
         SelectedMenuItem::whereIn('id', $selectedMenuItemIds)->delete();
+    }
+
+    public function createCSV()
+    {
+        File::ensureDirectoryExists(storage_path("app/public/reports"));
+        Storage::disk('public')->delete("/reports/menu_{$this->id}.csv");
+
+        $reportFilePath = "app/public/reports/menu_{$this->id}.csv";
+
+        $path = storage_path($reportFilePath);
+        
+        $file = fopen($path, 'w+');
+
+        fputcsv($file, [
+            'Number',
+            'First name',
+            'Last name',
+            'Meal Type',
+            'Price',
+            'Date',
+        ]);
+        $index = 0;
+        foreach ($this->selectedMenuItems as $selectedMenuItem) {
+            foreach ($selectedMenuItem->mealOrders as $order) 
+            {
+                $data = [
+                    ++$index,
+                    $order->orderable->first_name,
+                    $order->orderable->last_name,
+                    $order->mealType->name,
+                    ($order->mealType->price / 100),
+                    $selectedMenuItem->date->shiftTimezone('Asia/Manila')->format('m/d/Y')
+                ];
+
+                fputcsv($file, $data);
+            }
+        }
+
+        fclose($file);
+
+        return url("storage/reports/menu_{$this->id}.csv");
     }
 
 }

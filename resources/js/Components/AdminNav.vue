@@ -59,21 +59,32 @@
 
           Dashboard
       </AdminNavLink>
+
+      <AdminNavLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('user.meal_order.*')">
+          My Meal Orders
+      </AdminNavLink>
+      <AdminNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')">
+          My Meal Orders
+      </AdminNavLink>
+
+  
+      
+      
+      <AdminNavExpandable heading="Catering" :active="route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*')"
+      v-if="canView(permissions?.menu) || canView(permissions?.menu_item) || canView(permissions?.meal_type) || canView(permissions?.caterer) || canView(permissions?.catering_company)"
+      >
       <AdminNavLink :href="route('today.meal_order.index')" :active="route().current('today.meal_order.*')" v-if="canView(permissions?.todays_meal_order ?? ($page.props.auth?.user.caterer_id ? 1 : 0))">
           Today's Meal Orders
       </AdminNavLink>
       <AdminNavLink :href="route('daily.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('daily.meal_order.*')" v-if="canView(permissions?.meal_order)">
           Daily Meal Orders
       </AdminNavLink>
-      <AdminNavLink :href="route('menu_order.index')" :active="route().current('menu_order.*')" v-if="canView(permissions?.menu_order)">
-          Menu Orders
-      </AdminNavLink>
-      <AdminNavExpandable heading="Catering" :active="route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*')"
-      v-if="canView(permissions?.menu) || canView(permissions?.menu_item) || canView(permissions?.meal_type) || canView(permissions?.caterer) || canView(permissions?.catering_company)"
-      >
         <AdminNavLink :href="route('menu.index')" :active="route().current('menu.*')" v-if="canView(permissions?.menu)">
             Menus
         </AdminNavLink>
+        <AdminNavLink :href="route('menu_order.index')" :active="route().current('menu_order.*')" v-if="canView(permissions?.menu_order)">
+          Menu Orders
+      </AdminNavLink>
         <AdminNavLink :href="route('menu_item.index')" :active="route().current('menu_item.*')" v-if="canView(permissions?.menu_item)">
             Menu Items
         </AdminNavLink>
