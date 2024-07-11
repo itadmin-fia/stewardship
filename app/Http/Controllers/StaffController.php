@@ -139,6 +139,15 @@ class StaffController extends Controller
             'meal_type_id' => $request->meal_type_id,
         ]);
 
+        if(!$staff->family_id)
+        {
+            $family = $request->new_family 
+                ? Family::create(['name' => $request->last_name])
+                : Family::find($request->family_id);
+
+            $staff->update(['family_id' => $family->id]);
+        }
+
         if($request->user)
         {
             $user = User::create([
@@ -152,6 +161,8 @@ class StaffController extends Controller
 
             $user->notifications()->sync($request->notifications);
         }
+
+        
 
         $request->session()->flash('success', "{$staff->first_name}'s record was updated");
 

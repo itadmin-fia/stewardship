@@ -31,8 +31,9 @@ class UserMealOrderController extends Controller
         $selectedMenuItem = SelectedMenuItem::whereDate('date', $date)
             ->with('menu.cateringCompany')
             ->with('menuItem')
-            ->whereHas('mealOrders', fn($q) => $q->where('family_id', Auth::user()->family_id))
-            ->with('mealOrders.orderable', 'mealOrders.mealType')
+            ->with([
+                'mealOrders' => fn($q) => $q->where('family_id', 1)->with('orderable', 'mealType'),
+            ])
             ->first();
 
         return Inertia::render('UserMealOrder/Index', [

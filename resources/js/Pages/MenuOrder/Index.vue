@@ -14,6 +14,7 @@ import Table from '@/Components/Table.vue';
 import SortableTH from '@/Components/SortableTH.vue';
 import TH from '@/Components/TH.vue';
 import { formatDate } from '@/helpers/dates'
+import dayjs from 'dayjs'
 
 const props = defineProps({
     menus: Object,
@@ -93,7 +94,6 @@ const breadcrumbs = [
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-48">
                                         
                                     </SortableTH>
-                                    <TH heading="Ends At" width="w-44"></TH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Family" sort_label="family_name" @setSort="setSort" width="w-48">
                                         
                                     </SortableTH>
@@ -105,9 +105,6 @@ const breadcrumbs = [
                                 <tr class="bg-gray-200">
                                     <td class="px-2 py-1">
  
-                                    </td>
-                                    <td class="px-2 py-1">
-
                                     </td>
                                     <td class="px-2 py-1">
                                         <input
@@ -136,14 +133,11 @@ const breadcrumbs = [
                                 <tr class="border-b border-gray-200" v-for="menu in menus.data" :key="menu.id">
                                     <td class="p-2 text-left">
                                         <Link :href="route('menu_order.show', [menu.id, menu.menu_order_id])" v-if="menu.menu_order_id">
-                                            {{ formatDate(new Date(menu.starts_at)) }}
+                                            {{ dayjs(new Date(menu.starts_at)).format('MMMM YYYY') }}
                                         </Link>
                                         <span v-else>
-                                            {{ formatDate(new Date(menu.starts_at)) }}
+                                            {{ dayjs(new Date(menu.starts_at)).format('MMMM YYYY') }}
                                         </span>
-                                    </td>
-                                    <td class="p-2 text-left">
-                                            {{ formatDate(new Date(menu.ends_at)) }}
                                     </td>
                                     <td class="p-2 text-left">
                                         <Link :href="route('family.show', menu.family_id)" v-if="menu.family_id">

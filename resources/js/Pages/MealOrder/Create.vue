@@ -49,7 +49,7 @@ const setDays = () => {
         console.log(item)
         if(item) {
             dayRows.value[currentRow].days.push({
-                date: currentDay.format('DD/MM/YYYY'),
+                date: currentDay.format('MM/DD/YYYY'),
                 menu_item: item.menu_item,
                 staff: props.staff.map(s => ({
                     name: `${s.first_name} ${s.last_name}`,

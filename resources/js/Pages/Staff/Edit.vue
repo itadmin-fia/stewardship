@@ -6,6 +6,7 @@ import NotificationsSelectionList from '@/Components/NotificationsSelectionList.
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import FindFamily from '@/Components/FindFamily.vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
@@ -29,6 +30,8 @@ const form = useForm({
     user: false,
     email: '',
     notifications: [],
+    new_family: true,
+    family_id: props.staff.family_id ?? '',
 });
 
 const breadcrumbs = [
@@ -96,6 +99,13 @@ const submit = () => {
                                     <option value="">- Select -</option>
                                     <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ meal_type.code }}</option>
                                 </select>
+                            </div>
+
+                            <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100" v-if="!staff.family_id">
+                                <Checkbox v-model:checked="form.new_family" label="New Family" />
+                                <div v-if="!form.new_family">
+                                    <FindFamily :form="form"/>
+                                </div>
                             </div>
 
                             <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100" v-if="!staff.user">

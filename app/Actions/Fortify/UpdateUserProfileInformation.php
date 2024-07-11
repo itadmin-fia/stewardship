@@ -2,6 +2,8 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\Staff;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Validator;
@@ -37,6 +39,16 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                 'last_name' => $input['last_name'],
                 'email' => $input['email'],
             ])->save();
+        }
+
+        foreach ($input['default_meal_types'] as $default_meal_type) 
+        {
+            $person = match ($default_meal_type['type']) {
+                'Staff' => Staff::find($default_meal_type['id']),
+                'Student' => Student::find($default_meal_type['id']),
+            };
+
+            $person?->update(['meal_type_id' => $default_meal_type['meal_type_id']]);
         }
     }
 

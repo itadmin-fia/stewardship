@@ -17,6 +17,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('code')->nullable();
+            $table->boolean('blocked_from_ordering')->default(0);
             $table->timestamps();
         });
 

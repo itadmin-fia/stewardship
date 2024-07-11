@@ -10,7 +10,7 @@ export const formatDate = (date) => {
 
     // return `${day}/${month}/${year}`;
 
-    return dayjs(date).format('DD/MM/YYYY')
+    return dayjs(date).format('MM/DD/YYYY')
 }
 
 export const formatDateRange = (dates) => {

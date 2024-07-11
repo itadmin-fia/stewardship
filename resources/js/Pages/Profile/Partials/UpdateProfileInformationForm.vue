@@ -11,6 +11,7 @@ import TextInput from '@/Components/TextInput.vue';
 
 const props = defineProps({
     user: Object,
+    meal_types: Array,
 });
 
 const form = useForm({
@@ -19,6 +20,20 @@ const form = useForm({
     last_name: props.user.last_name,
     email: props.user.email,
     photo: null,
+    default_meal_types: [
+        ...props.user.family.staff?.map(s => ({
+            id: s.id,
+            name: `${s.first_name} ${s.last_name}`,
+            type: 'Staff',
+            meal_type_id: s.meal_type_id
+        })) ?? [],
+        ...props.user.family.students.map(s => ({
+            id: s.id,
+            name: `${s.first_name} ${s.last_name}`,
+            type: 'Student',
+            meal_type_id: s.meal_type_id
+        })) ?? []
+    ]
 });
 
 const verificationLinkSent = ref(null);
@@ -190,6 +205,19 @@ const clearPhotoFileInput = () => {
                     </div>
                 </div>
             </div>
+            <div class="col-span-6 sm:col-span-4 grid gap-2">
+                <h3 class="uppercase text-xs font-bold text-primary-500">Dault Meal Types</h3>
+                <div v-for="default_meal_type in form.default_meal_types" >
+                    <div class="grid">
+                        <InputLabel :form="`meal_type_id${default_meal_type.id}`" :value="default_meal_type.name"/>
+                        <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" :id="`meal_type_id${default_meal_type.id}`" v-model.number="default_meal_type.meal_type_id">
+                            <option value="">- Select -</option>
+                            <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ meal_type.code }}</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
         </template>
 
         <template #actions>

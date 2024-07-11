@@ -57,6 +57,16 @@ const unsupply = (order) => {
     })).delete(route('meal_order.unsupply', order.id), {preserveScroll: true})
 };
 
+const finalize = () => {
+    form.transform((data) => ({
+    })).post(route('selected_menu_item.finalize', props.selected_menu_item.id), {preserveScroll: true})
+};
+
+const unfinalize = () => {
+    form.transform((data) => ({
+    })).delete(route('selected_menu_item.unfinalize', props.selected_menu_item.id), {preserveScroll: true})
+};
+
 </script>
 
 <template>
@@ -109,7 +119,7 @@ const unsupply = (order) => {
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">{{ order.meal_type.name }}</td>
-                                    <td class="p-2 text-left"><button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="supply(order)">Supply</button></td>
+                                    <td class="p-2 text-left"><button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="supply(order)" :disabled="selected_menu_item.finalized">Supply</button></td>
                                 </tr>
                                 
 
@@ -138,7 +148,7 @@ const unsupply = (order) => {
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">{{ order.meal_type.name }}</td>
-                                    <td class="p-2 text-left"><button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unsupply(order)">Unsupply</button></td>
+                                    <td class="p-2 text-left"><button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unsupply(order)" :disabled="selected_menu_item.finalized">Unsupply</button></td>
                                 </tr>
                             </Table>
                         </div>
@@ -146,6 +156,17 @@ const unsupply = (order) => {
                     
                 </div>
             </div>
+
+            <div class="py-4">
+                <div class="sm:px-6 lg:px-8">
+                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-2" v-if="selected_menu_item?.menu_item">
+                        <button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unfinalize()" v-if="selected_menu_item.finalized">Unfinalize</button>
+                        <button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="finalize()" v-else>Finalize</button>
+                    </div>
+                    
+                </div>
+            </div>
+
         </div>
     </AuthenticatedLayout>
 </template>

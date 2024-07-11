@@ -11,10 +11,12 @@ import Footer from './Partials/Footer.vue';
 import Toast from '@/Components/Toast.vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
 import { PhoneIcon, AtSymbolIcon } from '@heroicons/vue/24/outline'
+   import { formatDateForUrlParameter } from '@/helpers/dates'
 
 const showingNavigationDropdown = ref(false);
 
 const page = usePage()
+const today = new Date()
 
 const user = computed(() => page.props.auth.user)
 const admin = computed(() => page.props.auth.user?.admin)
@@ -84,6 +86,12 @@ const canView = (permission) => {
                                         </template>
 
                                         <template #content>
+                                            <DropdownLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])">
+                                                My Meal Orders
+                                            </DropdownLink>
+                                            <DropdownLink :href="route('user.menu_order.index')">
+                                                My Menu Orders
+                                            </DropdownLink>
                                             <DropdownLink :href="route('profile.show')"> Profile </DropdownLink>
                                             <form method="POST" @submit.prevent="logout">
                                                 <DropdownLink
@@ -208,6 +216,12 @@ const canView = (permission) => {
                         </div>
 
                         <div class="mt-3 space-y-1">
+                            <ResponsiveNavLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])"  :active="route().current('user.meal_order.*')">
+                                My Meal Orders
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')">
+                                My Menu Orders
+                            </ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('profile.show')"> Profile </ResponsiveNavLink>
                             <form method="POST" @submit.prevent="logout">
                                 <ResponsiveNavLink as="button">

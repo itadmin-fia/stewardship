@@ -14,12 +14,13 @@ import Table from '@/Components/Table.vue';
 import SortableTH from '@/Components/SortableTH.vue';
 import TH from '@/Components/TH.vue';
 import { formatDate } from '@/helpers/dates'
+import dayjs from 'dayjs'
 
 const props = defineProps({
     menus: Object,
     catering_companies: Array,
 });
-
+const startDate = dayjs().startOf('month').unix()
 let catering_company = ref('')
 let sort = ref('starts_at')
 let sort_direction = ref('desc')
@@ -65,6 +66,10 @@ const breadcrumbs = [
     },
 ]
 
+const show = (date) => {
+    return dayjs(date).startOf('month').unix() > startDate
+}
+
 
 </script>
 
@@ -88,7 +93,6 @@ const breadcrumbs = [
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-48">
                                         
                                     </SortableTH>
-                                    <TH heading="Ends At" width="w-44"></TH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Catering Company" sort_label="catering_company_name" @setSort="setSort" width="w-48">
                                         
                                     </SortableTH>
@@ -97,9 +101,6 @@ const breadcrumbs = [
                                 <tr class="bg-gray-200">
                                     <td class="px-2 py-1">
  
-                                    </td>
-                                    <td class="px-2 py-1">
-
                                     </td>
                                     <td class="px-2 py-1">
                                         <select
@@ -119,14 +120,11 @@ const breadcrumbs = [
                                 <tr class="border-b border-gray-200" v-for="menu in menus.data" :key="menu.id">
                                     <td class="p-2 text-left">
                                         <Link :href="route('user.menu_order.show', [menu.id, menu.menu_order_id])" v-if="menu.menu_order_id">
-                                            {{ formatDate(new Date(menu.starts_at)) }}
+                                            {{ dayjs(new Date(menu.starts_at)).format('MMMM YYYY') }}
                                         </Link>
                                         <span v-else>
-                                            {{ formatDate(new Date(menu.starts_at)) }}
+                                            {{ dayjs(new Date(menu.starts_at)).format('MMMM YYYY') }}
                                         </span>
-                                    </td>
-                                    <td class="p-2 text-left">
-                                            {{ formatDate(new Date(menu.ends_at)) }}
                                     </td>
                                     <td class="p-2 text-left">
                                         <Link :href="route('catering_company.show', menu.catering_company_id)" v-if="menu.catering_company_id">
@@ -136,8 +134,7 @@ const breadcrumbs = [
                                     <td class="p-2 text-right ">
                                         <CreateButton :admin="$page.props.auth.user.admin" :permission="3" :href="route('user.menu_order.create', menu.id)" v-if="!menu.menu_order_id"/>
                                         <span class="flex gap-2 items-center justify-end" v-else>
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="2" :href="route('user.menu_order.edit', [menu.id, menu.menu_order_id])" />
-                                            <DeleteButton :heading="`Delete Menu`" :admin="$page.props.auth.user.admin" :permission="4" :href="route('user.menu_order.destroy', menu.menu_order_id)" />    
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="2" :href="route('user.menu_order.edit', [menu.id, menu.menu_order_id])" v-if="show(menu.starts_at)"/> 
                                         </span>
                                     </td>
                                 </tr>

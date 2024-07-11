@@ -10,6 +10,7 @@ import UpdateProfileInformationForm from '@/Pages/Profile/Partials/UpdateProfile
 defineProps({
     confirmsTwoFactorAuthentication: Boolean,
     sessions: Array,
+    meal_types: Array,
 });
 </script>
 
@@ -24,7 +25,7 @@ defineProps({
         <div>
             <div class="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
                 <div v-if="$page.props.jetstream.canUpdateProfileInformation">
-                    <UpdateProfileInformationForm :user="$page.props.auth.user" />
+                    <UpdateProfileInformationForm :user="$page.props.auth.user" :meal_types="meal_types" />
 
                     <SectionBorder />
                 </div>

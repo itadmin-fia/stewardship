@@ -4,7 +4,7 @@ import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import CreateButton from '@/Components/CreateButton.vue';
 import EditButton from '@/Components/EditButton.vue';
 import DeleteButton from '@/Components/DeleteButton.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3'
@@ -61,6 +61,16 @@ const breadcrumbs = [
         href: ''
     },
 ]
+const form = useForm({});
+const block = (family) => {
+    form.transform((data) => ({
+    })).post(route('family.block', family.id), {preserveScroll: true})
+};
+
+const unblock = (family) => {
+    form.transform((data) => ({
+    })).delete(route('family.unblock', family.id), {preserveScroll: true})
+};
 
 
 </script>
@@ -92,6 +102,7 @@ const breadcrumbs = [
                                     <TH heading="" width="w-44">Guardians</TH>
                                     <TH heading="" width="w-44">Students</TH>
                                     <TH heading="" width="w-44"></TH>
+                                    <TH heading="" width="w-44"></TH>
                                 </tr>
                                 <tr class="bg-gray-200">
                                     <td class="px-2 py-1">
@@ -112,6 +123,7 @@ const breadcrumbs = [
                                             placeholder="Search"
                                         />
                                     </td>
+                                    <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
@@ -140,6 +152,14 @@ const breadcrumbs = [
                                                 {{ student.first_name }} {{ student.last_name }}
                                             </Link>
                                         </div>
+                                    </td>
+                                    <td class="p-2 text-left">
+                                        <button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unblock(family)"
+                                        v-if="family.blocked_from_ordering"
+                                        >Unblock</button>
+                                        <button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="block(family)"
+                                        v-else
+                                        >Block</button>
                                     </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">

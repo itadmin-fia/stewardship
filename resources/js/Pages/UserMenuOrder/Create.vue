@@ -51,21 +51,21 @@ const setDays = (applyDefaults = false) => {
         {
             if(item) {
                 dayRows.value[currentRow].days.push({
-                    date: currentDay.format('DD/MM/YYYY'),
+                    date: currentDay.format('MM/DD/YYYY'),
                     menu_item: item.menu_item,
                     description: item.description,
-                    staff: props.staff.map(s => ({
+                    staff: props.staff?.map(s => ({
                         name: `${s.first_name} ${s.last_name}`,
                         id: s.id,
                         selected_menu_item_id: item.id,
                         meal_type_id: applyDefaults ? s.meal_type_id : ''
-                    })),
-                    students: props.students.map(s => ({
+                    })) ?? [],
+                    students: props.students?.map(s => ({
                         name: `${s.first_name} ${s.last_name}`,
                         id: s.id,
                         selected_menu_item_id: item.id,
                         meal_type_id: applyDefaults ? s.meal_type_id : ''
-                    }))
+                    })) ?? []
                 })
             } else {
                 dayRows.value[currentRow].days.push("")

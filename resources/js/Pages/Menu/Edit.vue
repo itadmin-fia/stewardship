@@ -63,7 +63,7 @@ const setDays = () => {
         if(([1,2,3,4,5].includes(currentDay.day()) || !form.disable_weekends))
         {
             dayRows.value[currentRow].days.push({
-                date: currentDay.format('DD/MM/YYYY'),
+                date: currentDay.format('MM/DD/YYYY'),
                 save_date: currentDay.format('YYYY-MM-DD'),
                 menu_item_id: '',
                 description: '',
@@ -98,14 +98,14 @@ onMounted(() => {
         {
             if(item) {
                 dayRows.value[currentRow].days.push({
-                    date: currentDay.format('DD/MM/YYYY'),
+                    date: currentDay.format('MM/DD/YYYY'),
                     save_date: currentDay.format('YYYY-MM-DD'),
                     menu_item_id: item.menu_item_id,
                     description: item.description
                 })
             } else {
                 dayRows.value[currentRow].days.push({
-                date: currentDay.format('DD/MM/YYYY'),
+                date: currentDay.format('MM/DD/YYYY'),
                 save_date: currentDay.format('YYYY-MM-DD'),
                 menu_item_id: '',
                 description: '',

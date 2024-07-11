@@ -90,7 +90,7 @@ const setDays = (applyDefaults = false) => {
         {
             if(item) {
                 dayRows.value[currentRow].days.push({
-                    date: currentDay.format('DD/MM/YYYY'),
+                    date: currentDay.format('MM/DD/YYYY'),
                     menu_item: item.menu_item,
                     description: item.description,
                     staff: staff.value.map(s => ({

@@ -6,6 +6,7 @@ import NotificationsSelectionList from '@/Components/NotificationsSelectionList.
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import FindFamily from '@/Components/FindFamily.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import Checkbox from '@/Components/Checkbox.vue';

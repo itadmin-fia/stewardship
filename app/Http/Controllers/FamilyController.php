@@ -24,7 +24,7 @@ class FamilyController extends Controller
         
         $families = Family::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
             ->when($request->filled('code'), fn($q) => $q->where('code', 'LIKE', '%' . $request->code . '%'))
-            ->with('students:id,first_name,last_name,student_number,family_id', 'guardians:id,first_name,last_name,family_id')
+            ->with('students:id,first_name,last_name,student_number,family_id','staff:id,first_name,last_name,family_id', 'guardians:id,first_name,last_name,family_id')
             ->orderBy($sort, $sort_direction)
             ->paginate(30);
 
@@ -65,7 +65,7 @@ class FamilyController extends Controller
     public function show(Family $family)
     {
         return Inertia::render('Family/Show', [
-            'family' => $family->load('students:id,first_name,last_name,student_number,family_id', 'guardians:id,first_name,last_name,family_id'),
+            'family' => $family->load('students:id,first_name,last_name,student_number,family_id', 'staff:id,first_name,last_name,family_id', 'guardians:id,first_name,last_name,family_id'),
         ]);
     }
 

@@ -12,6 +12,13 @@ class Family extends Model
 
     protected $guarded = [];
 
+    protected function casts(): array
+    {
+        return [
+            'blocked_from_ordering' => 'boolean',
+        ];
+    }
+
     public function guardians(): HasMany
     {
         return $this->hasMany(Guardian::class);

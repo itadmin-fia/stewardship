@@ -17,6 +17,7 @@ class SelectedMenuItem extends Model
     {
         return [
             'date' => 'date',
+            'finalized' => 'boolean',
         ];
     }
 

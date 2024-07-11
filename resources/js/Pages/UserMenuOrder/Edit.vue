@@ -53,7 +53,7 @@ const setDays = (applyDefaults = false) => {
         {
             if(item) {
                 dayRows.value[currentRow].days.push({
-                    date: currentDay.format('DD/MM/YYYY'),
+                    date: currentDay.format('MM/DD/YYYY'),
                     disabled: (currentDay.format('YYYYMMDD') < changeableDate),
                     menu_item: item.menu_item,
                     description: item.description,
