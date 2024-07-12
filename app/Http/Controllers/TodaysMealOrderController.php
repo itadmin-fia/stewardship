@@ -43,7 +43,7 @@ class TodaysMealOrderController extends Controller
             'supplied' => true
         ]);
         
-        return to_route('today.meal_order.index');
+        return back();
     }
 
     public function destroy(Request $request, MealOrder $meal_order)
@@ -51,7 +51,7 @@ class TodaysMealOrderController extends Controller
         $meal_order->update([
             'supplied' => false
         ]);
-        
-        return to_route('today.meal_order.index');
+
+        return back();
     }
 }

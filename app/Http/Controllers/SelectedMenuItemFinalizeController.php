@@ -25,7 +25,7 @@ class SelectedMenuItemFinalizeController extends Controller
             'finalized' => true
         ]);
         
-        return to_route('today.meal_order.index');
+        return back();
     }
 
     public function destroy(Request $request, SelectedMenuItem $selected_menu_item)
@@ -34,6 +34,6 @@ class SelectedMenuItemFinalizeController extends Controller
             'finalized' => false
         ]);
         
-        return to_route('today.meal_order.index');
+        return back();
     }
 }
