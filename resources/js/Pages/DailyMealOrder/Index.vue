@@ -172,6 +172,10 @@ const unfinalize = () => {
     })).delete(route('selected_menu_item.unfinalize', props.selected_menu_item.id), {preserveScroll: true})
 };
 
+const isFuture = computed(() => {
+    return  dayjs().startOf('day').unix() < dayjs(date.value).startOf('day').unix()
+})
+
 onMounted(() => {
     setDays()
 })
@@ -261,7 +265,7 @@ onMounted(() => {
                                     <TH heading="Name"></TH>
                                     <TH heading="Meal Type" width="w-44"></TH>
                                     <TH heading="Price" width="w-44" v-if="canSeePrice"></TH>
-                                    <TH heading="Supplied" width="w-44"></TH>
+                                    <TH heading="Supplied" width="w-44" v-if="!isFuture"></TH>
                                 </tr>
                             </template>
 
@@ -271,7 +275,7 @@ onMounted(() => {
                                     </td>
                                     <td class="p-2 text-left">{{ order.meal_type.name }}</td>
                                     <td class="p-2 text-left" v-if="canSeePrice">{{ formatCentsToPesos(order.meal_type.price) }}</td>
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-left" v-if="!isFuture">
                                         <button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="supply(order)" :disabled="selected_menu_item.finalized" v-if="!order.supplied">Supply</button>
                                         <button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unsupply(order)" :disabled="selected_menu_item.finalized" v-else>Unsupply</button>
                                     </td>
@@ -279,12 +283,12 @@ onMounted(() => {
                                 <tr class="bg-secondary-200" v-if="canSeePrice">
                                     <td class="p-2 text-left" colspan="2"></td>
                                     <td class="p-2 text-left">{{ formatCentsToPesos(totalPrice) }}</td>
-                                    <td class="p-2 text-left" colspan="1"></td>
+                                    <td class="p-2 text-left" colspan="1" v-if="!isFuture"></td>
                                 </tr>
 
                         </Table>
                         </div>
-                        <div class="bg-white grid gap-2" v-if="selected_menu_item?.menu_item">
+                        <div class="bg-white grid gap-2" v-if="selected_menu_item?.menu_item && !isFuture">
                             <button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unfinalize()" v-if="selected_menu_item.finalized">Unfinalize</button>
                             <button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="finalize()" v-else>Finalize</button>
                         </div>
