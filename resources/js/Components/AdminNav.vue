@@ -64,7 +64,7 @@
           My Meal Orders
       </AdminNavLink>
       <AdminNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')">
-          My Meal Orders
+          My Menu Orders
       </AdminNavLink>
 
   

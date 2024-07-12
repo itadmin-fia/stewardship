@@ -66,7 +66,7 @@ const setSort = (newSort) => {
 
 const breadcrumbs = [
     {
-        label: 'My Menu Orders',
+        label: 'Menu Orders',
         href: ''
     },
 ]
@@ -75,12 +75,12 @@ const breadcrumbs = [
 </script>
 
 <template>
-    <Head title="My Menu Orders" />
+    <Head title="Menu Orders" />
 
     <AuthenticatedLayout>
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
-                My Menu Orders
+                Menu Orders
             </h2>
         </template>
         <div>

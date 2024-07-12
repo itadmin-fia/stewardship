@@ -14,6 +14,7 @@ use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\MealOrderController;
 use App\Http\Controllers\MealTypeController;
+use App\Http\Controllers\MenuCatererNotificationController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\MenuFamilyNotificationController;
 use App\Http\Controllers\MenuItemController;
@@ -147,6 +148,7 @@ Route::put('/admin/menus/{menu}', [MenuController::class, 'update'])->middleware
 Route::post('/admin/menus', [MenuController::class, 'store'])->middleware(['auth', 'verified'])->name('menu.store');
 Route::delete('/admin/menus/{menu}', [MenuController::class, 'destroy'])->middleware(['auth', 'verified'])->name('menu.destroy');
 Route::post('/admin/menus/{menu}/families/notification', MenuFamilyNotificationController::class)->middleware(['auth', 'verified'])->name('menu.families.notification');
+Route::post('/admin/menus/{menu}/caterer/notification', MenuCatererNotificationController::class)->middleware(['auth', 'verified'])->name('menu.caterer.notification');
 
 
 Route::post('/admin/menus/{menu}/order', [MealOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('meal_order.store');

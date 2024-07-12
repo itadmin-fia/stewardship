@@ -76,4 +76,16 @@ class SelectedMenuItem extends Model
 
         return url("storage/reports/selected_menu_item_{$this->id}.csv");
     }
+
+    public function groupedMealTypes()
+    {
+        return $this->mealOrders->reduce(function($carry, $order) {
+            if(!array_key_exists(str_replace(' ', '_', $order->mealType->name), $carry))
+            {
+                $carry[str_replace(' ', '_', $order->mealType->name)] = 0;
+            }
+            $carry[str_replace(' ', '_', $order->mealType->name)]++;
+            return $carry;
+        }, []);
+    }
 }

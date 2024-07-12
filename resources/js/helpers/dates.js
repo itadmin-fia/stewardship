@@ -26,7 +26,7 @@ export const formatDateRange = (dates) => {
 }
   
 export const formatDateForUrl = (date) => {
-      let newDate = new Date(date).toLocaleString('en-US', { timeZone: 'Pacific/Auckland' })
+      let newDate = new Date(date).toLocaleString('en-US', { timeZone: 'Asia/Manila' })
       return newDate
   }
 

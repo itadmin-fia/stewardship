@@ -13,6 +13,7 @@ import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import SortableTH from '@/Components/SortableTH.vue';
 import TH from '@/Components/TH.vue';
+import NotifyCatererButton from '@/Components/NotifyCatererButton.vue'
 import { formatDate } from '@/helpers/dates'
 import dayjs from 'dayjs'
 
@@ -59,6 +60,18 @@ const sendFamilyEmailNotification = (menu_id) => {
         }
     })
 }
+
+// const sendCatererEmailNotification = (menu_id) => {
+//     router.post(route('menu.caterer.notification', menu_id), {}, {
+//         preserveState: true,
+//         onSuccess: () => {
+            
+//         },
+//         onError: () => {
+            
+//         }
+//     })
+// }
 
 
 const setSort = (newSort) => {
@@ -113,8 +126,10 @@ const download = (menu_id, fileType) => {
     })
     .catch((error) => console.error(error.response))
 }
-
-
+const startDate = dayjs().subtract(1, 'month').startOf('month').unix()
+const show = (date) => {
+    return dayjs(date).startOf('month').unix() > startDate
+}
 </script>
 
 <template>
@@ -178,11 +193,13 @@ const download = (menu_id, fileType) => {
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left">
-                                        <button class="button button-primary" v-if="!menu.notified_families_at" @click="sendFamilyEmailNotification(menu.id)">Send Email Notification</button>
-                                        <span v-else>{{ formatDate(new Date(menu.notified_families_at)) }}</span>
+                                        <NotifyCatererButton :heading="`Send Email Notification To Caterer`" :menu="menu" v-if="show(menu.starts_at)"/>
                                     </td>
                                     <td class="p-2 text-left">
-                                        <Link :href="route('menu_order.create', menu.id)" class="button button-primary">
+                                        <button class="button button-primary" v-if="show(menu.starts_at)" @click="sendFamilyEmailNotification(menu.id)">Send Email Notification</button>
+                                    </td>
+                                    <td class="p-2 text-left">
+                                        <Link :href="route('menu_order.create', menu.id)" class="button button-primary" v-if="show(menu.starts_at)">
                                             Create Menu Order
                                         </Link>
                                     </td>
