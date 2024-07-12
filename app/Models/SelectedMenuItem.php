@@ -58,7 +58,7 @@ class SelectedMenuItem extends Model
             'Date',
         ]);
         $index = 0;
-        foreach ($this->mealOrders as $order) 
+        foreach ($this->mealOrders->filter(fn($mo) => $mo->supplied) as $order) 
         {
             $data = [
                 ++$index,

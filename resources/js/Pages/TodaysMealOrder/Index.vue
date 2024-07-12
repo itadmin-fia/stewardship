@@ -43,6 +43,27 @@ const breadcrumbs = [
     },
 ]
 
+const categoryOrder = {
+    'MS': 1,
+    'ES': 2,
+    'HS': 3,
+    'PT': 4,
+    'SS': 4,
+    'FT': 4
+}
+
+const unsuppliedOrders = computed(() => {
+    return mealOrders.value.filter(o => !o.supplied).sort((a, b) => {
+        if ((categoryOrder[a.orderable.category.code] ?? 0) < (categoryOrder[b.orderable.category.code] ?? 0)) {
+            return -1;
+        }
+        if ((categoryOrder[a.orderable.category.code] ?? 0) > (categoryOrder[b.orderable.category.code] ?? 0)) {
+            return 1;
+        }
+        return 0;
+    })
+})
+
 let status = ref('')
 
 const supply = (order) => {
@@ -141,17 +162,22 @@ return mealTypesGroup
                             <Table  :loading="false" :columns="3" :items_length="selected_menu_item.meal_orders.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name" width="w-44"></TH>
+                                    <TH heading="Name" ></TH>
+                                    <TH heading="Category" width="w-44"></TH>
                                     <TH heading="Meal Type" width="w-44"></TH>
+                                    <TH heading="" width="w-32"></TH>
                                 </tr>
                             </template>
 
-                                <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => !o.supplied)">
+                                <tr class="border-b border-gray-200" v-for="order in unsuppliedOrders">
                                     <td class="p-2 text-left">
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
+                                    <td class="p-2 text-left">
+                                        {{ order.orderable.category?.name }}
+                                    </td>
                                     <td class="p-2 text-left">{{ order.meal_type.name }}</td>
-                                    <td class="p-2 text-left"><button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="supply(order)" :disabled="selected_menu_item.finalized">Supply</button></td>
+                                    <td class="p-2 text-right"><button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="supply(order)" :disabled="selected_menu_item.finalized">Supply</button></td>
                                 </tr>
                                 
 
@@ -170,8 +196,10 @@ return mealTypesGroup
                             <Table  :loading="false" :columns="3" :items_length="selected_menu_item.meal_orders.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name" width="w-44"></TH>
+                                    <TH heading="Name"></TH>
+                                    <TH heading="Category" width="w-44"></TH>
                                     <TH heading="Meal Type" width="w-44"></TH>
+                                    <TH heading="" width="w-32"></TH>
                                 </tr>
                             </template>
 
@@ -179,8 +207,11 @@ return mealTypesGroup
                                     <td class="p-2 text-left">
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
+                                    <td class="p-2 text-left">
+                                        {{ order.orderable.category?.name }}
+                                    </td>
                                     <td class="p-2 text-left">{{ order.meal_type.name }}</td>
-                                    <td class="p-2 text-left"><button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unsupply(order)" :disabled="selected_menu_item.finalized">Unsupply</button></td>
+                                    <td class="p-2 text-right"><button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unsupply(order)" :disabled="selected_menu_item.finalized">Unsupply</button></td>
                                 </tr>
                             </Table>
                         </div>

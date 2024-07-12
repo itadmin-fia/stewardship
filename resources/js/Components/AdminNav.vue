@@ -61,10 +61,10 @@
       </AdminNavLink>
 
       <AdminNavLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('user.meal_order.*')">
-          My Meal Orders
+          View My Orders
       </AdminNavLink>
       <AdminNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')">
-          My Menu Orders
+          Place/Amend Orders
       </AdminNavLink>
 
   

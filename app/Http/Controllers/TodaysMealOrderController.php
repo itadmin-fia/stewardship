@@ -25,7 +25,7 @@ class TodaysMealOrderController extends Controller
         $selectedMenuItem = SelectedMenuItem::whereDate('date', now())
             ->with('menu.cateringCompany')
             ->with('menuItem')
-            ->with('mealOrders.orderable', 'mealOrders.mealType')
+            ->with('mealOrders.orderable.category', 'mealOrders.mealType')
             ->first();
         
         return Inertia::render('TodaysMealOrder/Index', [
