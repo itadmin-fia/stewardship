@@ -54,10 +54,10 @@ const categoryOrder = {
 
 const unsuppliedOrders = computed(() => {
     return mealOrders.value.filter(o => !o.supplied).sort((a, b) => {
-        if ((categoryOrder[a.orderable.category.code] ?? 0) < (categoryOrder[b.orderable.category.code] ?? 0)) {
+        if ((categoryOrder[a.orderable.category?.code] ?? 0) < (categoryOrder[b.orderable.category?.code] ?? 0)) {
             return -1;
         }
-        if ((categoryOrder[a.orderable.category.code] ?? 0) > (categoryOrder[b.orderable.category.code] ?? 0)) {
+        if ((categoryOrder[a.orderable.category?.code] ?? 0) > (categoryOrder[b.orderable.category?.code] ?? 0)) {
             return 1;
         }
         return 0;
