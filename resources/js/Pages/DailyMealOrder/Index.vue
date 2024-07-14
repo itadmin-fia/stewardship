@@ -183,7 +183,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <Head title="My Meal Orders" />
+    <Head title="Daily Meal Orders" />
 
     <AuthenticatedLayout>
         <template #header>

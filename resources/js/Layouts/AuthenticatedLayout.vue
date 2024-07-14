@@ -87,10 +87,10 @@ const canView = (permission) => {
 
                                         <template #content>
                                             <DropdownLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])">
-                                                My Meal Orders
+                                                View My Orders
                                             </DropdownLink>
                                             <DropdownLink :href="route('user.menu_order.index')">
-                                                My Menu Orders
+                                                Place/Amend Orders
                                             </DropdownLink>
                                             <DropdownLink :href="route('profile.show')"> Profile </DropdownLink>
                                             <form method="POST" @submit.prevent="logout">
@@ -217,10 +217,10 @@ const canView = (permission) => {
 
                         <div class="mt-3 space-y-1">
                             <ResponsiveNavLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])"  :active="route().current('user.meal_order.*')">
-                                My Meal Orders
+                                View My Orders
                             </ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')">
-                                My Menu Orders
+                                Place/Amend Orders
                             </ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('profile.show')"> Profile </ResponsiveNavLink>
                             <form method="POST" @submit.prevent="logout">

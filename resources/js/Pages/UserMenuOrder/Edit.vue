@@ -53,9 +53,10 @@ const setDays = (applyDefaults = false) => {
         if(([1,2,3,4,5].includes(currentDay.day()) || !props.menu.disable_weekends))
         {
             if(item) {
+                const disabled = (currentDay.format('YYYYMMDD') < changeableDate)
                 dayRows.value[currentRow].days.push({
                     date: currentDay.format('MM/DD/YYYY'),
-                    disabled: (currentDay.format('YYYYMMDD') < changeableDate),
+                    disabled: disabled,
                     menu_item: item.menu_item,
                     description: item.description,
                     staff: props.staff.map((s) => {
@@ -65,7 +66,7 @@ const setDays = (applyDefaults = false) => {
                             id: s.id,
                             selected_menu_item_id: item.id,
                             meal_order_id: mealOrder?.id ?? null,
-                            meal_type_id: applyDefaults ? s.meal_type_id : (mealOrder?.meal_type_id ?? null)
+                            meal_type_id: applyDefaults && !disabled ? s.meal_type_id : (mealOrder?.meal_type_id ?? null)
                         };
                     }),
                     students: props.students.map((s) => {
@@ -75,7 +76,7 @@ const setDays = (applyDefaults = false) => {
                             id: s.id,
                             selected_menu_item_id: item.id,
                             meal_order_id: mealOrder?.id ?? null,
-                            meal_type_id: applyDefaults ? s.meal_type_id : (mealOrder?.meal_type_id ?? null)
+                            meal_type_id: applyDefaults && !disabled ? s.meal_type_id : (mealOrder?.meal_type_id ?? null)
                         }
                     })
                 })
