@@ -125,6 +125,12 @@
           Categories
       </AdminNavLink>
       </AdminNavExpandable>
+      <AdminNavLink :href="route('job.index')" :active="route().current('job.*')" v-if="canView(0)">
+          Queued Jobs
+      </AdminNavLink>
+      <AdminNavLink :href="route('failed_job.index')" :active="route().current('failed_job.*')" v-if="canView(0)">
+          Failed Queued Jobs
+      </AdminNavLink>
       <AdminNavLink :href="route('log.index')" :active="route().current('log.*')" v-if="canView(0)">
           Logs
       </AdminNavLink>

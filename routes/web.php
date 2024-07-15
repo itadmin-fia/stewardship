@@ -5,12 +5,14 @@ use App\Http\Controllers\CatererController;
 use App\Http\Controllers\CateringCompanyController;
 use App\Http\Controllers\CustomUserProfileController;
 use App\Http\Controllers\DailyMealOrderController;
+use App\Http\Controllers\FailedJobController;
 use App\Http\Controllers\FamilyBlockController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FamilyGuardianController;
 use App\Http\Controllers\FamilyStaffController;
 use App\Http\Controllers\FamilyStudentController;
 use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\JobController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\MealOrderController;
 use App\Http\Controllers\MealTypeController;
@@ -272,6 +274,11 @@ Route::get('/unsubscribe/{notification}/{user}', function(Request $request, Noti
     return to_route('home');
 
 })->name('unsubscribe');
+
+Route::get('/admin/jobs', [JobController::class, 'index'])->middleware([IsAdmin::class])->name('job.index');
+Route::get('/admin/failed_jobs', [FailedJobController::class, 'index'])->middleware([IsAdmin::class])->name('failed_job.index');
+Route::delete('/admin/failed_jobs/{id}', [FailedJobController::class, 'destroy'])->middleware([IsAdmin::class])->name('failed_job.destroy');
+Route::post('/admin/failed_jobs/{uuid}', [FailedJobController::class, 'update'])->middleware([IsAdmin::class])->name('failed_job.update');
 
 Route::get('/admin/logs', [LogController::class, 'index'])->middleware([IsAdmin::class])->name('log.index');
 Route::delete('/admin/logs', [LogController::class, 'destroy'])->middleware([IsAdmin::class])->name('log.destroy');
