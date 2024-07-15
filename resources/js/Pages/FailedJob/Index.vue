@@ -88,11 +88,11 @@ const breadcrumbs = [
                                         
                                     </SortableTH>
                                     <TH heading="UUID" width="w-44"></TH>
-                                    <TH heading="Connection" width="w-44"></TH>
-                                    <TH heading="Queue" width="w-44"></TH>
-                                    <TH heading="Payload" width="w-44"></TH>
-                                    <TH heading="Exception" width="w-44"></TH>
-                                    <TH heading="Failed At" width="w-44"></TH>
+                                    <TH heading="Connection" width="w-28"></TH>
+                                    <TH heading="Queue" width="w-28"></TH>
+                                    <TH heading="Payload" width="w-96"></TH>
+                                    <TH heading="Exception" width="w-96"></TH>
+                                    <TH heading="Failed At" justify="justify-end" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
                                 
@@ -112,12 +112,16 @@ const breadcrumbs = [
                                             {{ job.queue }}
                                     </td>
                                     <td class="p-2 text-left">
+                                        <p class="max-h-48 overflow-y-auto w-96 break-words">
                                             {{ job.payload }}
+                                        </p>
                                     </td>
                                     <td class="p-2 text-left">
+                                        <p class="max-h-48 overflow-y-auto w-96 break-words">
                                             {{ job.exception }}
+                                        </p>    
                                     </td>
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-right">
                                             {{ job.failed_at }}
                                     </td>
                                     <td class="p-2 text-right ">

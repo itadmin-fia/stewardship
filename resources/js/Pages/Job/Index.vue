@@ -81,11 +81,11 @@ const breadcrumbs = [
                                         
                                     </SortableTH>
                                     <TH heading="Queue" width="w-44"></TH>
-                                    <TH heading="Payload" width="w-44"></TH>
-                                    <TH heading="Attempts" width="w-44"></TH>
-                                    <TH heading="Reserved At" width="w-44"></TH>
-                                    <TH heading="Available At" width="w-44"></TH>
-                                    <TH heading="Created At" width="w-44"></TH>
+                                    <TH heading="Payload" width="w-96"></TH>
+                                    <TH heading="Attempts" justify="justify-end" width="w-44"></TH>
+                                    <TH heading="Reserved At" justify="justify-end" width="w-44"></TH>
+                                    <TH heading="Available At" justify="justify-end" width="w-44"></TH>
+                                    <TH heading="Created At" justify="justify-end" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
                                 
@@ -99,18 +99,20 @@ const breadcrumbs = [
                                             {{ job.queue }}
                                     </td>
                                     <td class="p-2 text-left">
+                                        <p class="max-h-48 overflow-y-auto w-96 break-words">
                                             {{ job.payload }}
+                                        </p>    
                                     </td>
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-right">
                                             {{ job.attempts }}
                                     </td>
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-right">
                                             {{ job.reserved_at }}
                                     </td>
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-right">
                                             {{ job.available_at }}
                                     </td>
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-right">
                                             {{ job.created_at }}
                                     </td>
                                     <td class="p-2 text-right ">
