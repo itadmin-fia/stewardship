@@ -84,7 +84,7 @@ class StaffController extends Controller
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
-                'password' => $this->generateHashedPassword(),
+                'password' => User::generateHashedPassword(),
                 'staff_id' => $staff->id,
                 'family_id' => $staff->family_id,
             ]);
@@ -154,7 +154,7 @@ class StaffController extends Controller
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
-                'password' => $this->generateHashedPassword(),
+                'password' => User::generateHashedPassword(),
                 'family_id' => $staff->family_id,
                 'staff_id' => $staff->id,
             ]);
@@ -181,13 +181,5 @@ class StaffController extends Controller
         $request->session()->flash('success', "Staff {$first_name} was deleted");
         
         return to_route('staff.index');
-    }
-
-    protected function generateHashedPassword()
-    {
-        $random = str_shuffle('abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ234567890!$%^&!$%^&');
-        $password = substr($random, 0, 10);
-
-        return Hash::make($password);
     }
 }

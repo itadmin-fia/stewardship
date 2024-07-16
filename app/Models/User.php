@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
@@ -101,5 +102,13 @@ class User extends Authenticatable
     public function notifications(): BelongsToMany
     {
         return $this->belongsToMany(Notification::class, 'user_notifications', 'user_id', 'notification_id');
+    }
+
+    public static function generateHashedPassword($password = null)
+    {
+        $random = str_shuffle('abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ234567890!$%^&!$%^&');
+        $password = $password ?? substr($random, 0, 10);
+
+        return Hash::make($password);
     }
 }

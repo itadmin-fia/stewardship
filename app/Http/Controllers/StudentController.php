@@ -87,7 +87,7 @@ class StudentController extends Controller
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
-                'password' => $this->generateHashedPassword(),
+                'password' => User::generateHashedPassword(),
                 'family_id' => $family->id,
                 'student_id' => $student->id,
             ]);
@@ -155,7 +155,7 @@ class StudentController extends Controller
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
-                'password' => $this->generateHashedPassword(),
+                'password' => User::generateHashedPassword(),
                 'family_id' => $student->family_id,
                 'student_id' => $student->id,
             ]);
@@ -180,13 +180,5 @@ class StudentController extends Controller
         $request->session()->flash('success', "Student {$first_name} was deleted");
         
         return to_route('student.index');
-    }
-
-    protected function generateHashedPassword()
-    {
-        $random = str_shuffle('abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ234567890!$%^&!$%^&');
-        $password = substr($random, 0, 10);
-
-        return Hash::make($password);
     }
 }

@@ -60,10 +60,10 @@
           Dashboard
       </AdminNavLink>
 
-      <AdminNavLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('user.meal_order.*')">
+      <AdminNavLink :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('user.meal_order.*')" v-if="$page.props.auth?.user.family_id">
           View My Orders
       </AdminNavLink>
-      <AdminNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')">
+      <AdminNavLink :href="route('user.menu_order.index')" :active="route().current('user.menu_order.*')" v-if="$page.props.auth?.user.family_id">
           Place/Amend Orders
       </AdminNavLink>
 
@@ -71,12 +71,12 @@
       
       
       <AdminNavExpandable heading="Catering" :active="route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*')"
-      v-if="canView(permissions?.menu) || canView(permissions?.menu_item) || canView(permissions?.meal_type) || canView(permissions?.caterer) || canView(permissions?.catering_company)"
+      v-if="canView(permissions?.menu) || canView(permissions?.menu_item) || canView(permissions?.meal_type) || canView(permissions?.caterer) || canView(permissions?.catering_company) || canView(($page.props.auth?.user.caterer_id ? 1 : 0))"
       >
       <AdminNavLink :href="route('today.meal_order.index')" :active="route().current('today.meal_order.*')" v-if="canView(permissions?.todays_meal_order ?? ($page.props.auth?.user.caterer_id ? 1 : 0))">
           Today's Meal Orders
       </AdminNavLink>
-      <AdminNavLink :href="route('daily.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('daily.meal_order.*')" v-if="canView(permissions?.meal_order)">
+      <AdminNavLink :href="route('daily.meal_order.index', [formatDateForUrlParameter(today)])" :active="route().current('daily.meal_order.*')" v-if="canView(permissions?.meal_order ?? ($page.props.auth?.user.caterer_id ? 1 : 0))">
           Daily Meal Orders
       </AdminNavLink>
         <AdminNavLink :href="route('menu.index')" :active="route().current('menu.*')" v-if="canView(permissions?.menu)">

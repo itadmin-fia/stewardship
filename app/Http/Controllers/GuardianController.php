@@ -77,7 +77,7 @@ class GuardianController extends Controller
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
-                'password' => $this->generateHashedPassword(),
+                'password' => User::generateHashedPassword(),
                 'family_id' => $family->id,
                 'guardian_id' => $guardian->id,
             ]);
@@ -139,7 +139,7 @@ class GuardianController extends Controller
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'email' => $request->email,
-                'password' => $this->generateHashedPassword(),
+                'password' => User::generateHashedPassword(),
                 'family_id' => $guardian->family_id,
                 'guardian_id' => $guardian->id,
             ]);
@@ -164,13 +164,5 @@ class GuardianController extends Controller
         $request->session()->flash('success', "Guardian {$first_name} was deleted");
         
         return to_route('guardian.index');
-    }
-
-    protected function generateHashedPassword()
-    {
-        $random = str_shuffle('abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ234567890!$%^&!$%^&');
-        $password = substr($random, 0, 10);
-
-        return Hash::make($password);
     }
 }

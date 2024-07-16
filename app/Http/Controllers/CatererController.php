@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Caterer;
 use App\Models\CateringCompany;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
@@ -55,6 +56,7 @@ class CatererController extends Controller
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
+            'email' => 'required|string|email|max:255|unique:'.User::class,
             'catering_company_id' => 'required',
         ]);
         
@@ -63,6 +65,16 @@ class CatererController extends Controller
             'last_name' => $request->last_name,
             'catering_company_id' => $request->catering_company_id,
         ]);
+
+        $user = User::create([
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'email' => $request->email,
+            'password' => User::generateHashedPassword($request->password),
+            'caterer_id' => $caterer->id,
+        ]);
+
+        $user->notifications()->sync($request->notifications);
 
         $request->session()->flash('success', "{$caterer->first_name} was created");
         

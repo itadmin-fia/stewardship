@@ -12,7 +12,7 @@ const expanded = ref(props.active)
 const headingClasses = computed(() =>
     props.active
         ? 'block w-full pl-4 pr-8 py-2 text-left text-base font-medium text-primary-200 bg-primary-900 focus:outline-none focus:text-primary-800 focus:bg-primary-200 transition duration-150 ease-in-out'
-        : 'block w-full pl-4 pr-8 py-2 text-left text-base font-medium text-primary-100 hover:text-primary-100 hover:font-bold focus:outline-none focus:text-primary-100 focus:font-bold transition duration-150 ease-in-out'
+        : 'block w-full pl-4 pr-8 py-2 text-left text-base font-medium text-secondary-100 hover:text-secondary-100 hover:font-bold focus:outline-none focus:text-secondary-100 focus:font-bold transition duration-150 ease-in-out'
 );
 
 const containerClasses = computed(() =>
@@ -24,7 +24,7 @@ const containerClasses = computed(() =>
 
 <template>
     <div  class="border-b border-t border-primary-900">
-        <div @click="expanded = !expanded" class="cursor-pointer flex gap-4 justify-between items-center uppercase text-xs" :class="headingClasses">
+        <div @click="expanded = !expanded" class="cursor-pointer flex gap-4 justify-between items-center uppercase text-sm" :class="headingClasses">
             <span>{{ heading }}</span>
             <span v-if="active">
                 <ChevronDownIcon class="h-4 w-4 text-secondary-200" v-if="!expanded "/>

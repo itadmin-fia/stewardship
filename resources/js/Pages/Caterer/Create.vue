@@ -20,6 +20,8 @@ const form = useForm({
     first_name: '',
     last_name: '',
     catering_company_id: '',
+    email: '',
+    password: '',
 });
 
 const breadcrumbs = [
@@ -73,6 +75,36 @@ const submit = () => {
                             :last-name-error="form.errors.last_name" 
                             name-error=""
                             />
+
+                            <div>
+                                <InputLabel for="email" value="Email" />
+
+                                <TextInput
+                                    id="email"
+                                    name="email"
+                                    type="email"
+                                    class="mt-1 block w-full"
+                                    v-model="form.email"
+                                    required
+                                    autocomplete="username"
+                                />
+
+                                <InputError class="mt-2" :message="form.errors.email" />
+                            </div>
+
+                            <div class="flex-1">
+                                <InputLabel for="password" value="Password" />
+
+                                <TextInput
+                                    id="password"
+                                    name="password"
+                                    type="text"
+                                    class="mt-1 block w-full"
+                                    v-model="form.password"
+                                />
+
+                                <InputError class="mt-2" :message="form.errors.password" />
+                            </div>
 
                             <div class="grid">
                                 <InputLabel for="catering_company_id" value="Catering Company"/>

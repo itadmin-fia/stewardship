@@ -111,7 +111,7 @@ class UserController extends Controller
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'role_id' => $request->role_id,
-            'password' => $this->generateHashedPassword($request->password),
+            'password' => User::generateHashedPassword($request->password),
             'family_id' => $family?->id,
             'staff_id' => $staff?->id,
             'student_id' => $student?->id,
@@ -225,13 +225,5 @@ class UserController extends Controller
         $request->session()->flash('success', "User {$first_name} was deleted");
         
         return to_route('user.index');
-    }
-
-    protected function generateHashedPassword($password = null)
-    {
-        $random = str_shuffle('abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ234567890!$%^&!$%^&');
-        $password = $password ?? substr($random, 0, 10);
-
-        return Hash::make($password);
     }
 }

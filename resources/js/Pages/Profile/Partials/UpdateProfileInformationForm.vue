@@ -24,13 +24,13 @@ const form = useForm({
     photo: null,
     notifications: props.user?.notifications?.map(n => n.id) ?? [],
     default_meal_types: [
-        ...props.user.family.staff?.map(s => ({
+        ...props.user.family?.staff?.map(s => ({
             id: s.id,
             name: `${s.first_name} ${s.last_name}`,
             type: 'Staff',
             meal_type_id: s.meal_type_id
         })) ?? [],
-        ...props.user.family.students.map(s => ({
+        ...props.user.family?.students.map(s => ({
             id: s.id,
             name: `${s.first_name} ${s.last_name}`,
             type: 'Student',
@@ -208,7 +208,7 @@ const clearPhotoFileInput = () => {
                     </div>
                 </div>
             </div>
-            <div class="col-span-6 sm:col-span-4 grid gap-2">
+            <div class="col-span-6 sm:col-span-4 grid gap-2" v-if="user.family_id">
                 <h3 class="uppercase text-xs font-bold text-primary-500">Dault Meal Types</h3>
                 <div v-for="default_meal_type in form.default_meal_types" >
                     <div class="grid">

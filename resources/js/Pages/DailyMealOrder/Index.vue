@@ -242,7 +242,7 @@ onMounted(() => {
                             </div>
                             <div class="sm:col-start-2 lg:col-start-3">
                                 <div class="grid gap-4 bg-secondary-50 rounded-md p-4">
-                                    <button class="button button-primary" @click.prevent="download('csv')">Download Report</button>
+                                    <button class="button button-primary" @click.prevent="download('csv')" v-if="canSeePrice">Download Report</button>
                                     <h3 class="font-bold flex gap-4 justify-between items-center">
                                         <span>Meal Type Orders</span>
                                     </h3>
@@ -265,7 +265,7 @@ onMounted(() => {
                                     <TH heading="Name"></TH>
                                     <TH heading="Meal Type" width="w-44"></TH>
                                     <TH heading="Price" width="w-44" v-if="canSeePrice"></TH>
-                                    <TH heading="Supplied" width="w-44" v-if="!isFuture"></TH>
+                                    <TH heading="Supplied" justify="justify-end" width="w-44" v-if="!isFuture"></TH>
                                 </tr>
                             </template>
 
@@ -275,7 +275,7 @@ onMounted(() => {
                                     </td>
                                     <td class="p-2 text-left">{{ order.meal_type.name }}</td>
                                     <td class="p-2 text-left" v-if="canSeePrice">{{ formatCentsToPesos(order.meal_type.price) }}</td>
-                                    <td class="p-2 text-left" v-if="!isFuture">
+                                    <td class="p-2 text-right" v-if="!isFuture">
                                         <button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="supply(order)" :disabled="selected_menu_item.finalized" v-if="!order.supplied">Supply</button>
                                         <button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unsupply(order)" :disabled="selected_menu_item.finalized" v-else>Unsupply</button>
                                     </td>
