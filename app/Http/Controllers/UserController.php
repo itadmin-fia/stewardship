@@ -36,9 +36,21 @@ class UserController extends Controller
             ->when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
             ->when($request->filled('email'), fn($q) => $q->where('email', 'LIKE', '%' . $request->email . '%'))
             ->when($request->filled('role'), fn($q) => $q->where('role_id', $request->role))
+            ->when($request->filled('person'), fn($q) => $q->whereNotNull($request->person . '_id'))
             ->when($request->filled('notification'), fn($q) => $q->whereHas('notifications', fn($q) => $q->where('id', $request->notification)))
             ->with('notifications')
-            ->select('users.id', 'users.first_name', 'users.last_name', 'users.email', 'users.role_id', 'roles.name as role_name')
+            ->select(
+                'users.id', 
+                'users.first_name', 
+                'users.last_name', 
+                'users.email', 
+                'users.role_id', 
+                'users.staff_id',
+                'users.guardian_id',
+                'users.student_id',
+                'users.caterer_id',
+                'roles.name as role_name'
+            )
             ->orderBy($sort, $sort_direction)
             ->paginate(30);
         
