@@ -22,6 +22,7 @@ use App\Http\Controllers\MenuFamilyNotificationController;
 use App\Http\Controllers\MenuItemController;
 use App\Http\Controllers\MenuOrderController;
 use App\Http\Controllers\MenuReportController;
+use App\Http\Controllers\MenuStaffCreditsController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SelectedMenuItemFinalizeController;
 use App\Http\Controllers\SelectedMenuItemReportController;
@@ -151,6 +152,7 @@ Route::post('/admin/menus', [MenuController::class, 'store'])->middleware(['auth
 Route::delete('/admin/menus/{menu}', [MenuController::class, 'destroy'])->middleware(['auth', 'verified'])->name('menu.destroy');
 Route::post('/admin/menus/{menu}/families/notification', MenuFamilyNotificationController::class)->middleware(['auth', 'verified'])->name('menu.families.notification');
 Route::post('/admin/menus/{menu}/caterer/notification', MenuCatererNotificationController::class)->middleware(['auth', 'verified'])->name('menu.caterer.notification');
+Route::post('/admin/menus/{menu}/staff/credits', MenuStaffCreditsController::class)->middleware(['auth', 'verified'])->name('menu.staff.credits.store');
 
 
 Route::post('/admin/menus/{menu}/order', [MealOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('meal_order.store');
@@ -255,7 +257,10 @@ Route::post('admin/lists/families', function(Request $request) {
 
     return response()->json([
         'items' => Family::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
-        ->with('staff:id,family_id,first_name,last_name,meal_type_id')
+        ->when($request->filled('menu_id'), fn($q) => $q->with([
+            'staff:id,family_id,first_name,last_name,meal_type_id', 
+            'staff.cateringCredits' => fn($q) => $q->where('menu_id', $request->menu_id)
+        ]), fn($q) => $q->with('staff:id,family_id,first_name,last_name,meal_type_id', 'staff.cateringCredits'))
         ->with('students:id,family_id,first_name,last_name,meal_type_id')
         ->select('id', 'name')->get()
     ], 200);

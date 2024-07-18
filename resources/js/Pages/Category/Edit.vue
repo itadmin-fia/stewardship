@@ -16,10 +16,12 @@ const props = defineProps({
 });
 
 const form = useForm({
-    id: props.category.id,
     name: props.category.name,
     code: props.category.code,
     type: props.category.type,
+    options: props.category.options ?? (props.category.type == 'staff' ? {
+        catering_credit: 0
+    } : {})
 });
 
 const breadcrumbs = [
@@ -40,7 +42,7 @@ const breadcrumbs = [
 let status = ref('')
 
 const submit = () => {
-    form.put(route('category.update', form.id), {
+    form.put(route('category.update', props.category.id), {
         onError: () => {
             status.value = `Please correct the errors and try again`
         }
@@ -75,7 +77,6 @@ const submit = () => {
                                     v-model="form.name"
                                     required
                                     autofocus
-                                    autocomplete="name"
                                 />
 
                                 <InputError class="mt-2" :message="form.errors.name" />
@@ -91,22 +92,25 @@ const submit = () => {
                                     class="mt-1 block w-full"
                                     v-model="form.code"
                                     required
-                                    autocomplete="code"
                                 />
 
                                 <InputError class="mt-2" :message="form.errors.code" />
                             </div>
 
-                            <div class="grid" >
-                                <InputLabel for="type" value="Category Type"/>
+                            <div v-if="form.type == 'staff'">
+                                <InputLabel for="catering_credit" value="Catering Credit (Pesos/day)" />
+
                                 <TextInput
-                                    id="type"
-                                    name="type"
-                                    type="text"
+                                    id="catering_credit"
+                                    name="catering_credit"
+                                    type="number"
+                                    step=".01"
                                     class="mt-1 block w-full"
-                                    v-model="form.type"
-                                    disabled
+                                    v-model.number="form.options.catering_credit"
+                                    required
                                 />
+
+                                <InputError class="mt-2" :message="form.errors.options?.catering_credit" />
                             </div>
 
                             <FormFooter 

@@ -29,6 +29,7 @@ return new class extends Migration
             $table->date('date');
             $table->foreignIdFor(Menu::class)->constrained()->cascadeOnDelete();
             $table->foreignIdFor(MenuItem::class)->constrained()->cascadeOnDelete();
+            $table->text('description');
             $table->boolean('finalized')->default(0);
             $table->timestamps();
         });

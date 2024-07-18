@@ -54,6 +54,7 @@ const setDays = () => {
                         const mealOrder = props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Staff' && mo.orderable_id == s.id);
                         return {
                             name: `${s.first_name} ${s.last_name}`,
+                            credits: s.catering_credits?.reduce((credits, c) => credits += c.credits,0) ?? 0,
                             id: s.id,
                             selected_menu_item_id: item.id,
                             meal_order_id: mealOrder?.id ?? null,
@@ -101,6 +102,7 @@ const totalPrice = computed(() => {
                 if(!staff_carry[staff.name.replace(' ', '_')])
                 {
                     staff_carry[staff.name.replace(' ', '_')] = {
+                        credits: staff.credits,
                         price: 0,
                         meal_count: 0
                     }
@@ -133,6 +135,7 @@ const totalPrice = computed(() => {
     }, {}) ?? {total: 0}
 
     priceGroup['total'] = {
+        credits: Object.keys(priceGroup).reduce((t, name) => t += (priceGroup[name].credits ?? 0) ,0),
         price: Object.keys(priceGroup).reduce((t, name) => t += priceGroup[name].price ,0),
         meal_count: Object.keys(priceGroup).reduce((t, name) => t += priceGroup[name].meal_count ,0)
     }
@@ -152,7 +155,7 @@ onMounted(() => {
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Menu Order for {{ formatDate(new Date(menu.starts_at)) }}  - {{formatDate(new Date(props.menu.ends_at))}}
-                <Link :href="route('menu.edit', menu.id)" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
+                <Link :href="route('user.menu_order.edit', [props.menu.id, props.menu_order.id])" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
             </h2>
         </template>
         <div>

@@ -58,7 +58,7 @@ class UserMenuOrderController extends Controller
             'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'students' => $students,
-            'staff' => $staff,
+            'staff' => $staff->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
         ]);
     }
 
@@ -117,7 +117,7 @@ class UserMenuOrderController extends Controller
             'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'menu_order' => $menuOrder->load('mealOrders.mealType'),
             'students' => $students,
-            'staff' => $staff,
+            'staff' => $staff->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
         ]);
     }
 
@@ -151,7 +151,7 @@ class UserMenuOrderController extends Controller
             'menu_order' => $menuOrder->load('mealOrders'),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'students' => $students,
-            'staff' => $staff,
+            'staff' => $staff->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
         ]);
     }
 

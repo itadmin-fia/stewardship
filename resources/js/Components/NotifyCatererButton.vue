@@ -4,6 +4,7 @@
     import Modal from '@/Components/Modal.vue';
     import { formatDateRange } from '@/helpers/dates'
     import InputLabel from '@/Components/InputLabel.vue'
+    import { PaperAirplaneIcon } from '@heroicons/vue/24/outline';
     import dayjs from 'dayjs'
 
     const props = defineProps({
@@ -49,7 +50,7 @@
 <template>
     <Modal ref="modal" :processing="form.processing" :message="status" button_classes="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150">
         <template v-slot:button>
-            Notifiy Caterer
+            <PaperAirplaneIcon class="h-5 w-5 text-white mr-2"/> Notifiy Caterer
         </template>
         <template v-slot:header>
            {{ heading }}

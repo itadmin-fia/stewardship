@@ -25,4 +25,9 @@ class Staff extends Model
     {
         return $this->hasOne(User::class);
     }
+
+    public function cateringCredits()
+    {
+        return $this->hasMany(CateringCredit::class);
+    }
 }

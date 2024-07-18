@@ -80,7 +80,7 @@ class MenuOrderController extends Controller
             'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'menu_order' => $menuOrder,
             'students' => $students,
-            'staff' => $staff,
+            'staff' => $staff->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
         ]);
     }
 
@@ -97,7 +97,7 @@ class MenuOrderController extends Controller
             'menu_order' => $menuOrder,
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'students' => $students,
-            'staff' => $staff,
+            'staff' => $staff->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
         ]);
     }
 

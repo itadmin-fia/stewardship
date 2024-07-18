@@ -12,6 +12,13 @@ class Category extends Model
 
     protected $guarded = [];
 
+    protected function casts(): array
+    {
+        return [
+            'options' => 'array',
+        ];
+    }
+
     const TYPES = ['staff', 'student']; 
 
     public function students(): HasMany

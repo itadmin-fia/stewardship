@@ -39,20 +39,8 @@ class CategoryController extends Controller
      */
     public function create()
     {
-        return Inertia::render('Form/Create', [
-            'form_input_groups' => Category::formInputGroups(),
-            'record_type' => 'Category',
-            'submit_route' => route('category.store'),
-            'cancel_route' => route('category.index'),
-            'form_data' => [
-                'types' => Category::TYPES,
-            ],
-            'breadcrumbs' => [
-                [
-                    'label' => 'Categories',
-                    'href' => route('category.index')
-                ]
-            ]
+        return Inertia::render('Category/Create', [
+            'types' => Category::TYPES,
         ]);
     }
 
@@ -71,6 +59,7 @@ class CategoryController extends Controller
             'name' => $request->name,
             'type' => $request->type,
             'code' => $request->code,
+            'options' => $request->options,
         ]);
         
         return to_route('category.create');
@@ -91,25 +80,9 @@ class CategoryController extends Controller
      */
     public function edit(Category $category)
     {
-        return Inertia::render('Form/Edit', [
-            'item' => $category,
-            'form_input_groups' => Category::formInputGroups(),
-            'record_type' => 'Category',
-            'submit_route' => route('category.update', $category->id),
-            'cancel_route' => route('category.index'),
-            'form_data' => [
-                'types' => Category::TYPES,
-            ],
-            'breadcrumbs' => [
-                [
-                    'label' => 'Categories',
-                    'href' => route('category.index')
-                ],
-                [
-                    'label' => $category->name,
-                    'href' => route('category.show', $category->id)
-                ],
-            ]
+        return Inertia::render('Category/Edit', [
+            'category' => $category,
+            'types' => Category::TYPES,
         ]);
     }
 
@@ -118,6 +91,7 @@ class CategoryController extends Controller
      */
     public function update(Request $request, Category $category)
     {
+        
         $request->validate([
             'name' => [
                 'required',
@@ -138,6 +112,7 @@ class CategoryController extends Controller
             'name' => $request->name,
             'type' => $request->type,
             'code' => $request->code,
+            'options' => $request->options,
         ]);
 
         return to_route('category.index');

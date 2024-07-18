@@ -16,6 +16,9 @@ const form = useForm({
     name: '',
     code: '',
     type: '',
+    options: {
+        catering_credit: 0
+    }
 });
 
 const breadcrumbs = [
@@ -32,7 +35,11 @@ const breadcrumbs = [
 let status = ref('')
 
 const submit = () => {
-    form.post(route('category.store'), {
+    form.transform(data => ({
+        ...data,
+        options: data.type == 'staff' ? data.options : {},
+    }))
+    .post(route('category.store'), {
         onSuccess: () => {
             status.value = `${form.name} successfully created as a category`
             form.reset()
@@ -60,7 +67,6 @@ const submit = () => {
                         
                         
                         <form @submit.prevent="submit" class="grid gap-4">
-                            
                             <div>
                                 <InputLabel for="name" value="Name" />
 
@@ -88,8 +94,6 @@ const submit = () => {
                                     class="mt-1 block w-full"
                                     v-model="form.code"
                                     required
-                                    autofocus
-                                    autocomplete="code"
                                 />
 
                                 <InputError class="mt-2" :message="form.errors.code" />
@@ -101,6 +105,22 @@ const submit = () => {
                                     <option value="">- Select -</option>
                                     <option :value="category_type" v-for="category_type in types">{{ category_type }}</option>
                                 </select>
+                            </div>
+
+                            <div v-if="form.type == 'staff'">
+                                <InputLabel for="catering_credit" value="Catering Credit (Pesos/day)" />
+
+                                <TextInput
+                                    id="catering_credit"
+                                    name="catering_credit"
+                                    type="number"
+                                    step=".01"
+                                    class="mt-1 block w-full"
+                                    v-model.number="form.options.catering_credit"
+                                    required
+                                />
+
+                                <InputError class="mt-2" :message="form.errors.code" />
                             </div>
 
 

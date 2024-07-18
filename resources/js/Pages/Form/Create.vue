@@ -8,7 +8,7 @@ import { ref } from 'vue';
 
 const props = defineProps({
     form_input_groups: Array,
-    form_data: Array,
+    form_data: Object,
     breadcrumbs: Array,
     submit_route: String,
     cancel_route: String,

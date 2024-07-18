@@ -7,7 +7,7 @@ import WysiwygInput from '@/Components/WysiwygInput.vue';
 const props = defineProps({
     form: Object,
     form_input_groups: Array,
-    form_data: Array,
+    form_data: Object,
 });
 
 </script>
