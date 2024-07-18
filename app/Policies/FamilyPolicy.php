@@ -17,7 +17,7 @@ class FamilyPolicy
             return true;
         }
     
-        return false;
+        return null;
     }
     
     /**

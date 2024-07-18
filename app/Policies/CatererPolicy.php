@@ -17,7 +17,7 @@ class CatererPolicy
             return true;
         }
     
-        return false;
+        return null;
     }
     
     /**

@@ -17,7 +17,7 @@ class GuardianPolicy
             return true;
         }
     
-        return false;
+        return null;
     }
     
     /**

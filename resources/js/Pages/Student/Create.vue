@@ -93,7 +93,6 @@ const submit = () => {
                                         name="student_number"
                                         class="mt-1 block w-full"
                                         v-model="form.student_number"
-                                        required
                                     />
 
                                     <InputError class="mt-2" :message="form.errors.student_number" />

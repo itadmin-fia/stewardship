@@ -17,7 +17,7 @@ class StaffPolicy
             return true;
         }
     
-        return false;
+        return null;
     }
     
     /**

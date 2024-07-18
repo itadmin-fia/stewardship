@@ -17,7 +17,7 @@ class MenuItemPolicy
             return true;
         }
     
-        return false;
+        return null;
     }
     
     /**

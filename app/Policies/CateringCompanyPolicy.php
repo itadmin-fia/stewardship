@@ -17,7 +17,7 @@ class CateringCompanyPolicy
             return true;
         }
     
-        return false;
+        return null;
     }
     
     /**

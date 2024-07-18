@@ -17,7 +17,7 @@ class MenuPolicy
             return true;
         }
     
-        return false;
+        return null;
     }
     
     /**
