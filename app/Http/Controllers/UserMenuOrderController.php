@@ -21,7 +21,18 @@ class UserMenuOrderController extends Controller
         $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
             ->leftJoin('menu_orders', fn($join) => $join->on('menu_orders.menu_id', 'menus.id')->where('menu_orders.family_id', Auth::user()->family_id))
             ->when($request->filled('catering_company'), fn($q) => $q->where('catering_company_id', $request->catering_company))
-            ->select('menus.id', 'menu_orders.id as menu_order_id', 'menus.starts_at', 'menus.ends_at', 'menus.catering_company_id', 'catering_companies.name as catering_company_name', 'catering_companies.slug as catering_company_slug')
+            ->select(
+                'menus.id', 
+                'menu_orders.id as menu_order_id', 
+                'menus.starts_at', 
+                'menus.ends_at', 
+                'menus.catering_company_id', 
+                'catering_companies.name as catering_company_name', 
+                'catering_companies.slug as catering_company_slug',
+                'menu_orders.credits',
+                'menu_orders.price',
+                'menu_orders.meal_counts',
+            )
             ->orderBy($sort, $sort_direction)
             ->paginate(30);
         
@@ -70,6 +81,9 @@ class UserMenuOrderController extends Controller
         $menuOrder = MenuOrder::create([
             'menu_id' => $menu->id,
             'family_id' => Auth::user()->family_id,
+            'credits' => $request->credits,
+            'price' => $request->price,
+            'meal_counts' => $request->meal_counts,
         ]);
         
         foreach ($request->meal_orders as $meal_order) 
@@ -158,6 +172,12 @@ class UserMenuOrderController extends Controller
     public function update(Request $request, Menu $menu, MenuOrder $menuOrder)
     {   
         $request->validate([
+        ]);
+
+        $menuOrder->update([
+            'credits' => $request->credits,
+            'price' => $request->price,
+            'meal_counts' => $request->meal_counts,
         ]);
         
         $menuOrder->updateSelectedMealOrders($request->meal_orders);

@@ -23,12 +23,6 @@ class CategorySeeder extends Seeder
 
         Category::create([
             'type' => 'staff',
-            'name' => 'Full Time supported Staff',
-            'code' => 'FT',
-        ]);
-
-        Category::create([
-            'type' => 'staff',
             'name' => 'Salaried Staff',
             'code' => 'SS',
         ]);

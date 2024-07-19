@@ -195,6 +195,9 @@ const submit = () => {
     form
     .transform((data) => ({
         ...data,
+        credits: totalPrice.value.total.credits,
+        price: totalPrice.value.total.price,
+        meal_counts: totalPrice.value.total.meal_count,
         meal_orders: dayRows.value.reduce((carry, week) => {    
         carry = [
                 ...carry,
