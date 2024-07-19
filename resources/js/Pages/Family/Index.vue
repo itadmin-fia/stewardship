@@ -90,7 +90,7 @@ const unblock = (family) => {
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white grid shadow-sm sm:rounded-lg p-4 sm:p-8">
-                        <Table  :loading="loading" :columns="4" :items_length="families.data.length">
+                        <Table  :loading="loading" :columns="7" :items_length="families.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="name" @setSort="setSort" width="w-64">
@@ -99,6 +99,7 @@ const unblock = (family) => {
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Code" sort_label="code" @setSort="setSort" width="w-64">
                                         
                                     </SortableTH>
+                                    <TH heading="" width="w-44">Staff</TH>
                                     <TH heading="" width="w-44">Guardians</TH>
                                     <TH heading="" width="w-44">Students</TH>
                                     <TH heading="" width="w-44"></TH>
@@ -127,6 +128,7 @@ const unblock = (family) => {
                                     <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
+                                    <td class="px-2 py-1"></td>
                                 </tr>
                             </template>
 
@@ -138,6 +140,13 @@ const unblock = (family) => {
                                     </td>
                                     <td class="p-2 text-left">
                                         {{ family.code }}
+                                    </td>
+                                    <td class="p-2 text-left">
+                                        <div class="grid gap-4">
+                                            <Link :href="route('staff.show', staff.id)" v-for="staff in family.staff">
+                                                {{ staff.first_name }} {{ staff.last_name }}
+                                            </Link>
+                                        </div>
                                     </td>
                                     <td class="p-2 text-left">
                                         <div class="grid gap-4">

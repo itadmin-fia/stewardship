@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Family;
 use App\Models\Guardian;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -21,12 +22,41 @@ class FamilyGuardianController extends Controller
      */
     public function store(Request $request, Family $family)
     {   
-        if($request->guardian_id)
+        $request->validate([
+            'first_name' => 'required_if_accepted:new_guardian',
+            'last_name' => 'required_if_accepted:new_guardian',
+            'relationship' => 'required_if_accepted:new_guardian',
+            'email' => 'required_if_accepted:user|nullable|string|email|max:255|unique:'.User::class,
+        ]);
+
+        if($request->new_guardian)
+        {
+            $guardian = Guardian::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'family_id' => $family->id,
+                'relationship' => $request->relationship,
+            ]);
+    
+            if($request->user)
+            {
+                $user = User::create([
+                    'first_name' => $request->first_name,
+                    'last_name' => $request->last_name,
+                    'email' => $request->email,
+                    'password' => User::generateHashedPassword($request->password),
+                    'guardian_id' => $guardian->id,
+                    'family_id' => $family->id,
+                ]);
+    
+                $user->notifications()->sync($request->notifications);
+            }
+        }
+        elseif($request->guardian_id)
         {
             $guardian = Guardian::find($request->guardian_id);
             $guardian->update(['family_id' => $family->id]);
         }
-        
         
         return to_route('family.show', $family);
     }

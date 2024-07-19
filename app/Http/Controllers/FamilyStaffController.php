@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Family;
 use App\Models\Staff;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -21,12 +22,42 @@ class FamilyStaffController extends Controller
      */
     public function store(Request $request, Family $family)
     {   
-        if($request->staff_id)
+        $request->validate([
+            'first_name' => 'required_if_accepted:new_staff',
+            'last_name' => 'required_if_accepted:new_staff',
+            'category_id' => 'required_if_accepted:new_staff',
+            'email' => 'required_if_accepted:user|nullable|string|email|max:255|unique:'.User::class,
+        ]);
+
+        if($request->new_staff)
+        {
+            $staff = Staff::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'category_id' => $request->category_id,
+                'meal_type_id' => $request->meal_type_id,
+                'family_id' => $family->id,
+            ]);
+    
+            if($request->user)
+            {
+                $user = User::create([
+                    'first_name' => $request->first_name,
+                    'last_name' => $request->last_name,
+                    'email' => $request->email,
+                    'password' => User::generateHashedPassword($request->password),
+                    'staff_id' => $staff->id,
+                    'family_id' => $family->id,
+                ]);
+    
+                $user->notifications()->sync($request->notifications);
+            }
+        }
+        elseif($request->staff_id)
         {
             $staff = Staff::find($request->staff_id);
             $staff->update(['family_id' => $family->id]);
         }
-        
         
         return to_route('family.show', $family);
     }

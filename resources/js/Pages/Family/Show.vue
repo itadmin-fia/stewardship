@@ -5,13 +5,19 @@ import AddStaffToFamily from '@/Components/AddStaffToFamily.vue';
 import AddGuardianToFamily from '@/Components/AddGuardianToFamily.vue';
 import AddStudentToFamily from '@/Components/AddStudentToFamily.vue';
 import DeleteButton from '@/Components/DeleteButton.vue';
+import EditButton from '@/Components/EditButton.vue';
+import CreateButton from '@/Components/CreateButton.vue';
 import { Head } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
+import { PencilIcon } from '@heroicons/vue/24/outline';
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 
 const props = defineProps({
     family: Object,
+    categories: Array,
+    meal_types: Array,
+    notifications: Array,
 });
 
 
@@ -37,7 +43,10 @@ const breadcrumbs = [
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 {{ family.name }}
-                <Link :href="route('family.edit', family.id)" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
+                <span class="flex gap-4 items-center">
+                    <CreateButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['family'] ?? 0" :href="route('family.create')" />
+                    <Link :href="route('family.edit', family.id)" class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150"><PencilIcon class="h-5 w-5 text-white mr-2"/> Edit</Link>
+                </span>
             </h2>
         </template>
         <div>
@@ -58,7 +67,12 @@ const breadcrumbs = [
                         <div>
                             <h3 class="uppercase text-xs font-bold text-primary-500 flex justify-between items-center">
                                 Staff
-                                <AddStaffToFamily :family="family" />
+                                <AddStaffToFamily 
+                                :family="family" 
+                                :meal_types="meal_types"
+                                :notifications="notifications"
+                                :categories="categories.filter(c => c.type == 'staff')"
+                                />
                             </h3>
                             <Table  :loading="false" :columns="2" :items_length="family.staff?.length ?? 0">
                             <template v-slot:head>
@@ -76,7 +90,7 @@ const breadcrumbs = [
                                     </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <Link :href="route('staff.edit', staff.id)" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['staff'] ?? 0" :href="route('staff.edit', staff.id)" />
                                             <DeleteButton :heading="`Remove ${staff.first_name} ${staff.last_name} from Family`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['family'] ?? 0" :href="route('family.staff.destroy', [family.id, staff.id])" /> 
                                         </span>
                                     </td>
@@ -95,7 +109,11 @@ const breadcrumbs = [
                         <div>
                             <h3 class="uppercase text-xs font-bold text-primary-500 flex justify-between items-center">
                                 Guardians
-                                <AddGuardianToFamily :family="family" />
+                                <AddGuardianToFamily 
+                                :family="family" 
+                                :notifications="notifications"
+                                :categories="categories.filter(c => c.type == 'staff')"
+                                />
                             </h3>
                             <Table  :loading="false" :columns="2" :items_length="family.guardians?.length ?? 0">
                             <template v-slot:head>
@@ -113,7 +131,7 @@ const breadcrumbs = [
                                     </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <Link :href="route('guardian.edit', guardian.id)" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['guardian'] ?? 0" :href="route('guardian.edit', guardian.id)" />
                                             <DeleteButton :heading="`Remove ${guardian.first_name} ${guardian.last_name} from Family`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['family'] ?? 0" :href="route('family.guardian.destroy', [family.id, guardian.id])" /> 
                                         </span>
                                     </td>
@@ -132,7 +150,12 @@ const breadcrumbs = [
                         <div>
                             <h3 class="uppercase text-xs font-bold text-primary-500 flex justify-between items-center">
                                 Students
-                                <AddStudentToFamily :family="family" />
+                                <AddStudentToFamily 
+                                :family="family" 
+                                :meal_types="meal_types"
+                                :notifications="notifications"
+                                :categories="categories.filter(c => c.type == 'student')"
+                                />
                             </h3>
                             <Table  :loading="false" :columns="3" :items_length="family.students?.length ?? 0">
                             <template v-slot:head>
@@ -152,7 +175,7 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">{{ student.student_number }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <Link :href="route('student.edit', student.id)" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['student'] ?? 0" :href="route('student.edit', student.id)" />
                                             <DeleteButton :heading="`Remove ${student.first_name} ${student.last_name} from Family`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['family'] ?? 0" :href="route('family.student.destroy', [family.id, student.id])" /> 
                                         </span>
                                     </td>

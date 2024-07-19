@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Family;
+use App\Models\MealType;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -51,12 +54,12 @@ class FamilyController extends Controller
             'name' => 'required|string|max:255|unique:'.Family::class,
         ]);
         
-        Family::create([
+        $family = Family::create([
             'name' => $request->name,
             'code' => $request->code,
         ]);
         
-        return to_route('family.create');
+        return to_route('family.show', $family->id);
     }
 
     /**
@@ -66,6 +69,9 @@ class FamilyController extends Controller
     {
         return Inertia::render('Family/Show', [
             'family' => $family->load('students:id,first_name,last_name,student_number,family_id', 'staff:id,first_name,last_name,family_id', 'guardians:id,first_name,last_name,family_id'),
+            'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
+            'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
+            'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
         ]);
     }
 

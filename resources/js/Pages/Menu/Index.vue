@@ -160,7 +160,7 @@ const show = (date) => {
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="6" :items_length="menus.data.length">
+                        <Table  :loading="loading" :columns="8" :items_length="menus.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-48">
@@ -189,6 +189,7 @@ const show = (date) => {
                                         <option :value="catering_company.id" v-for="catering_company in catering_companies">{{ catering_company.name }}</option>
                                         </select>
                                     </td>
+                                    <td></td>
                                     <td></td>
                                     <td></td>
                                     <td></td>
