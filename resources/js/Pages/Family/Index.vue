@@ -4,6 +4,9 @@ import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import CreateButton from '@/Components/CreateButton.vue';
 import EditButton from '@/Components/EditButton.vue';
 import DeleteButton from '@/Components/DeleteButton.vue';
+import AddStaffToFamily from '@/Components/AddStaffToFamily.vue';
+import AddGuardianToFamily from '@/Components/AddGuardianToFamily.vue';
+import AddStudentToFamily from '@/Components/AddStudentToFamily.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
@@ -16,6 +19,9 @@ import TH from '@/Components/TH.vue';
 
 defineProps({
     families: Object,
+    categories: Array,
+    meal_types: Array,
+    notifications: Array,
 });
 
 let name = ref('')
@@ -93,16 +99,15 @@ const unblock = (family) => {
                         <Table  :loading="loading" :columns="7" :items_length="families.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="name" @setSort="setSort" width="w-64">
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="name" @setSort="setSort" width="w-44">
                                         
                                     </SortableTH>
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Code" sort_label="code" @setSort="setSort" width="w-64">
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Code" sort_label="code" @setSort="setSort" width="w-32">
                                         
                                     </SortableTH>
-                                    <TH heading="" width="w-44">Staff</TH>
-                                    <TH heading="" width="w-44">Guardians</TH>
-                                    <TH heading="" width="w-44">Students</TH>
-                                    <TH heading="" width="w-44"></TH>
+                                    <TH heading="" width="w-72">Staff</TH>
+                                    <TH heading="" width="w-72">Guardians</TH>
+                                    <TH heading="" width="w-80">Students</TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
                                 <tr class="bg-gray-200">
@@ -128,7 +133,6 @@ const unblock = (family) => {
                                     <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
-                                    <td class="px-2 py-1"></td>
                                 </tr>
                             </template>
 
@@ -142,36 +146,60 @@ const unblock = (family) => {
                                         {{ family.code }}
                                     </td>
                                     <td class="p-2 text-left">
-                                        <div class="grid gap-4">
-                                            <Link :href="route('staff.show', staff.id)" v-for="staff in family.staff">
-                                                {{ staff.first_name }} {{ staff.last_name }}
-                                            </Link>
+                                        <div class="flex items-center gap-4">
+                                            <AddStaffToFamily 
+                                            :family="family" 
+                                            :meal_types="meal_types"
+                                            :notifications="notifications"
+                                            :categories="categories.filter(c => c.type == 'staff')"
+                                            />
+                                            <div class="grid gap-2">
+                                                <Link :href="route('staff.show', staff.id)" v-for="staff in family.staff">
+                                                    {{ staff.first_name }} {{ staff.last_name }}
+                                                </Link>
+                                            </div>
+
                                         </div>
                                     </td>
                                     <td class="p-2 text-left">
-                                        <div class="grid gap-4">
-                                            <Link :href="route('guardian.show', guardian.id)" v-for="guardian in family.guardians">
-                                                {{ guardian.first_name }} {{ guardian.last_name }}
-                                            </Link>
+                                        <div class="flex items-center gap-4">
+                                            <AddGuardianToFamily 
+                                            :family="family" 
+                                            :notifications="notifications"
+                                            :categories="categories.filter(c => c.type == 'staff')"
+                                            />
+                                            <div class="grid gap-2">
+                                                <Link :href="route('guardian.show', guardian.id)" v-for="guardian in family.guardians">
+                                                    {{ guardian.first_name }} {{ guardian.last_name }}
+                                                </Link>
+                                            </div>
                                         </div>
                                     </td>
                                     <td class="p-2 text-left">
-                                        <div class="grid gap-4">
-                                            <Link :href="route('student.show', student.id)" v-for="student in family.students">
-                                                {{ student.first_name }} {{ student.last_name }}
-                                            </Link>
+                                        <div class="flex items-center gap-4">
+                                            <AddStudentToFamily 
+                                            :family="family" 
+                                            :meal_types="meal_types"
+                                            :notifications="notifications"
+                                            :categories="categories.filter(c => c.type == 'student')"
+                                            />
+                                            <div class="grid gap-2">
+                                                <Link :href="route('student.show', student.id)" v-for="student in family.students">
+                                                    {{ student.first_name }} {{ student.last_name }}
+                                                </Link>
+                                            </div>
+
                                         </div>
                                     </td>
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-right">
+                                        <span class="flex gap-2 items-center justify-end">
                                         <button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unblock(family)"
                                         v-if="family.blocked_from_ordering"
                                         >Unblock</button>
                                         <button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="block(family)"
                                         v-else
                                         >Block</button>
-                                    </td>
-                                    <td class="p-2 text-right ">
-                                        <span class="flex gap-2 items-center justify-end">
+                                        
                                             <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['family'] ?? 0" :href="route('family.edit', family.id)" />
                                             <DeleteButton heading="Delete Category" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['family'] ?? 0" :href="route('family.destroy', family.id)" />    
                                         </span>

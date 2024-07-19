@@ -148,7 +148,8 @@ const totalPrice = computed(() => {
     }, {}) ?? {total: 0}
 
     priceGroup['total'] = {
-        credits: Object.keys(priceGroup).reduce((t, name) => t += (priceGroup[name].credits ?? 0) ,0),
+        credits: Object.keys(priceGroup).reduce((t, name) => t += (priceGroup[name].used_credits ?? 0) ,0),
+        cost: Object.keys(priceGroup).reduce((t, name) => t += priceGroup[name].cost ,0),
         price: Object.keys(priceGroup).reduce((t, name) => t += priceGroup[name].price ,0),
         meal_count: Object.keys(priceGroup).reduce((t, name) => t += priceGroup[name].meal_count ,0)
     }

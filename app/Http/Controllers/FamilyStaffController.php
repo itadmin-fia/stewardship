@@ -58,8 +58,8 @@ class FamilyStaffController extends Controller
             $staff = Staff::find($request->staff_id);
             $staff->update(['family_id' => $family->id]);
         }
-        
-        return to_route('family.show', $family);
+        return back();
+        // return to_route('family.show', $family);
     }
 
     /**

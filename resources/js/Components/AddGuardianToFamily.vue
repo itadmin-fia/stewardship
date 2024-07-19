@@ -8,6 +8,7 @@ import Checkbox from '@/Components/Checkbox.vue'
 import { ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import throttle from 'lodash/throttle'
+import { PlusIcon } from '@heroicons/vue/24/outline';
 import axios from 'axios';
 
     const props = defineProps({
@@ -100,7 +101,7 @@ import axios from 'axios';
         class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-500 active:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150"
         @click.prevent="toggleModal()"
     >
-        Add Guardian
+        <PlusIcon class="h-4 w-4 text-white mr-1"/> Guardian
     </button>
     <dialog ref="modal" class="p-0 rounded-lg shadow-xl">
         <form @submit.prevent="submit">

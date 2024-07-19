@@ -58,7 +58,8 @@ class FamilyGuardianController extends Controller
             $guardian->update(['family_id' => $family->id]);
         }
         
-        return to_route('family.show', $family);
+        return back();
+        // return to_route('family.show', $family);
     }
 
     /**

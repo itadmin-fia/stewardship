@@ -112,7 +112,7 @@ const totalPrice = computed(() => {
                 if(staff.meal_type_price) {
                     staff_carry[staff.name.replace(' ', '_')].meal_count++
                 }
-                staff_carry[staff.name.replace(' ', '_')].cost += meal_type?.price ?? 0
+                staff_carry[staff.name.replace(' ', '_')].cost += staff.meal_type_price ?? 0
                 staff_carry[staff.name.replace(' ', '_')].price = Math.max(0, (staff_carry[staff.name.replace(' ', '_')].cost ?? 0) -  staff_carry[staff.name.replace(' ', '_')].credits)
                 staff_carry[staff.name.replace(' ', '_')].used_credits = staff_carry[staff.name.replace(' ', '_')].cost - staff_carry[staff.name.replace(' ', '_')].price
                 
@@ -130,7 +130,7 @@ const totalPrice = computed(() => {
                 if(student.meal_type_price) {
                     student_carry[student.name.replace(' ', '_')].meal_count++
                 }
-                student_carry[student.name.replace(' ', '_')].cost += meal_type?.price ?? 0
+                student_carry[student.name.replace(' ', '_')].cost += student.meal_type_price ?? 0
                 student_carry[student.name.replace(' ', '_')].price += student.meal_type_price ?? 0
                 return student_carry
             }, day_carry)

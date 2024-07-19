@@ -60,8 +60,8 @@ class FamilyStudentController extends Controller
             $student = Student::find($request->student_id);
             $student->update(['family_id' => $family->id]);
         }
-        
-        return to_route('family.show', $family);
+        return back();
+        // return to_route('family.show', $family);
     }
 
     /**

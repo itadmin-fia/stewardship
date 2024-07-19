@@ -58,6 +58,10 @@ const breadcrumbs = [
                             <h3 class="uppercase text-xs font-bold text-primary-500">Name</h3>
                             <p>{{ family.name }}</p>
                         </div>
+                        <div>
+                            <h3 class="uppercase text-xs font-bold text-primary-500">Code</h3>
+                            <p>{{ family.code }}</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -74,10 +78,11 @@ const breadcrumbs = [
                                 :categories="categories.filter(c => c.type == 'staff')"
                                 />
                             </h3>
-                            <Table  :loading="false" :columns="2" :items_length="family.staff?.length ?? 0">
+                            <Table  :loading="false" :columns="3" :items_length="family.staff?.length ?? 0">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <TH heading="Name" width="w-64"></TH>
+                                    <TH heading="Category" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
                             </template>
@@ -88,6 +93,7 @@ const breadcrumbs = [
                                             <p class="text-sm">{{ staff.first_name }} {{ staff.last_name }}</p>
                                         </Link>
                                     </td>
+                                    <td class="p-2 text-left">{{ staff.category.name }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
                                             <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['staff'] ?? 0" :href="route('staff.edit', staff.id)" />
@@ -115,10 +121,11 @@ const breadcrumbs = [
                                 :categories="categories.filter(c => c.type == 'staff')"
                                 />
                             </h3>
-                            <Table  :loading="false" :columns="2" :items_length="family.guardians?.length ?? 0">
+                            <Table  :loading="false" :columns="3" :items_length="family.guardians?.length ?? 0">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <TH heading="Name" width="w-64"></TH>
+                                    <TH heading="Relationship" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
                             </template>
@@ -129,6 +136,7 @@ const breadcrumbs = [
                                             <p class="text-sm">{{ guardian.first_name }} {{ guardian.last_name }}</p>
                                         </Link>
                                     </td>
+                                    <td class="p-2 text-left">{{ guardian.relationship }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
                                             <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['guardian'] ?? 0" :href="route('guardian.edit', guardian.id)" />
@@ -157,11 +165,12 @@ const breadcrumbs = [
                                 :categories="categories.filter(c => c.type == 'student')"
                                 />
                             </h3>
-                            <Table  :loading="false" :columns="3" :items_length="family.students?.length ?? 0">
+                            <Table  :loading="false" :columns="4" :items_length="family.students?.length ?? 0">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <TH heading="Name" width="w-64"></TH>
                                     <TH heading="Student Number" width="w-44"></TH>
+                                    <TH heading="Category" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
                             </template>
@@ -173,6 +182,7 @@ const breadcrumbs = [
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left">{{ student.student_number }}</td>
+                                    <td class="p-2 text-left">{{ student.category.name }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
                                             <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['student'] ?? 0" :href="route('student.edit', student.id)" />

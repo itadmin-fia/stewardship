@@ -32,6 +32,6 @@ const props = defineProps({
 .menu_order_summary {
     display: grid;
     gap: 1rem;
-    grid-template-columns: 6rem 2rem 3rem 3rem 3rem;
+    grid-template-columns: 6rem 2rem 3rem 3rem 3.3rem;
 }
 </style>

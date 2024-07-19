@@ -33,6 +33,9 @@ class FamilyController extends Controller
 
         return Inertia::render('Family/Index', [
             'families' => $families,
+            'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
+            'meal_types' => fn() => MealType::select('id', 'name', 'code', 'price')->get(),
+            'notifications' => fn() => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
         ]);
     }
 
@@ -68,7 +71,7 @@ class FamilyController extends Controller
     public function show(Family $family)
     {
         return Inertia::render('Family/Show', [
-            'family' => $family->load('students:id,first_name,last_name,student_number,family_id', 'staff:id,first_name,last_name,family_id', 'guardians:id,first_name,last_name,family_id'),
+            'family' => $family->load('students:id,first_name,last_name,student_number,category_id,family_id', 'students.category:id,name,code', 'staff:id,first_name,last_name,category_id,family_id', 'staff.category:id,name,code', 'guardians:id,first_name,last_name,relationship,family_id'),
             'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
