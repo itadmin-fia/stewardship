@@ -135,7 +135,9 @@ const totalPrice = computed(() => {
                 if(!staff_carry[staff.name.replace(' ', '_')])
                 {
                     staff_carry[staff.name.replace(' ', '_')] = {
-                        credits: staff.credits,
+                        credits: staff.credits ?? 0,
+                        used_credits: 0,
+                        cost: 0,
                         price: 0,
                         meal_count: 0
                     }
@@ -144,7 +146,9 @@ const totalPrice = computed(() => {
                 if(meal_type) {
                     staff_carry[staff.name.replace(' ', '_')].meal_count++
                 }
-                staff_carry[staff.name.replace(' ', '_')].price += meal_type?.price ?? 0
+                staff_carry[staff.name.replace(' ', '_')].cost += meal_type?.price ?? 0
+                staff_carry[staff.name.replace(' ', '_')].price = Math.max(0, (staff_carry[staff.name.replace(' ', '_')].cost ?? 0) -  staff_carry[staff.name.replace(' ', '_')].credits)
+                staff_carry[staff.name.replace(' ', '_')].used_credits = staff_carry[staff.name.replace(' ', '_')].cost - staff_carry[staff.name.replace(' ', '_')].price
                 
                 return staff_carry
             }, day_carry)
@@ -152,6 +156,7 @@ const totalPrice = computed(() => {
                 if(!student_carry[student.name.replace(' ', '_')])
                 {
                     student_carry[student.name.replace(' ', '_')] = {
+                        cost: 0,
                         price: 0,
                         meal_count: 0
                     }
@@ -160,6 +165,7 @@ const totalPrice = computed(() => {
                 if(meal_type) {
                     student_carry[student.name.replace(' ', '_')].meal_count++
                 }
+                student_carry[student.name.replace(' ', '_')].cost += meal_type?.price ?? 0
                 student_carry[student.name.replace(' ', '_')].price += meal_type?.price ?? 0
                 return student_carry
             }, day_carry)
@@ -197,6 +203,7 @@ const submit = () => {
         ...data,
         credits: totalPrice.value.total.credits,
         price: totalPrice.value.total.price,
+        cost: totalPrice.value.total.cost,
         meal_counts: totalPrice.value.total.meal_count,
         meal_orders: dayRows.value.reduce((carry, week) => {    
         carry = [

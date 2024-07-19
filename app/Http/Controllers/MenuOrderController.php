@@ -35,6 +35,7 @@ class MenuOrderController extends Controller
                 'menu_orders.family_id',
                 'menu_orders.credits',
                 'menu_orders.price',
+                'menu_orders.cost',
                 'menu_orders.meal_counts',
             )
             ->orderBy($sort, $sort_direction)
@@ -64,6 +65,7 @@ class MenuOrderController extends Controller
             'family_id' => $request->family_id,
             'credits' => $request->credits,
             'price' => $request->price,
+            'cost' => $request->cost,
             'meal_counts' => $request->meal_counts,
         ]);
         
@@ -125,6 +127,7 @@ class MenuOrderController extends Controller
         $menuOrder->update([
             'credits' => $request->credits,
             'price' => $request->price,
+            'cost' => $request->cost,
             'meal_counts' => $request->meal_counts,
         ]);
         

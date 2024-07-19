@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('menu_orders', function (Blueprint $table) {
+            $table->unsignedInteger('cost')->default(0);
             $table->unsignedInteger('credits')->default(0);
             $table->unsignedInteger('price')->default(0);
             $table->unsignedSmallInteger('meal_counts')->default(0);

@@ -20,7 +20,8 @@ const form = useForm({
     code: props.category.code,
     type: props.category.type,
     options: props.category.options ?? (props.category.type == 'staff' ? {
-        catering_credit: 0
+        catering_credit: 0,
+        maximum_credit: 0,
     } : {})
 });
 
@@ -97,20 +98,38 @@ const submit = () => {
                                 <InputError class="mt-2" :message="form.errors.code" />
                             </div>
 
-                            <div v-if="form.type == 'staff'">
-                                <InputLabel for="catering_credit" value="Catering Credit (Pesos/day)" />
+                            <div class="flex gap-4 flex-col md:flex-row" v-if="form.type == 'staff'">
+                                <div class="flex-1">
+                                    <InputLabel for="catering_credit" value="Catering Credit (Pesos/day)" />
 
-                                <TextInput
-                                    id="catering_credit"
-                                    name="catering_credit"
-                                    type="number"
-                                    step=".01"
-                                    class="mt-1 block w-full"
-                                    v-model.number="form.options.catering_credit"
-                                    required
-                                />
+                                    <TextInput
+                                        id="catering_credit"
+                                        name="catering_credit"
+                                        type="number"
+                                        step=".01"
+                                        class="mt-1 block w-full"
+                                        v-model.number="form.options.catering_credit"
+                                        required
+                                    />
 
-                                <InputError class="mt-2" :message="form.errors.options?.catering_credit" />
+                                    <InputError class="mt-2" :message="form.errors.options?.catering_credit" />
+                                </div>
+
+                                <div class="flex-1">
+                                    <InputLabel for="maximum_credit" value="Maximum Credit" />
+
+                                    <TextInput
+                                        id="maximum_credit"
+                                        name="maximum_credit"
+                                        type="number"
+                                        step=".01"
+                                        class="mt-1 block w-full"
+                                        v-model.number="form.options.maximum_credit"
+                                        required
+                                    />
+
+                                    <InputError class="mt-2" :message="form.errors.options?.maximum_credit" />
+                                </div>
                             </div>
 
                             <FormFooter 

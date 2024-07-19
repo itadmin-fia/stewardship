@@ -89,7 +89,7 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="7" :items_length="menus.data.length">
+                        <Table  :loading="loading" :columns="8" :items_length="menus.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-48">
@@ -102,8 +102,9 @@ const breadcrumbs = [
                                         
                                     </SortableTH>
                                     <TH heading="Meals" justify="justify-end" width="w-44"></TH>
+                                    <TH heading="Cost" justify="justify-end" width="w-44"></TH>
                                     <TH heading="Credits" justify="justify-end" width="w-44"></TH>
-                                    <TH heading="Total Price" justify="justify-end" width="w-44"></TH>
+                                    <TH heading="Price" justify="justify-end" width="w-44"></TH>
                                     <TH heading="" width="w-44"></TH>
                                 </tr>
                                 <tr class="bg-gray-200">
@@ -128,6 +129,7 @@ const breadcrumbs = [
                                         <option :value="catering_company.id" v-for="catering_company in catering_companies">{{ catering_company.name }}</option>
                                         </select>
                                     </td>
+                                    <td></td>
                                     <td></td>
                                     <td></td>
                                     <td></td>
@@ -158,10 +160,13 @@ const breadcrumbs = [
                                             {{ menu.meal_counts }}
                                     </td>
                                     <td class="p-2 text-right">
+                                            {{ formatCentsToPesos(menu.cost) }}
+                                    </td>
+                                    <td class="p-2 text-right">
                                             {{ formatCentsToPesos(menu.credits) }}
                                     </td>
                                     <td class="p-2 text-right">
-                                            {{ formatCentsToPesos(Math.max((menu.price - menu.credits), 0)) }}
+                                            {{ formatCentsToPesos(menu.price) }}
                                     </td>
                                     <td class="p-2 text-right ">
                                         <CreateButton :admin="$page.props.auth.user.admin" :permission="3" :href="route('menu_order.create', menu.id)" v-if="!menu.menu_order_id"/>

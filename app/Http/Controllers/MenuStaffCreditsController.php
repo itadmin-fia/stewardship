@@ -24,7 +24,7 @@ class MenuStaffCreditsController extends Controller
         foreach ($staff as $s) {
             $s->cateringCredits()->create([
                 'menu_id' => $menu->id,
-                'credits' => (($s->category->options['catering_credit'] ?? 0) * $menu->selected_menu_items_count) * 100
+                'credits' => min((($s->category->options['catering_credit'] ?? 0) * $menu->selected_menu_items_count),  ($s->category->options['maximum_credit'] ?? 0)) * 100
             ]);
         }
 

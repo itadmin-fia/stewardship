@@ -102,7 +102,9 @@ const totalPrice = computed(() => {
                 if(!staff_carry[staff.name.replace(' ', '_')])
                 {
                     staff_carry[staff.name.replace(' ', '_')] = {
-                        credits: staff.credits,
+                        credits: staff.credits ?? 0,
+                        used_credits: 0,
+                        cost: 0,
                         price: 0,
                         meal_count: 0
                     }
@@ -110,7 +112,9 @@ const totalPrice = computed(() => {
                 if(staff.meal_type_price) {
                     staff_carry[staff.name.replace(' ', '_')].meal_count++
                 }
-                staff_carry[staff.name.replace(' ', '_')].price += staff.meal_type_price ?? 0
+                staff_carry[staff.name.replace(' ', '_')].cost += meal_type?.price ?? 0
+                staff_carry[staff.name.replace(' ', '_')].price = Math.max(0, (staff_carry[staff.name.replace(' ', '_')].cost ?? 0) -  staff_carry[staff.name.replace(' ', '_')].credits)
+                staff_carry[staff.name.replace(' ', '_')].used_credits = staff_carry[staff.name.replace(' ', '_')].cost - staff_carry[staff.name.replace(' ', '_')].price
                 
                 return staff_carry
             }, day_carry)
@@ -118,6 +122,7 @@ const totalPrice = computed(() => {
                 if(!student_carry[student.name.replace(' ', '_')])
                 {
                     student_carry[student.name.replace(' ', '_')] = {
+                        cost: 0,
                         price: 0,
                         meal_count: 0
                     }
@@ -125,6 +130,7 @@ const totalPrice = computed(() => {
                 if(student.meal_type_price) {
                     student_carry[student.name.replace(' ', '_')].meal_count++
                 }
+                student_carry[student.name.replace(' ', '_')].cost += meal_type?.price ?? 0
                 student_carry[student.name.replace(' ', '_')].price += student.meal_type_price ?? 0
                 return student_carry
             }, day_carry)

@@ -31,6 +31,7 @@ class UserMenuOrderController extends Controller
                 'catering_companies.slug as catering_company_slug',
                 'menu_orders.credits',
                 'menu_orders.price',
+                'menu_orders.cost',
                 'menu_orders.meal_counts',
             )
             ->orderBy($sort, $sort_direction)
@@ -82,6 +83,7 @@ class UserMenuOrderController extends Controller
             'menu_id' => $menu->id,
             'family_id' => Auth::user()->family_id,
             'credits' => $request->credits,
+            'cost' => $request->cost,
             'price' => $request->price,
             'meal_counts' => $request->meal_counts,
         ]);
@@ -177,6 +179,7 @@ class UserMenuOrderController extends Controller
         $menuOrder->update([
             'credits' => $request->credits,
             'price' => $request->price,
+            'cost' => $request->cost,
             'meal_counts' => $request->meal_counts,
         ]);
         
