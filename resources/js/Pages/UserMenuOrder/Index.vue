@@ -91,19 +91,21 @@ const show = (date) => {
                         <Table  :loading="loading" :columns="7" :items_length="menus.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-48">
+                                    <TH heading="" width="w-20"></TH>
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-44">
                                         
                                     </SortableTH>
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Catering Company" sort_label="catering_company_name" @setSort="setSort" width="w-48">
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Catering Company" sort_label="catering_company_name" @setSort="setSort" width="w-44">
                                         
                                     </SortableTH>
-                                    <TH heading="Meals" justify="justify-end" width="w-44"></TH>
-                                    <TH heading="Cost" justify="justify-end" width="w-44"></TH>
-                                    <TH heading="Credits" justify="justify-end" width="w-44"></TH>
-                                    <TH heading="Price" justify="justify-end" width="w-44"></TH>
-                                    <TH heading="" width="w-44"></TH>
+                                    <TH heading="Meals" justify="justify-end" width="w-20"></TH>
+                                    <TH heading="Cost" justify="justify-end" width="w-32"></TH>
+                                    <TH heading="Credits" justify="justify-end" width="w-32"></TH>
+                                    <TH heading="Price" justify="justify-end" width="w-32"></TH>
+                                   
                                 </tr>
                                 <tr class="bg-gray-200">
+                                    <td></td>
                                     <td class="px-2 py-1">
  
                                     </td>
@@ -120,11 +122,17 @@ const show = (date) => {
                                     <td></td>
                                     <td></td>
                                     <td></td>
-                                    <td></td>
+                                   
                                 </tr>
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="menu in menus.data" :key="menu.id">
+                                    <td class="p-2 text-center ">
+                                        <CreateButton :admin="$page.props.auth.user.admin" :permission="3" :href="route('user.menu_order.create', menu.id)" v-if="!menu.menu_order_id"/>
+                                        <span class="flex gap-2 items-center justify-center" v-else>
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="2" :href="route('user.menu_order.edit', [menu.id, menu.menu_order_id])" v-if="show(menu.starts_at)"/> 
+                                        </span>
+                                    </td>
                                     <td class="p-2 text-left">
                                         <Link :href="route('user.menu_order.show', [menu.id, menu.menu_order_id])" v-if="menu.menu_order_id">
                                             {{ dayjs(new Date(menu.starts_at)).format('MMMM YYYY') }}
@@ -149,12 +157,6 @@ const show = (date) => {
                                     </td>
                                     <td class="p-2 text-right">
                                             {{ formatCentsToPesos(menu.price) }}
-                                    </td>
-                                    <td class="p-2 text-right ">
-                                        <CreateButton :admin="$page.props.auth.user.admin" :permission="3" :href="route('user.menu_order.create', menu.id)" v-if="!menu.menu_order_id"/>
-                                        <span class="flex gap-2 items-center justify-end" v-else>
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="2" :href="route('user.menu_order.edit', [menu.id, menu.menu_order_id])" v-if="show(menu.starts_at)"/> 
-                                        </span>
                                     </td>
                                 </tr>
 
