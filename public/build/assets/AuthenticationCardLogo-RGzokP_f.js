@@ -1,0 +1,1 @@
+import{o as a,h as t,f as e,u as o,i as n,a as s}from"./app-CIHm7e6U.js";const r=s("img",{src:"/faith_international_academy.gif",alt:"Faith International Academy Logo",class:"h-48 w-auto"},null,-1),l={__name:"AuthenticationCardLogo",setup(c){return(i,_)=>(a(),t(o(n),{href:"/"},{default:e(()=>[r]),_:1}))}};export{l as _};

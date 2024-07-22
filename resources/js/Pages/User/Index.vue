@@ -42,7 +42,8 @@ const table = ref({
         },
         {
             label: 'Family',
-            sortable: false,
+            sortable: true,
+            sort_label: 'families.name',
             width: 'w-28'
         },
         {
@@ -71,7 +72,10 @@ const table = ref({
             filter_type: 'text_input',
             filter_name: 'email'
         },
-        {},
+        {
+            filter_type: 'text_input',
+            filter_name: 'family'
+        },
         {
             filter_type: 'select',
             filter_name: 'person',
@@ -94,6 +98,7 @@ const table = ref({
     ],
     filters: {
         name: route().params.name ?? '',
+        family: route().params.family ?? '',
         email: route().params.email ?? '',
         person: route().params.person ?? '',
         role: route().params.role ?? '',
@@ -106,6 +111,7 @@ const table = ref({
             case 'email':
             case 'name':
             case 'person':
+            case 'family':
                 return table.value.filters[key]
             case 'role':
                 return props.roles.find(cs => cs.id == table.value.filters[key])?.name
@@ -123,6 +129,7 @@ const refreshList = () => {
     router.get(route('user.index'), { 
         only: ['users'],
         name: table.value.filters.name, 
+        family: table.value.filters.family, 
         email: table.value.filters.email, 
         role: table.value.filters.role, 
         notification: table.value.filters.notification,

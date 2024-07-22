@@ -39,6 +39,7 @@ class UserController extends Controller
             ->leftJoin('families', 'users.family_id', 'families.id')
             ->when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
             ->when($request->filled('email'), fn($q) => $q->where('email', 'LIKE', '%' . $request->email . '%'))
+            ->when($request->filled('family'), fn($q) => $q->where('families.name', 'LIKE', '%' . $request->family . '%'))
             ->when($request->filled('role'), fn($q) => $q->where('role_id', $request->role))
             ->when($request->filled('person'), fn($q) => $q->whereNotNull($request->person . '_id'))
             ->when($request->filled('notification'), fn($q) => $q->whereHas('notifications', fn($q) => $q->where('id', $request->notification)))
