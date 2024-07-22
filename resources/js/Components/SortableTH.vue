@@ -1,5 +1,6 @@
 <script setup>
     import { computed } from 'vue';
+    import { ChevronUpDownIcon } from '@heroicons/vue/24/outline';
 
     const props = defineProps({
         sort_direction: String,
@@ -33,6 +34,7 @@
                             clip-rule="evenodd"
                         />
                     </svg>
+                    <ChevronUpDownIcon class="ml-2 -mr-0.5 h-4 w-4 text-gray-400" v-else/>
                 </span>
             </button>
             <slot></slot>
