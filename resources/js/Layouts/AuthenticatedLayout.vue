@@ -28,6 +28,189 @@ const canView = (permission) => {
     const logout = () => {
     router.post(route('logout'));
 };
+
+const adminNavigation = [
+    {
+        type: 'link',
+        heading: 'Dashboard',
+        href: route('dashboard'),
+        active: route().current('dashboard'),
+        show: page.props.auth?.user,
+    },    
+    {
+        type: 'link',
+        heading: 'View My Orders',
+        href: route('user.meal_order.index', [formatDateForUrlParameter(today)]),
+        active: route().current('user.meal_order.*'),
+        show: page.props.auth?.user.family_id,
+    },
+    {
+        type: 'link',
+        heading: 'Place/Amend Orders',
+        href: route('user.menu_order.index'),
+        active: route().current('user.menu_order.*'),
+        show: page.props.auth?.user.family_id,
+    },
+    {
+        type: 'expandable',
+        heading: 'Catering',
+        active: route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*'),
+        show: canView(permissions?.menu) || canView(permissions?.menu_item) || canView(permissions?.meal_type) || canView(permissions?.caterer) || canView(permissions?.catering_company) || canView((page.props.auth?.user.caterer_id ? 1 : 0)),
+        children: [
+            {
+                type: 'link',
+                heading: 'Today\'s Meal Orders',
+                href: route('today.meal_order.index'),
+                active: route().current('meal_order.*'),
+                show: canView(permissions?.todays_meal_order ?? (page.props.auth?.user.caterer_id ? 1 : 0)),
+            },
+            {
+                type: 'link',
+                heading: 'Daily Meal Orders',
+                href: route('daily.meal_order.index', [formatDateForUrlParameter(today)]),
+                active: route().current('daily.meal_order.*'),
+                show: canView(permissions?.meal_order ?? (page.props.auth?.user.caterer_id ? 1 : 0)),
+            },
+            {
+                type: 'link',
+                heading: 'Menus',
+                href: route('menu.index'),
+                active: route().current('menu.*'),
+                show: canView(permissions?.menu),
+            },
+            {
+                type: 'link',
+                heading: 'Menu Orders',
+                href: route('menu_order.index'),
+                active: route().current('menu_order.*'),
+                show: canView(permissions?.menu_order),
+            },
+            {
+                type: 'link',
+                heading: 'Menu Items',
+                href: route('menu_item.index'),
+                active: route().current('menu_item.*'),
+                show: canView(permissions?.menu_item),
+            },
+            {
+                type: 'link',
+                heading: 'Meal Types',
+                href: route('meal_type.index'),
+                active: route().current('meal_type.*'),
+                show: canView(permissions?.meal_type),
+            },
+            {
+                type: 'link',
+                heading: 'Caterers',
+                href: route('caterer.index'),
+                active: route().current('caterer.*'),
+                show: canView(permissions?.caterer),
+            },
+            {
+                type: 'link',
+                heading: 'Catering Companies',
+                href: route('catering_company.index'),
+                active: route().current('catering_company.*'),
+                show: canView(permissions?.catering_company),
+            },
+        ]
+    },  
+    {
+        type: 'expandable',
+        heading: 'Authentication',
+        active: route().current('user.*') || route().current('role.*'),
+        show: canView(permissions?.user) || canView(permissions?.role),
+        children: [
+            {
+                type: 'link',
+                heading: 'Users',
+                href: route('user.index'),
+                active: route().current('user.*'),
+                show: canView(permissions?.user),
+            },
+            {
+                type: 'link',
+                heading: 'Roles',
+                href: route('role.index'),
+                active: route().current('role.*'),
+                show: canView(permissions?.role),
+            },
+        ]
+    },  
+    {
+        type: 'expandable',
+        heading: 'People',
+        active: route().current('family.*') || route().current('guardian.*') || route().current('student.*') || route().current('staff.*') || route().current('category.*'),
+        show: canView(permissions?.family) || canView(permissions?.guardian) || canView(permissions?.staff) || canView(permissions?.student) || canView(permissions?.category),
+        children: [
+            {
+                type: 'link',
+                heading: 'Families',
+                href: route('family.index'),
+                active: route().current('family.*'),
+                show: canView(permissions?.family),
+            },
+            {
+                type: 'link',
+                heading: 'Guardians',
+                href: route('guardian.index'),
+                active: route().current('guardian.*'),
+                show: canView(permissions?.guardian),
+            },
+            {
+                type: 'link',
+                heading: 'Staff',
+                href: route('staff.index'),
+                active: route().current('staff.*'),
+                show: canView(permissions?.staff),
+            },
+            {
+                type: 'link',
+                heading: 'Students',
+                href: route('student.index'),
+                active: route().current('student.*'),
+                show: canView(permissions?.student),
+            },
+            {
+                type: 'link',
+                heading: 'Categories',
+                href: route('category.index'),
+                active: route().current('category.*'),
+                show: canView(permissions?.category),
+            },
+        ]
+    },    
+    {
+        type: 'expandable',
+        heading: 'Admin',
+        active: route().current('job.*') || route().current('failed_job.*') || route().current('log.*'),
+        show: canView(0),
+        children: [
+            {
+                type: 'link',
+                heading: 'Queued Jobs',
+                href: route('job.index'),
+                active: route().current('job.*'),
+                show: canView(0),
+            },
+            {
+                type: 'link',
+                heading: 'Failed Queued Jobs',
+                href: route('failed_job.index'),
+                active: route().current('failed_job.*'),
+                show: canView(0),
+            },
+            {
+                type: 'link',
+                heading: 'Logs',
+                href: route('log.index'),
+                active: route().current('log.*'),
+                show: canView(0),
+            },
+        ]
+    },
+]
+
 </script>
 
 <template>
@@ -154,133 +337,21 @@ const canView = (permission) => {
                 <div
                     :class="{ block: showingNavigationDropdown, hidden: !showingNavigationDropdown }"
                     class="md:hidden"
-                >
-                    <div class="pt-2 pb-3 space-y-1">
-                        <ResponsiveNavLink 
-                        :href="route('dashboard')" 
-                        :active="route().current('dashboard')">
-                            Dashboard
-                        </ResponsiveNavLink>
-                    </div>
-                    <ResponsiveNavExpandable 
-                        heading="Catering" 
-                        :active="route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*')"
-                        v-if="permissions || admin || canView(($page.props.auth?.user.caterer_id ? 1 : 0))">
-                        <ResponsiveNavLink 
-                        :href="route('today.meal_order.index')" 
-                        :active="route().current('today.meal_order.*')" 
-                        v-if="canView(permissions?.todays_meal_order ?? ($page.props.auth?.user.caterer_id ? 1 : 0))">
-                            Today's Meal Orders
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink 
-                        :href="route('daily.meal_order.index', [formatDateForUrlParameter(today)])" 
-                        :active="route().current('daily.meal_order.*')" 
-                        v-if="canView(permissions?.meal_order ?? ($page.props.auth?.user.caterer_id ? 1 : 0))">
-                            Daily Meal Orders
-                        </ResponsiveNavLink>
-                        
-                        <ResponsiveNavLink 
-                        :href="route('menu.index')" 
-                        :active="route().current('menu.*')" 
-                        v-if="canView(permissions?.menu)">
-                            Menus
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('menu_order.index')" :active="route().current('menu_order.*')" v-if="canView(permissions?.menu_order)">
-                            Menu Orders
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink 
-                        :href="route('menu_item.index')" 
-                        :active="route().current('menu_item.*')" 
-                        v-if="canView(permissions?.menu_item)">
-                            Menu Items
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink 
-                        :href="route('meal_type.index')" 
-                        :active="route().current('meal_type.*')" 
-                        v-if="canView(permissions?.meal_type)">
-                            Meal Types
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink 
-                        :href="route('caterer.index')" 
-                        :active="route().current('caterer.*')" 
-                        v-if="canView(permissions?.caterer)">
-                        Caterers
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink 
-                        :href="route('catering_company.index')" 
-                        :active="route().current('catering_company.*')" 
-                        v-if="canView(permissions?.catering_company)">
-                            Catering Companies
-                        </ResponsiveNavLink>
-                    </ResponsiveNavExpandable>
-                        <ResponsiveNavExpandable 
-                        heading="Authentication" 
-                        
-                        :active="route().current('user.*') || route().current('role.*')"
-                        
-                        v-if="permissions || admin">
-                        <ResponsiveNavLink 
-                        :href="route('user.index')" 
-                        :active="route().current('user.*')" 
-                        v-if="canView(permissions?.user)">
-                            Users
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink 
-                        :href="route('role.index')" 
-                        :active="route().current('role.*')" 
-                        v-if="canView(permissions?.role)">
-                            Roles
-                        </ResponsiveNavLink>
-                    </ResponsiveNavExpandable>
-                    <ResponsiveNavExpandable 
-                        heading="People" 
-                        
-                        :active="route().current('family.*') || route().current('guardian.*') || route().current('student.*') || route().current('staff.*') || route().current('category.*')"
-                        
-                        v-if="permissions || admin">
-                        <ResponsiveNavLink 
-                        :href="route('family.index')" 
-                        :active="route().current('family.*')" 
-                        v-if="canView(permissions?.family)">
-                            Families
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink 
-                        :href="route('guardian.index')" 
-                        :active="route().current('guardian.*')" 
-                        v-if="canView(permissions?.guardian)">
-                            Guardians
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink 
-                        :href="route('staff.index')" 
-                        :active="route().current('staff.*')" 
-                        v-if="canView(permissions?.staff)">
-                            Staff
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink 
-                        :href="route('student.index')" 
-                        :active="route().current('student.*')" 
-                        v-if="canView(permissions?.student)">
-                            Students
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink 
-                        :href="route('category.index')" 
-                        :active="route().current('category.*')" 
-                        v-if="canView(permissions?.category)">
-                            Cateogies
-                        </ResponsiveNavLink>
-                    </ResponsiveNavExpandable>
-                    <ResponsiveNavExpandable heading="Admin" :active="route().current('job.*') || route().current('failed_job.*') || route().current('log.*')" v-if="canView(0)">
-                        <ResponsiveNavLink :href="route('job.index')" :active="route().current('job.*')" v-if="canView(0)">
-                            Queued Jobs
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('failed_job.index')" :active="route().current('failed_job.*')" v-if="canView(0)">
-                            Failed Queued Jobs
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('log.index')" :active="route().current('log.*')" v-if="canView(0)">
-                            Logs
-                        </ResponsiveNavLink>
-                    
-                    </ResponsiveNavExpandable>
+                >   
+                    <template v-for="navigation in adminNavigation" >
+                        <template v-if="navigation.show">
+                            <ResponsiveNavExpandable :heading="navigation.heading" :active="navigation.active" v-if="navigation.type == 'expandable'">
+                                <template v-for="child in navigation.children">
+                                    <ResponsiveNavLink :href="child.href" :active="child.active" v-if="child.show">
+                                    {{ child.heading }}
+                                    </ResponsiveNavLink>
+                                </template>
+                            </ResponsiveNavExpandable>
+                            <ResponsiveNavLink :href="navigation.href" :active="navigation.active" v-else>
+                                {{ navigation.heading }}
+                            </ResponsiveNavLink>
+                        </template>
+                    </template>
                     <!-- Responsive Settings Options -->
                     <div class="pt-4 pb-1 border-t border-primary-900" 
                     v-if="user">
@@ -332,7 +403,7 @@ const canView = (permission) => {
                     </div>
                 </header>
                 <div class="flex min-h-screen">
-                    <AdminNav :admin="admin" :permissions="permissions" />
+                    <AdminNav :admin_navigation="adminNavigation" />
                     <div class="flex-1">
                         <slot />
                     </div>
