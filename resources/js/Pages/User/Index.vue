@@ -41,6 +41,11 @@ const table = ref({
             width: 'w-64'
         },
         {
+            label: 'Family',
+            sortable: false,
+            width: 'w-28'
+        },
+        {
             label: 'Person Type',
             sortable: false,
             width: 'w-48'
@@ -66,6 +71,7 @@ const table = ref({
             filter_type: 'text_input',
             filter_name: 'email'
         },
+        {},
         {
             filter_type: 'select',
             filter_name: 'person',
@@ -168,12 +174,22 @@ const breadcrumbs = [
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="user in users.data" :key="user.id">
+                                    <td class="p-2 text-right ">
+                                        <span class="flex gap-2 items-center justify-center">
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['user'] ?? 0" :href="route('user.edit', user.id)" />  
+                                        </span>
+                                    </td>
                                     <td class="p-2 text-left">
                                         <Link :href="route('user.show', user.id)">
                                             {{ user.first_name }} {{ user.last_name }}
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left"><a :href="`mailto:${user.email}`">{{ user.email }}</a></td>
+                                    <td class="p-2 text-left">
+                                        <Link :href="route('family.show', user.family_id)" v-if="user.family_id">
+                                                {{ user.family_name }}
+                                            </Link>
+                                    </td>
                                     <td class="p-2 text-left">
                                         <div class="flex gap-2 flex-wrap">
                                             <Link :href="route('staff.show', user.staff_id)" v-if="user.staff_id">

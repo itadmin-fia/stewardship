@@ -10,6 +10,7 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import FindFamily from '@/Components/FindFamily.vue';
 import { ref } from 'vue';
 
 
@@ -33,6 +34,8 @@ const form = useForm({
     student_number: '',
     guardian_relationship: '',
     password: '',
+    new_family: false,
+    family_id: '',
 
 });
 
@@ -137,6 +140,13 @@ const submit = () => {
                                         </select>
                                         <InputError class="mt-2" :message="form.errors.staff_category_id" />
                                     </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100">
+                                <Checkbox v-model:checked="form.new_family" label="New Family" />
+                                <div v-if="!form.new_family">
+                                    <FindFamily :form="form"/>
                                 </div>
                             </div>
 

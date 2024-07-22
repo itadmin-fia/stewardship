@@ -24,6 +24,7 @@ import TableAppliedFiltersRow from '@/Components/TableAppliedFiltersRow.vue'
 
 <template>
     <tr class="border-b-2 border-gray-800">
+        <TH heading="" width="w-20"></TH>
         <template v-for="column in table.columns">
             <SortableTH 
                 :sort="table.sort" 
@@ -46,6 +47,7 @@ import TableAppliedFiltersRow from '@/Components/TableAppliedFiltersRow.vue'
         <TH heading="" width="w-44"></TH>
     </tr>
     <tr class="bg-gray-200">
+        <td></td>
         <template v-for="column in table.filter_columns">
             <td class="px-2 py-1" v-if="column.filter_type == 'text_input'">
                 <input

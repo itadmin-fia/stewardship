@@ -9,6 +9,7 @@ import TextInput from '@/Components/TextInput.vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import FindFamily from '@/Components/FindFamily.vue';
 import { ref } from 'vue';
 
 
@@ -33,6 +34,7 @@ const form = useForm({
     student_category_id: '',
     student_number: '',
     guardian_relationship: '',
+    family_id: props.user.family_id ?? '',
 });
 
 const breadcrumbs = [
@@ -108,6 +110,12 @@ const submit = () => {
                                     <option :value="null">None</option>
                                     <option :value="role.id" v-for="role in roles">{{ role.name }}</option>
                                 </select>
+                            </div>
+
+                            <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100" v-if="!props.user.family_id">
+                                <div >
+                                    <FindFamily :form="form"/>
+                                </div>
                             </div>
 
                             <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100" v-if="!user.staff_id">

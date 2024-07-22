@@ -33,6 +33,7 @@ class UserController extends Controller
         $sort_direction = $request->input('sort_direction', 'asc');
         
         $users = User::leftJoin('roles', 'users.role_id', 'roles.id')
+            ->leftJoin('families', 'users.family_id', 'families.id')
             ->when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
             ->when($request->filled('email'), fn($q) => $q->where('email', 'LIKE', '%' . $request->email . '%'))
             ->when($request->filled('role'), fn($q) => $q->where('role_id', $request->role))
@@ -49,7 +50,9 @@ class UserController extends Controller
                 'users.guardian_id',
                 'users.student_id',
                 'users.caterer_id',
-                'roles.name as role_name'
+                'roles.name as role_name',
+                'families.name as family_name',
+                'users.family_id'
             )
             ->orderBy($sort, $sort_direction)
             ->paginate(30);
@@ -92,7 +95,9 @@ class UserController extends Controller
             'password' => ['nullable', 'string', Password::default()]
         ]);
 
-        $family = $request->student || $request->guardian ? Family::create(['name' => $request->last_name]) : null;
+        $family = $request->new_family 
+            ? Family::create(['name' => $request->last_name])
+            : Family::find($request->family_id);
 
         $staff = $request->staff ? Staff::create([
             'first_name' => $request->first_name,
@@ -155,7 +160,7 @@ class UserController extends Controller
         $notifications = Notification::select('id', 'name')->orderBy('name', 'asc')->get();
         
         return Inertia::render('User/Edit', [
-            'user' => $user->load('notifications'),
+            'user' => $user->load('notifications', 'family:id,name'),
             'roles' => fn() => Role::select('id', 'name')->orderBy('name', 'asc')->get(),
             'notifications' => $notifications,
             'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
@@ -183,7 +188,12 @@ class UserController extends Controller
             ],
         ]);
 
-        $family = $user->family ?? ($request->student || $request->guardian ? Family::create(['name' => $request->last_name]) : null);
+        $family = null;
+
+        if(!$family = $user->family)
+        {
+            $family = Family::find($request->family_id) ?? Family::create(['name' => $request->last_name]);
+        }
 
         $staff = $user->staff ?? ($request->staff ? Staff::create([
             'first_name' => $request->first_name,

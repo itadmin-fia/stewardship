@@ -116,6 +116,11 @@ class FamilyController extends Controller
     public function destroy(Request $request, Family $family)
     {
         $name = $family->name;
+
+        $family->users->each(fn($user) => $user->update(['family_id' => null]));
+        $family->staff->each(fn($s) => $s->update(['family_id' => null]));
+        $family->students->each(fn($student) => $student->update(['family_id' => null]));
+        $family->guardians->each(fn($guardian) => $guardian->update(['family_id' => null]));
         
         $family->delete();
 

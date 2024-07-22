@@ -77,7 +77,7 @@ import axios from 'axios';
         </div>
         <div class="grid mt-2" v-show="families.length && !findingFamily">
             <select id="families" dusk="family-list" :size="families.length" v-model="form.family_id" class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm overflow-hidden">
-                <option :value="family.id" v-for="family in families">{{ family.name }}</option>
+                <option :value="family.id" v-for="family in families">{{ family.name }} {{ family.code ? ` | ${family.code}` : '' }}</option>
             </select>
         </div>
 

@@ -31,6 +31,8 @@ const form = useForm({
     user: false,
     email: '',
     notifications: [],
+    new_family: false,
+    family_id: props.student.family_id ?? '',
 });
 
 const breadcrumbs = [

@@ -262,7 +262,7 @@ Route::post('admin/lists/families', function(Request $request) {
             'staff.cateringCredits' => fn($q) => $q->where('menu_id', $request->menu_id)
         ]), fn($q) => $q->with('staff:id,family_id,first_name,last_name,meal_type_id', 'staff.cateringCredits'))
         ->with('students:id,family_id,first_name,last_name,meal_type_id')
-        ->select('id', 'name')->get()
+        ->select('id', 'name', 'code')->get()
     ], 200);
 
 })->middleware('auth')->name('family.list');
