@@ -29,6 +29,9 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
+        $request->session()->flash('previous_route', $request->route()->action['as']);
+        $request->session()->flash('previous_route_params', $request->query());
+        
         $sort = $request->input('sort', 'first_name');
         $sort_direction = $request->input('sort_direction', 'asc');
         
@@ -55,7 +58,7 @@ class UserController extends Controller
                 'users.family_id'
             )
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(2);
         
         return Inertia::render('User/Index', [
             'users' => $users,
@@ -157,6 +160,8 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
+        request()->session()->reflash();
+        
         $notifications = Notification::select('id', 'name')->orderBy('name', 'asc')->get();
         
         return Inertia::render('User/Edit', [
@@ -257,7 +262,12 @@ class UserController extends Controller
 
         $request->session()->flash('success', "{$user->first_name}'s record was updated");
 
-        return to_route('user.index');
+        $previous_route = $request->session()->pull('previous_route');
+        $params = $request->session()->pull('previous_route_params');
+       
+        return $previous_route
+        ? to_route($previous_route, $params)
+        : to_route('user.index');
     }
 
     /**
