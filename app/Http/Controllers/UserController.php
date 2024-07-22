@@ -189,38 +189,58 @@ class UserController extends Controller
         ]);
 
         $family = null;
+        $staff = null;
+        $student = null;
+        $guardian = null;
 
         if(!$family = $user->family)
         {
             $family = Family::find($request->family_id) ?? Family::create(['name' => $request->last_name]);
         }
 
-        if(!$user->staff)
+        if($staff = $user->staff)
         {
-
+            $staff?->update(['family_id' => $family?->id]);
         }
-        $staff = $user->staff?->update(['family_id' => $family?->id,]) ?? ($request->staff ? Staff::create([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'category_id' => $request->staff_category_id,
-            'family_id' => $family?->id,
-        ]) : null);
+        else
+        {
+            $staff = $request->staff 
+                ? Staff::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'category_id' => $request->staff_category_id,
+                'family_id' => $family?->id,
+            ]) : null;
+        }
 
+        if($student = $user->student)
+        {
+            $student?->update(['family_id' => $family?->id]);
+        }
+        else
+        {
+            $student = $request->student ? Student::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'student_number' => $request->student_number,
+                'category_id' => $request->student_category_id,
+                'family_id' => $family?->id,
+            ]) : null;
+        }
 
-        $student =  $user->student?->update(['family_id' => $family?->id,]) ?? ($request->student ? Student::create([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'student_number' => $request->student_number,
-            'category_id' => $request->student_category_id,
-            'family_id' => $family?->id,
-        ]) : null);
-
-        $guardian =  $user->guardian?->update(['family_id' => $family?->id,]) ?? ($request->guardian ? Guardian::create([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'relationship' => $request->guardian_relationship,
-            'family_id' => $family?->id,
-        ]) : null);
+        if($guardian = $user->guardian)
+        {
+            $guardian?->update(['family_id' => $family?->id]);
+        }
+        else
+        {
+            $guardian = $request->guardian ? Guardian::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'relationship' => $request->guardian_relationship,
+                'family_id' => $family?->id,
+            ]) : null;
+        }
         
         $user->update([
             'first_name' => $request->first_name,
