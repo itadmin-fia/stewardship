@@ -52,7 +52,7 @@ const props = defineProps({
 <template>
     <transition name="dropdown">
         <tr class="bg-gray-900 text-white" v-if="showFitlersRow">
-            <td class="p-2" :colspan="table.columns.length + 1">
+            <td class="p-2" :colspan="table.columns.length + 2">
                 <div class="flex flex-wrap gap-2">
                     <button  class="rounded-md bg-gray-200 text-black text-xs px-2 py-1 inline-flex gap-1" @click.prevent="removeAllFilters">
                         <span class="uppercase">Remove all</span>
