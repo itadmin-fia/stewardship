@@ -22,6 +22,10 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
                     <p>
                         At FIA, we are committed to continuously improving our processes to better serve our school community. Our new platform for ordering and managing your child's hot lunches is part of this commitment. Here’s everything you need to know:
                     </p>
+
+                    <div class="grid">
+                        <iframe class="w-full h-96 rounded-md" src="https://www.youtube-nocookie.com/embed/hH61t6goenY?si=Of75ztl0buqx7sgk" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
                     <div>
                         <h3 class="font-bold text-primary-900 text-lg">Ordering Process:</h3>
                         <ul class="list-disc list-inside">
