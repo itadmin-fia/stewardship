@@ -185,6 +185,9 @@ const canView = (permission) => {
                         v-if="canView(permissions?.menu)">
                             Menus
                         </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('menu_order.index')" :active="route().current('menu_order.*')" v-if="canView(permissions?.menu_order)">
+                            Menu Orders
+                        </ResponsiveNavLink>
                         <ResponsiveNavLink 
                         :href="route('menu_item.index')" 
                         :active="route().current('menu_item.*')" 
@@ -266,12 +269,18 @@ const canView = (permission) => {
                             Cateogies
                         </ResponsiveNavLink>
                     </ResponsiveNavExpandable>
-                    <ResponsiveNavLink 
-                    :href="route('log.index')" 
-                    :active="route().current('log.*')" 
-                    v-if="canView(0)">
+                    <ResponsiveNavExpandable heading="Admin" :active="route().current('job.*') || route().current('failed_job.*') || route().current('log.*')" v-if="canView(0)">
+                        <ResponsiveNavLink :href="route('job.index')" :active="route().current('job.*')" v-if="canView(0)">
+                            Queued Jobs
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('failed_job.index')" :active="route().current('failed_job.*')" v-if="canView(0)">
+                            Failed Queued Jobs
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('log.index')" :active="route().current('log.*')" v-if="canView(0)">
                             Logs
                         </ResponsiveNavLink>
+                    
+                    </ResponsiveNavExpandable>
                     <!-- Responsive Settings Options -->
                     <div class="pt-4 pb-1 border-t border-primary-900" 
                     v-if="user">

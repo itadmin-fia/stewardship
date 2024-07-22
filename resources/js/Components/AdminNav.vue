@@ -124,16 +124,19 @@
       <AdminNavLink :href="route('category.index')" :active="route().current('category.*')" v-if="canView(permissions?.category)">
           Categories
       </AdminNavLink>
+    </AdminNavExpandable>
+    <AdminNavExpandable heading="Admin" :active="route().current('job.*') || route().current('failed_job.*') || route().current('log.*')" v-if="canView(0)">
+        <AdminNavLink :href="route('job.index')" :active="route().current('job.*')" v-if="canView(0)">
+            Queued Jobs
+        </AdminNavLink>
+        <AdminNavLink :href="route('failed_job.index')" :active="route().current('failed_job.*')" v-if="canView(0)">
+            Failed Queued Jobs
+        </AdminNavLink>
+        <AdminNavLink :href="route('log.index')" :active="route().current('log.*')" v-if="canView(0)">
+            Logs
+        </AdminNavLink>
+      
       </AdminNavExpandable>
-      <AdminNavLink :href="route('job.index')" :active="route().current('job.*')" v-if="canView(0)">
-          Queued Jobs
-      </AdminNavLink>
-      <AdminNavLink :href="route('failed_job.index')" :active="route().current('failed_job.*')" v-if="canView(0)">
-          Failed Queued Jobs
-      </AdminNavLink>
-      <AdminNavLink :href="route('log.index')" :active="route().current('log.*')" v-if="canView(0)">
-          Logs
-      </AdminNavLink>
       
       <span class="absolute bottom-0 top-0 -right-6 bg-transparent p-3 md:hidden" v-if="!isOpen"
       @touchstart="touchStartHandler"
