@@ -77,7 +77,7 @@ const breadcrumbs = [
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Categories
-                <CreateButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.category?.permissions?.['category'] ?? 0" :href="route('category.create')" />
+                <CreateButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['category'] ?? 0" :href="route('category.create')" />
             </h2>
         </template>
         <div>
@@ -146,8 +146,8 @@ const breadcrumbs = [
                                     </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.category?.permissions?.['category'] ?? 0" :href="route('category.edit', category.id)" />
-                                            <DeleteButton heading="Delete Category" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.category?.permissions?.['category'] ?? 0" :href="route('category.destroy', category.id)" />    
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['category'] ?? 0" :href="route('category.edit', category.id)" />
+                                            <DeleteButton heading="Delete Category" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['category'] ?? 0" :href="route('category.destroy', category.id)" />    
                                         </span>
                                     </td>
                                 </tr>

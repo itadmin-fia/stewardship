@@ -88,7 +88,7 @@ const unblock = (family) => {
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Families
-                <CreateButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['family'] ?? 0" :href="route('family.create')" />
+                <CreateButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['family'] ?? 0" :href="route('family.create')" />
             </h2>
         </template>
         <div>
@@ -200,8 +200,8 @@ const unblock = (family) => {
                                         v-else
                                         >Block</button>
                                         
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['family'] ?? 0" :href="route('family.edit', family.id)" />
-                                            <DeleteButton heading="Delete Category" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.family?.permissions?.['family'] ?? 0" :href="route('family.destroy', family.id)" />    
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['family'] ?? 0" :href="route('family.edit', family.id)" />
+                                            <DeleteButton heading="Delete Category" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['family'] ?? 0" :href="route('family.destroy', family.id)" />    
                                         </span>
                                     </td>
                                 </tr>
