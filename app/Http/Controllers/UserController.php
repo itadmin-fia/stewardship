@@ -195,14 +195,19 @@ class UserController extends Controller
             $family = Family::find($request->family_id) ?? Family::create(['name' => $request->last_name]);
         }
 
-        $staff = $user->staff ?? ($request->staff ? Staff::create([
+        if(!$user->staff)
+        {
+
+        }
+        $staff = $user->staff?->update(['family_id' => $family?->id,]) ?? ($request->staff ? Staff::create([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'category_id' => $request->staff_category_id,
             'family_id' => $family?->id,
         ]) : null);
 
-        $student = $user->student ?? ($request->student ? Student::create([
+
+        $student =  $user->student?->update(['family_id' => $family?->id,]) ?? ($request->student ? Student::create([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'student_number' => $request->student_number,
@@ -210,7 +215,7 @@ class UserController extends Controller
             'family_id' => $family?->id,
         ]) : null);
 
-        $guardian = $user->guardian ?? ($request->guardian ? Guardian::create([
+        $guardian =  $user->guardian?->update(['family_id' => $family?->id,]) ?? ($request->guardian ? Guardian::create([
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'relationship' => $request->guardian_relationship,
