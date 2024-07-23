@@ -54,7 +54,7 @@ class FamilyController extends Controller
     public function store(Request $request)
     {   
         $request->validate([
-            'name' => 'required|string|max:255|unique:'.Family::class,
+            'name' => 'required|string|max:255',
         ]);
         
         $family = Family::create([
@@ -98,7 +98,6 @@ class FamilyController extends Controller
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('families')->ignore($family->id),
             ],
         ]);
         
