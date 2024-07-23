@@ -27,7 +27,7 @@ class Role extends Model
         'people' => [
             'student',
             'staff',
-            'categories',
+            'category',
             'family',
         ]
     ];

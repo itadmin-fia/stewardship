@@ -33,6 +33,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserMealOrderController;
 use App\Http\Controllers\UserMenuOrderController;
 use App\Http\Middleware\IsAdmin;
+use App\Http\Middleware\RequiresFamily;
 use App\Http\Middleware\RestrictMenuOrderToFamily;
 use App\Http\Middleware\UnblockedFamily;
 use App\Models\Family;
@@ -209,13 +210,13 @@ Route::delete('/admin/students/{student}', [StudentController::class, 'destroy']
 
 Route::get('/admin/users/meal_orders/{date}', [UserMealOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('user.meal_order.index');
 
-Route::get('/admin/users/menu_orders', [UserMenuOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('user.menu_order.index');
+Route::get('/admin/users/menu_orders', [UserMenuOrderController::class, 'index'])->middleware(['auth', RequiresFamily::class, 'verified'])->name('user.menu_order.index');
 Route::delete('/admin/users/menu_orders/{menu_order}', [UserMenuOrderController::class, 'destroy'])->middleware(['auth', RestrictMenuOrderToFamily::class, UnblockedFamily::class, 'verified'])->name('user.menu_order.destroy');
-Route::get('/admin/users/menus/{menu}/order', [UserMenuOrderController::class, 'create'])->middleware(['auth', UnblockedFamily::class, 'verified'])->name('user.menu_order.create');
+Route::get('/admin/users/menus/{menu}/order', [UserMenuOrderController::class, 'create'])->middleware(['auth', RequiresFamily::class, UnblockedFamily::class, 'verified'])->name('user.menu_order.create');
 Route::get('/admin/users/menus/{menu}/order/{menu_order}', [UserMenuOrderController::class, 'show'])->middleware(['auth', RestrictMenuOrderToFamily::class, 'verified'])->name('user.menu_order.show');
 Route::get('/admin/users/menus/{menu}/order/{menu_order}/edit', [UserMenuOrderController::class, 'edit'])->middleware(['auth', RestrictMenuOrderToFamily::class, UnblockedFamily::class, 'verified'])->name('user.menu_order.edit');
 Route::put('/admin/users/menus/{menu}/order/{menu_order}', [UserMenuOrderController::class, 'update'])->middleware(['auth', RestrictMenuOrderToFamily::class, UnblockedFamily::class, 'verified'])->name('user.menu_order.update');
-Route::post('/admin/users/menus/{menu}', [UserMenuOrderController::class, 'store'])->middleware(['auth', UnblockedFamily::class, 'verified'])->name('user.menu_order.store');
+Route::post('/admin/users/menus/{menu}', [UserMenuOrderController::class, 'store'])->middleware(['auth', RequiresFamily::class, UnblockedFamily::class, 'verified'])->name('user.menu_order.store');
 
 Route::get('/admin/users', [UserController::class, 'index'])->middleware(['auth', 'verified'])->name('user.index');
 Route::get('/admin/users/create', [UserController::class, 'create'])->middleware(['auth', 'verified'])->name('user.create');
