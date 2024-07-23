@@ -50,27 +50,27 @@ class UserMenuOrderController extends Controller
 
         $user = Auth::user()->load('staff', 'guardian', 'student');
 
-        if(Auth::user()->guardian)
+        if($user->guardian)
         {
             $students = $user->guardian->family?->students  ?? [];
-            $staff = $user->guardian->family?->staff ?? [];
+            $staff = $user->guardian->family?->staff?->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]) ?? [];
         } 
-        elseif(Auth::user()->student)
+        elseif($user->student)
         {
             $students = $user->student->family?->students  ?? [];
-            $staff = $user->student->family?->staff ?? [];
+            $staff = $user->student->family?->staff?->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]) ?? [];
         }
-        elseif(Auth::user()->staff)
+        elseif($user->staff)
         {
             $students = $user->staff->family?->students ?? [];
-            $staff = $user->staff->family?->staff ?? [];
+            $staff = $user->staff->family?->staff?->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]) ?? [];
         }
         
         return Inertia::render('UserMenuOrder/Create', [
             'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'students' => $students,
-            'staff' => $staff->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
+            'staff' => $staff,
         ]);
     }
 
@@ -113,27 +113,27 @@ class UserMenuOrderController extends Controller
 
         $user = Auth::user()->load('staff', 'guardian', 'student');
 
-        if(Auth::user()->guardian)
+        if($user->guardian)
         {
-            $students = $user->guardian->family->students;
-            $staff = $user->guardian->family->staff;
+            $students = $user->guardian->family?->students ?? [];
+            $staff = $user->guardian->family?->staff?->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]) ?? [];
         } 
-        elseif(Auth::user()->student)
+        elseif($user->student)
         {
-            $students = $user->student->family->students;
-            $staff = $user->student->family->staff;
+            $students = $user->student->family?->students ?? [];
+            $staff = $user->student->family?->staff?->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]) ?? [];
         }
-        elseif(Auth::user()->staff)
+        elseif($user->staff)
         {
-            $students = $user->staff->family->students;
-            $staff = $user->staff->family->staff;
+            $students = $user->staff->family?->students ?? [];
+            $staff = $user->staff->family?->staff?->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]) ?? [];
         }
         
         return Inertia::render('UserMenuOrder/Show', [
             'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'menu_order' => $menuOrder->load('mealOrders.mealType'),
             'students' => $students,
-            'staff' => $staff->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
+            'staff' => $staff,
         ]);
     }
 
