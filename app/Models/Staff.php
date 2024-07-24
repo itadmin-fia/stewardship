@@ -14,6 +14,10 @@ class Staff extends Model
 
     protected $guarded = [];
 
+    protected $casts = [
+        'disabled_meats' => 'array',
+    ];
+
     protected $table = 'staff';
 
     public function category(): BelongsTo

@@ -8,6 +8,8 @@ import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
+import VueSelect from "vue-select";
+import "vue-select/dist/vue-select.css";
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -19,6 +21,7 @@ createInertiaApp({
             .use(plugin)
             .use(ZiggyVue)
             .component('VueDatePicker', VueDatePicker)
+            .component("VueSelect", VueSelect)
             .mount(el);
     },
     progress: {

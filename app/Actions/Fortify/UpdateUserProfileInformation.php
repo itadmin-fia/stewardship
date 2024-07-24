@@ -48,7 +48,10 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                 'Student' => Student::find($default_meal_type['id']),
             };
 
-            $person?->update(['meal_type_id' => $default_meal_type['meal_type_id']]);
+            $person?->update([
+                'meal_type_id' => $default_meal_type['meal_type_id'],
+                'disabled_meats' => $default_meal_type['disabled_meats']
+            ]);
         }
 
         $user->notifications()->sync($input['notifications']);

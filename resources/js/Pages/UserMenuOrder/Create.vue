@@ -64,13 +64,13 @@ const setDays = (applyDefaults = false) => {
                         credits: s.catering_credits?.reduce((credits, c) => credits += c.credits,0) ?? 0,
                         id: s.id,
                         selected_menu_item_id: item.id,
-                        meal_type_id: applyDefaults ? s.meal_type_id : ''
+                        meal_type_id: setMealTypeId(item, s, applyDefaults)
                     })) ?? [],
                     students: props.students?.map(s => ({
                         name: `${s.first_name} ${s.last_name}`,
                         id: s.id,
                         selected_menu_item_id: item.id,
-                        meal_type_id: applyDefaults ? s.meal_type_id : ''
+                        meal_type_id: setMealTypeId(item, s, applyDefaults)
                     })) ?? []
                 })
             } else {
@@ -85,6 +85,12 @@ const setDays = (applyDefaults = false) => {
         }
         currentDay = currentDay.add(1, 'day')
     }
+}
+
+const setMealTypeId = (item, person, applyDefaults) => {
+    return person.disabled_meats?.includes(item.menu_item.meat)
+        ? null
+        : applyDefaults ? person.meal_type_id : ''
 }
 
 const totalPrice = computed(() => {
@@ -147,6 +153,7 @@ const totalPrice = computed(() => {
     }
     return priceGroup
 })
+
 
 
 const breadcrumbs = [

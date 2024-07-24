@@ -37,6 +37,7 @@ class FamilyStudentController extends Controller
                 'last_name' => $request->last_name,
                 'category_id' => $request->category_id,
                 'meal_type_id' => $request->meal_type_id,
+                'disabled_meats' => $request->disabled_meats,
                 'student_number' => $request->student_number,
                 'family_id' => $family->id,
             ]);

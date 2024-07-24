@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Family;
 use App\Models\MealType;
+use App\Models\MenuItem;
 use App\Models\Notification;
 use App\Models\Student;
 use App\Models\User;
@@ -51,6 +52,7 @@ class StudentController extends Controller
             'categories' => fn() => Category::where('type', 'student')->select('id', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
+            'meat_types' => MenuItem::MEAT_TYPES,
         ]);
     }
 
@@ -79,6 +81,7 @@ class StudentController extends Controller
             'category_id' => $request->category_id,
             'family_id' => $family->id,
             'meal_type_id' => $request->meal_type_id,
+            'disabled_meats' => $request->disabled_meats,
         ]);
 
         if($request->user)
@@ -120,6 +123,7 @@ class StudentController extends Controller
             'categories' => fn() => Category::where('type', 'student')->select('id', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
+            'meat_types' => MenuItem::MEAT_TYPES,
         ]);
     }
 
@@ -147,6 +151,7 @@ class StudentController extends Controller
             'student_number' => $request->student_number,
             'category_id' => $request->category_id,
             'meal_type_id' => $request->meal_type_id,
+            'disabled_meats' => $request->disabled_meats,
         ]);
 
         if($request->user)

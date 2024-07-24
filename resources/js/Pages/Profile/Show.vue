@@ -12,7 +12,8 @@ defineProps({
     sessions: Array,
     meal_types: Array,
     notifications: Array,
-    user: Object
+    user: Object,
+    meat_types: Array,
 });
 </script>
 
@@ -27,7 +28,7 @@ defineProps({
         <div>
             <div class="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
                 <div v-if="$page.props.jetstream.canUpdateProfileInformation">
-                    <UpdateProfileInformationForm :user="user" :meal_types="meal_types" :notifications="notifications" />
+                    <UpdateProfileInformationForm :user="user" :meal_types="meal_types" :notifications="notifications" :meat_types="meat_types" />
 
                     <SectionBorder />
                 </div>

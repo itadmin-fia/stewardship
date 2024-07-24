@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Family;
 use App\Models\MealType;
+use App\Models\MenuItem;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -36,6 +37,7 @@ class FamilyController extends Controller
             'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
             'meal_types' => fn() => MealType::select('id', 'name', 'code', 'price')->get(),
             'notifications' => fn() => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
+            'meat_types' => MenuItem::MEAT_TYPES,
         ]);
     }
 
@@ -75,6 +77,7 @@ class FamilyController extends Controller
             'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
+            'meat_types' => MenuItem::MEAT_TYPES,
         ]);
     }
 

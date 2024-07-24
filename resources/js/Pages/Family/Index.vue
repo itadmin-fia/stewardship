@@ -22,6 +22,7 @@ defineProps({
     categories: Array,
     meal_types: Array,
     notifications: Array,
+    meat_types: Array,
 });
 
 let name = ref('')
@@ -150,6 +151,7 @@ const unblock = (family) => {
                                             <AddStaffToFamily 
                                             :family="family" 
                                             :meal_types="meal_types"
+                                            :meat_types="meat_types"
                                             :notifications="notifications"
                                             :categories="categories.filter(c => c.type == 'staff')"
                                             />
@@ -180,6 +182,7 @@ const unblock = (family) => {
                                             <AddStudentToFamily 
                                             :family="family" 
                                             :meal_types="meal_types"
+                                            :meat_types="meat_types"
                                             :notifications="notifications"
                                             :categories="categories.filter(c => c.type == 'student')"
                                             />

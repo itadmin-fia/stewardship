@@ -259,10 +259,10 @@ Route::post('admin/lists/families', function(Request $request) {
     return response()->json([
         'items' => Family::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
         ->when($request->filled('menu_id'), fn($q) => $q->with([
-            'staff:id,family_id,first_name,last_name,meal_type_id', 
+            'staff:id,family_id,first_name,last_name,meal_type_id,disabled_meats', 
             'staff.cateringCredits' => fn($q) => $q->where('menu_id', $request->menu_id)
-        ]), fn($q) => $q->with('staff:id,family_id,first_name,last_name,meal_type_id', 'staff.cateringCredits'))
-        ->with('students:id,family_id,first_name,last_name,meal_type_id')
+        ]), fn($q) => $q->with('staff:id,family_id,first_name,last_name,meal_type_id,disabled_meats', 'staff.cateringCredits'))
+        ->with('students:id,family_id,first_name,last_name,meal_type_id,disabled_meats')
         ->select('id', 'name', 'code')->get()
     ], 200);
 

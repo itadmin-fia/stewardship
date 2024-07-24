@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MealType;
+use App\Models\MenuItem;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,6 +23,7 @@ class CustomUserProfileController extends UserProfileController
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'notifications' => fn() => Notification::select('id', 'name', 'staff')->get(),
             'user' => Auth::user()?->load('family', 'family.staff', 'family.students', 'notifications'),
+            'meat_types' => MenuItem::MEAT_TYPES,
         ]);
     }
 }

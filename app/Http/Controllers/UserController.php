@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Family;
 use App\Models\Guardian;
+use App\Models\MealType;
+use App\Models\MenuItem;
 use App\Models\Notification;
 use App\Models\Role;
 use App\Models\Skill;
@@ -80,6 +82,8 @@ class UserController extends Controller
             'notifications' => $notifications,
             'roles' => $roles,
             'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
+            'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
+            'meat_types' => MenuItem::MEAT_TYPES,
         ]);
     }
 
@@ -108,6 +112,8 @@ class UserController extends Controller
             'last_name' => $request->last_name,
             'category_id' => $request->staff_category_id,
             'family_id' => $family?->id,
+            'meal_type_id' => $request->meal_type_id,
+            'disabled_meats' => $request->disabled_meats,
         ]) : null;
 
         $student = $request->student ? Student::create([
@@ -116,6 +122,8 @@ class UserController extends Controller
             'student_number' => $request->student_number,
             'category_id' => $request->student_category_id,
             'family_id' => $family?->id,
+            'meal_type_id' => $request->meal_type_id,
+            'disabled_meats' => $request->disabled_meats,
         ]) : null;
 
         $guardian = $request->guardian ? Guardian::create([
@@ -170,6 +178,8 @@ class UserController extends Controller
             'roles' => fn() => Role::select('id', 'name')->orderBy('name', 'asc')->get(),
             'notifications' => $notifications,
             'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
+            'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
+            'meat_types' => MenuItem::MEAT_TYPES,
         ]);
     }
 
@@ -216,6 +226,8 @@ class UserController extends Controller
                 'last_name' => $request->last_name,
                 'category_id' => $request->staff_category_id,
                 'family_id' => $family?->id,
+                'meal_type_id' => $request->meal_type_id,
+                'disabled_meats' => $request->disabled_meats,
             ]) : null;
         }
 
@@ -231,6 +243,8 @@ class UserController extends Controller
                 'student_number' => $request->student_number,
                 'category_id' => $request->student_category_id,
                 'family_id' => $family?->id,
+                'meal_type_id' => $request->meal_type_id,
+                'disabled_meats' => $request->disabled_meats,
             ]) : null;
         }
 

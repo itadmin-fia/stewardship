@@ -18,6 +18,7 @@ const props = defineProps({
     categories: Array,
     meal_types: Array,
     notifications: Array,
+    meat_types: Array,
 });
 
 
@@ -74,6 +75,7 @@ const breadcrumbs = [
                                 <AddStaffToFamily 
                                 :family="family" 
                                 :meal_types="meal_types"
+                                :meat_types="meat_types"
                                 :notifications="notifications"
                                 :categories="categories.filter(c => c.type == 'staff')"
                                 />
@@ -161,6 +163,7 @@ const breadcrumbs = [
                                 <AddStudentToFamily 
                                 :family="family" 
                                 :meal_types="meal_types"
+                                :meat_types="meat_types"
                                 :notifications="notifications"
                                 :categories="categories.filter(c => c.type == 'student')"
                                 />

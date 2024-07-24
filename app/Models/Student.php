@@ -15,6 +15,10 @@ class Student extends Model
 
     protected $guarded = [];
 
+    protected $casts = [
+        'disabled_meats' => 'array',
+    ];
+
     public function user(): HasOne
     {
         return $this->hasOne(User::class);

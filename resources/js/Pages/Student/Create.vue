@@ -18,6 +18,7 @@ defineProps({
     categories: Array,
     meal_types: Array,
     notifications: Array,
+    meat_types: Array,
 });
 
 const form = useForm({
@@ -31,6 +32,7 @@ const form = useForm({
     family_id: '',
     meal_type_id: '',
     notifications: [],
+    disabled_meats: [],
 });
 
 const breadcrumbs = [
@@ -113,6 +115,18 @@ const submit = () => {
                                     <option value="">- Select -</option>
                                     <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ meal_type.code }}</option>
                                 </select>
+                            </div>
+
+                            <div>
+                                <InputLabel for="disabled_meats" value="Disabled Meats" />
+                                
+                                <VueSelect class="bg-white" 
+                                :options="meat_types" 
+                                :reduce="(c) => c" v-model="form.disabled_meats" 
+                                multiple
+                                />
+                                     
+                                
                             </div>
 
                             <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100">

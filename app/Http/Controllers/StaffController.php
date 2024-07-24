@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Family;
 use App\Models\MealType;
+use App\Models\MenuItem;
 use App\Models\Notification;
 use App\Models\Staff;
 use App\Models\User;
@@ -50,6 +51,7 @@ class StaffController extends Controller
             'categories' => fn() => Category::where('type', 'staff')->select('id', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
+            'meat_types' => MenuItem::MEAT_TYPES,
         ]);
     }
 
@@ -76,6 +78,7 @@ class StaffController extends Controller
             'category_id' => $request->category_id,
             'meal_type_id' => $request->meal_type_id,
             'family_id' => $family->id,
+            'disabled_meats' => $request->disabled_meats,
         ]);
 
         if($request->user)
@@ -117,6 +120,7 @@ class StaffController extends Controller
             'categories' => fn() => Category::where('type', 'staff')->select('id', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
+            'meat_types' => MenuItem::MEAT_TYPES,
         ]);
     }
 
@@ -137,6 +141,7 @@ class StaffController extends Controller
             'last_name' => $request->last_name,
             'category_id' => $request->category_id,
             'meal_type_id' => $request->meal_type_id,
+            'disabled_meats' => $request->disabled_meats,
         ]);
 
         if(!$staff->family_id)

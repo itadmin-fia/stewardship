@@ -69,7 +69,7 @@ const setDays = (applyDefaults = false) => {
                             id: s.id,
                             selected_menu_item_id: item.id,
                             meal_order_id: mealOrder?.id ?? null,
-                            meal_type_id: applyDefaults && !disabled ? s.meal_type_id : (mealOrder?.meal_type_id ?? null)
+                            meal_type_id: setMealTypeId(item, s, applyDefaults, mealOrder, disabled)
                         };
                     }),
                     students: props.students.map((s) => {
@@ -79,7 +79,7 @@ const setDays = (applyDefaults = false) => {
                             id: s.id,
                             selected_menu_item_id: item.id,
                             meal_order_id: mealOrder?.id ?? null,
-                            meal_type_id: applyDefaults && !disabled ? s.meal_type_id : (mealOrder?.meal_type_id ?? null)
+                            meal_type_id: setMealTypeId(item, s, applyDefaults, mealOrder, disabled)
                         }
                     })
                 })
@@ -95,6 +95,12 @@ const setDays = (applyDefaults = false) => {
         }
         currentDay = currentDay.add(1, 'day')
     }
+}
+
+const setMealTypeId = (item, person, applyDefaults, mealOrder, disabled) => {
+    return person.disabled_meats?.includes(item.menu_item.meat)
+        ? null
+        : applyDefaults && !disabled ? person.meal_type_id : (mealOrder?.meal_type_id ?? null)  
 }
 
 const totalPrice = computed(() => {

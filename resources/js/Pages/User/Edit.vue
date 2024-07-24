@@ -18,6 +18,8 @@ const props = defineProps({
     roles: Array,
     notifications: Array,
     categories: Array,
+    meal_types: Array,
+    meat_types: Array,
 });
 
 const form = useForm({
@@ -35,6 +37,8 @@ const form = useForm({
     student_number: '',
     guardian_relationship: '',
     family_id: props.user.family_id ?? '',
+    meal_type_id: '',
+    disabled_meats: [],
 });
 
 const breadcrumbs = [
@@ -120,42 +124,82 @@ const submit = () => {
 
                             <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100" v-if="!user.staff_id">
                                 <Checkbox v-model:checked="form.staff" label="Staff" />
-                                <div class="flex gap-4 flex-col md:flex-row" v-if="form.staff">
-                                    <div class="flex-1 grid">
-                                        <InputLabel for="category_id" value="Staff Category"/>
-                                        <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="category_id" id="category_id" v-model.number="form.staff_category_id">
-                                            <option value="">- Select -</option>
-                                            <option :value="category.id" v-for="category in categories.filter(c => c.type == 'staff')">{{ category.name }}</option>
-                                        </select>
-                                        <InputError class="mt-2" :message="form.errors.staff_category_id" />
+                                <div v-if="form.staff" class="grid gap-4" >
+                                    <div class="flex gap-4 flex-col md:flex-row" >
+                                        <div class="flex-1 grid">
+                                            <InputLabel for="category_id" value="Staff Category"/>
+                                            <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="category_id" id="category_id" v-model.number="form.staff_category_id">
+                                                <option value="">- Select -</option>
+                                                <option :value="category.id" v-for="category in categories.filter(c => c.type == 'staff')">{{ category.name }}</option>
+                                            </select>
+                                            <InputError class="mt-2" :message="form.errors.staff_category_id" />
+                                        </div>
                                     </div>
+                                    <div class="grid">
+                                    <InputLabel for="meal_type_id" value="Default Meal Type"/>
+                                    <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="meal_type_id" id="meal_type_id" v-model.number="form.meal_type_id">
+                                        <option value="">- Select -</option>
+                                        <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ meal_type.code }}</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <InputLabel for="disabled_meats" value="Disabled Meats" />
+                                    
+                                    <VueSelect class="bg-white" 
+                                    :options="meat_types" 
+                                    :reduce="(c) => c" v-model="form.disabled_meats" 
+                                    multiple
+                                    />
+                        
+                                </div>
                                 </div>
                             </div>
 
                             <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100" v-if="!user.student_id">
                                 <Checkbox v-model:checked="form.student" label="Student" />
-                                <div class="flex gap-4 flex-col md:flex-row" v-if="form.student">
-                                    <div class="flex-1">
-                                        <InputLabel for="student_number" value="Student Number" />
-
-                                        <TextInput
-                                            id="student_number"
-                                            name="student_number"
-                                            type="text"
-                                            class="mt-1 block w-full"
-                                            v-model="form.student_number"
-                                        />
-
-                                        <InputError class="mt-2" :message="form.errors.student_number" />
+                                <div v-if="form.student" class="grid gap-4">
+                                    <div class="flex gap-4 flex-col md:flex-row" >
+                                        <div class="flex-1">
+                                            <InputLabel for="student_number" value="Student Number" />
+    
+                                            <TextInput
+                                                id="student_number"
+                                                name="student_number"
+                                                type="text"
+                                                class="mt-1 block w-full"
+                                                v-model="form.student_number"
+                                            />
+    
+                                            <InputError class="mt-2" :message="form.errors.student_number" />
+                                        </div>
+                                        <div class="flex-1 grid">
+                                            <InputLabel for="category_id" value="Student Category"/>
+                                            <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="category_id" id="category_id" v-model.number="form.student_category_id">
+                                                <option value="">- Select -</option>
+                                                <option :value="category.id" v-for="category in categories.filter(c => c.type == 'student')">{{ category.name }}</option>
+                                            </select>
+                                            <InputError class="mt-2" :message="form.errors.student_category_id" />
+                                        </div>
                                     </div>
-                                    <div class="flex-1 grid">
-                                        <InputLabel for="category_id" value="Student Category"/>
-                                        <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="category_id" id="category_id" v-model.number="form.student_category_id">
-                                            <option value="">- Select -</option>
-                                            <option :value="category.id" v-for="category in categories.filter(c => c.type == 'student')">{{ category.name }}</option>
-                                        </select>
-                                        <InputError class="mt-2" :message="form.errors.student_category_id" />
-                                    </div>
+                                    <div class="grid">
+                                    <InputLabel for="meal_type_id" value="Default Meal Type"/>
+                                    <select class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" name="meal_type_id" id="meal_type_id" v-model.number="form.meal_type_id">
+                                        <option value="">- Select -</option>
+                                        <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ meal_type.code }}</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <InputLabel for="disabled_meats" value="Disabled Meats" />
+                                    
+                                    <VueSelect class="bg-white" 
+                                    :options="meat_types" 
+                                    :reduce="(c) => c" v-model="form.disabled_meats" 
+                                    multiple
+                                    />
+                        
+                                </div>
                                 </div>
                             </div>
 
