@@ -7,6 +7,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import Checkbox from '@/Components/Checkbox.vue'
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch, onMounted } from 'vue';
@@ -23,7 +24,7 @@ const props = defineProps({
     students: Array,
 });
 
-
+const calendarView = ref(true)
 
 const dayRows = ref([]);
 
@@ -56,6 +57,7 @@ const setDays = (applyDefaults = false) => {
                 const disabled = (currentDay.format('YYYYMMDD') < changeableDate)
                 dayRows.value[currentRow].days.push({
                     date: currentDay.format('MM/DD/YYYY'),
+                    day: currentDay.format('dddd'),
                     disabled: disabled,
                     menu_item: item.menu_item,
                     description: item.description,
@@ -245,12 +247,15 @@ onMounted(() => {
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8">
                         <div class="mb-4">
+                            <Checkbox v-model:checked="calendarView" label="Calendar View" />
+                        </div>
+                        <div class="mb-4">
                             <button class="bg-primary-800 hover:bg-primary-900 text-white p-4 py-2 rounded shadow" @click.prevent="defaultSelect">Select All With Default Meal Types</button>
                         </div>
                         
                         <form @submit.prevent="submit" class="grid gap-4">
 
-                            <div class="overflow-x-auto">
+                            <div class="overflow-x-auto" v-if="calendarView">
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
@@ -299,8 +304,44 @@ onMounted(() => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <MenuOrderSummary :total_price="totalPrice" />
                             </div>
+                            <div v-else>
+                                <div v-for="week in dayRows" class="grid gap-4">
+                                    <template v-for="day in week.days">
+                                        <div  class="border border-gray-200 align-to rounded-md" v-if="day">
+                                            <div class="menu_order_day_td"  >
+                                                <div class="grid h-full bg-secondary-50 p-2">
+                                                    <p class="text-sm text-secondary-600">{{ day.day }} {{ day.date }}</p>
+                                                    <div class="grid">
+                                                        <h3 class="font-bold">{{day.menu_item.name}}</h3>
+                                                        <div class="wysiwyg-content text-xs" v-html="day.description"></div>
+                                                    </div>
+                                                </div>
+                                                <div class="grid p-2">
+                                                    <div v-for="staff in day.staff" >
+                                                        <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
+                                                    
+                                                            <select name="" class="text-xs w-full" id="" v-model="staff.meal_type_id" :disabled="day.disabled">
+                                                                <option value="">- Select -</option>
+                                                                <option :value="null">No Meal</option>
+                                                                <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
+                                                            </select>
+                                                    </div>
+                                                    <div v-for="student in day.students">
+                                                        <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
+                                                        <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id" :disabled="day.disabled">
+                                                            <option value="">- Select -</option>
+                                                            <option :value="null">No Meal</option>
+                                                            <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                            <MenuOrderSummary :total_price="totalPrice" />
 
                             <FormFooter 
                             :cancel_href="route('menu_order.index')" 

@@ -5,6 +5,7 @@ import MenuOrderSummary from '@/Components/MenuOrderSummary.vue';
 import { Head } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
 import { formatDate } from '@/helpers/dates'
+import Checkbox from '@/Components/Checkbox.vue'
 import dayjs from 'dayjs'
 import { onMounted, ref, computed } from 'vue';
 import {formatCentsToPesos} from '@/helpers/currency'
@@ -26,7 +27,7 @@ const breadcrumbs = [
         href: ''
     }
 ]
-
+const calendarView = ref(true)
 const dayRows = ref([]);
 
 const setDays = () => {
@@ -48,6 +49,7 @@ const setDays = () => {
             if(item) {
                 dayRows.value[currentRow].days.push({
                     date: currentDay.format('MM/DD/YYYY'),
+                    day: currentDay.format('dddd'),
                     menu_item: item.menu_item,
                     description: item.description,
                     staff: props.staff.map((s) => {
@@ -185,7 +187,10 @@ onMounted(() => {
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">
                         <div class="grid">
-                            <div class="overflow-x-auto">
+                            <div class="mb-4">
+                                <Checkbox v-model:checked="calendarView" label="Calendar View" />
+                            </div>
+                            <div class="overflow-x-auto" v-if="calendarView">
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
@@ -230,8 +235,38 @@ onMounted(() => {
                                         </tr>
                                     </tbody>
                                 </table>
-                                <MenuOrderSummary :total_price="totalPrice" />
+                                
                             </div>
+                            <div v-else>
+                                <div v-for="week in dayRows" class="grid gap-4">
+                                    <template v-for="day in week.days">
+                                        <div  class="border border-gray-200 align-to rounded-md" v-if="day">
+                                            <div class="menu_order_day_td ">
+                                                    <div class="grid h-full bg-secondary-50 p-2">
+                                                        <p class="text-sm text-secondary-600">{{day.day}} {{ day.date }}</p>
+                                                        <div class="grid">
+                                                            <h3 class="font-bold">{{day.menu_item.name}}</h3>
+                                                            <div class="wysiwyg-content text-xs" v-html="day.description"></div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="grid p-2">
+                                                            <div v-for="staff in day.staff" >
+                                                                <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
+                                                                <p class="text-sm" v-if="staff.meal_type">{{ staff.meal_type }} | {{ formatCentsToPesos(staff.meal_type_price) }}</p>
+                                                                <p class="text-sm text-red-600" v-else>No Order</p>
+                                                            </div>
+                                                            <div v-for="student in day.students">
+                                                                <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
+                                                                <p class="text-sm" v-if="student.meal_type">{{ student.meal_type }} | {{ formatCentsToPesos(student.meal_type_price) }}</p>
+                                                                <p class="text-sm text-red-600" v-else>No Order</p>
+                                                            </div>
+                                                        </div>
+                                                </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                            <MenuOrderSummary :total_price="totalPrice" />
                         </div>
                     </div>
                 </div>
