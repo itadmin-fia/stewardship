@@ -162,13 +162,13 @@ onMounted(() => {
                         <h3 class="font-bold">{{ selected_menu_item.menu_item.name }}</h3>
                         <div class="wysiwyg-content" v-html="selected_menu_item.description">
                         </div>
-                        <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4">
+                        <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4 grid">
                             <Table  :loading="false" :columns="3" :items_length="selected_menu_item.meal_orders.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name" width="w-44"></TH>
-                                    <TH heading="Meal Type" width="w-44"></TH>
-                                    <TH heading="Price" width="w-44"></TH>
+                                    <TH heading="Name" width=""></TH>
+                                    <TH heading="Meal Type" width="w-32"></TH>
+                                    <TH heading="Price" justify="justify-end" width="w-32"></TH>
                                 </tr>
                             </template>
 
@@ -177,11 +177,11 @@ onMounted(() => {
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">{{ order.meal_type.name }}</td>
-                                    <td class="p-2 text-left">{{ formatCentsToPesos(order.meal_type.price) }}</td>
+                                    <td class="p-2 text-right">{{ formatCentsToPesos(order.meal_type.price) }}</td>
                                 </tr>
                                 <tr class="bg-secondary-200">
                                     <td class="p-2 text-left" colspan="2"></td>
-                                    <td class="p-2 text-left">{{ formatCentsToPesos(totalPrice) }}</td>
+                                    <td class="p-2 text-right">{{ formatCentsToPesos(totalPrice) }}</td>
                                 </tr>
 
                         </Table>

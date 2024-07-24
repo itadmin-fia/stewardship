@@ -19,7 +19,7 @@ class MenuCatererNotificationController extends Controller
     {        
         $menu->load([
             'cateringCompany.contact',
-            'selectedMenuItems' => fn($q) => $q->where('date', '>=', $request->starts_at)->where('date', '<=', $request->ends_at)->with('mealOrders.orderable', 'mealOrders.mealType')
+            'selectedMenuItems' => fn($q) => $q->where('date', '>=', $request->starts_at)->where('date', '<=', $request->ends_at)->orderBy('date', 'asc')->with('mealOrders.orderable', 'mealOrders.mealType')
         ]);
         
         SendMenuNotificationToCaterer::dispatch($menu, $menu->selectedMenuItems, $request->starts_at, $request->ends_at);   
