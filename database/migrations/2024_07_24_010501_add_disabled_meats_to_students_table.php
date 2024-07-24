@@ -12,11 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('students', function (Blueprint $table) {
-            $table->json('disabled_meats')->default(json_encode([]));
+            $table->json('disabled_meats')->nullable();
         });
 
         Schema::table('staff', function (Blueprint $table) {
-            $table->json('disabled_meats')->default(json_encode([]));
+            $table->json('disabled_meats')->nullable();
         });
     }
 
