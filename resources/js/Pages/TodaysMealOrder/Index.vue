@@ -44,12 +44,14 @@ const breadcrumbs = [
 ]
 
 const categoryOrder = {
-    'MS': 1,
+    'KG': 1,
     'ES': 2,
-    'HS': 3,
-    'PT': 4,
-    'SS': 4,
-    'FT': 4
+    'MS': 3,
+    'HS': 4,
+    'SSPT': 5,
+    'SS': 5,
+    'FT': 6,
+    'PT': 6
 }
 
 const unsuppliedOrders = computed(() => {
