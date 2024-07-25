@@ -4,11 +4,6 @@ export const formatDate = (date) => {
     if(!date) {
         return ''
     }
-    // const day = date.getDate();
-    // const month = date.getMonth() + 1;
-    // const year = date.getFullYear();
-
-    // return `${day}/${month}/${year}`;
 
     return dayjs(date).format('MM/DD/YYYY')
 }
@@ -49,10 +44,4 @@ export const formatDateForUrlParameter = (date) => {
     }
 
     return dayjs(date).format('YYYY-MM-DD')
-
-    // const day = date.getDate();
-    // const month = date.getMonth() + 1;
-    // const year = date.getFullYear();
-
-    // return `${year}-${month}-${day}`;
 }
