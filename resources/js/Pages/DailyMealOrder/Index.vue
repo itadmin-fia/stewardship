@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
-import CreateButton from '@/Components/CreateButton.vue';
+import InputLabel from '@/Components/InputLabel.vue';
 import EditButton from '@/Components/EditButton.vue';
 import DeleteButton from '@/Components/DeleteButton.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
@@ -22,7 +22,9 @@ const props = defineProps({
     selected_menu_items: Array,
 });
 
-const form = useForm({});
+const form = useForm({
+    calendar: !route().params.calendar || route().params.calendar == 'true' ? true : false
+});
 const today = dayjs().format('YYYY-MM-DD')
 
 const totalPrice = computed(() => props.selected_menu_item.meal_orders.reduce((total, meal) => total += meal.meal_type.price,0))
@@ -35,8 +37,6 @@ watch(pickedDate, (value) => {
         submit()
     }
 })
-
-const calendarView = ref(true)
 
 const breadcrumbs = [
     {
@@ -57,7 +57,6 @@ const year = computed(() => {
 const submit = () => {
     form.get(route('daily.meal_order.index', [dayjs(pickedDate.value).format('YYYY-MM-DD')]), {
         preserveScroll: true,
-        preserveState: true,
         onSuccess: (response) => {
             setTimeout(() => status.value = '', 2000)
         },
@@ -67,7 +66,6 @@ const submit = () => {
     });
 };
 
-const startDate = ref(route().params.date ? dayjs(route().params.date) : dayjs())
 const subtractMonth = () => {
     pickedDate.value = dayjs(pickedDate.value).subtract(1, 'month').format('YYYY-MM-DD')
     setDays()
@@ -80,7 +78,7 @@ const dayRows = ref([]);
 
 const setDays = () => {
     dayRows.value = []
-    let currentDay = dayjs(startDate.value.toISOString()).startOf('month')
+    let currentDay = dayjs(formattedDate.value).startOf('month')
     let endDay = currentDay.clone().endOf('month')
     let currentRow = 0
     dayRows.value.push({days: []})
@@ -196,7 +194,6 @@ onMounted(() => {
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Daily Meal Orders
-                
             </h2>
         </template>
         <div>
@@ -206,9 +203,9 @@ onMounted(() => {
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
                         <div class="mb-4">
-                            <Checkbox v-model:checked="calendarView" label="Calendar View" />
+                            <Checkbox v-model:checked="form.calendar" label="Calendar View" />
                         </div>
-                        <div v-if="calendarView">
+                        <div v-if="form.calendar">
                             <div class="flex items-center justify-between mb-2">
                                 <button class="px-4 py-2 rounded bg-secondary-100 hover:bg-secondary-200" @click.prevent="subtractMonth"><ChevronLeftIcon class="h-4 w-4 text-secondary-800"/></button>
                                 <span>{{ month }} {{ year }}</span>
