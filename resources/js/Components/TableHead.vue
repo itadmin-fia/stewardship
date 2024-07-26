@@ -33,12 +33,14 @@ import TableAppliedFiltersRow from '@/Components/TableAppliedFiltersRow.vue'
                 :sort_label="column.sort_label" 
                 @setSort="setSort" 
                 :width="column.width" 
+                 :justify="column.justify ?? 'justify-start'"
                 v-if="column.sortable"
             >    
             </SortableTH>
             <TH 
                 :heading="column.label" 
                 :width="column.width" 
+                 :justify="column.justify ?? 'justify-start'"
                 v-else
             >
 

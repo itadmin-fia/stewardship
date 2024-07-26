@@ -5,6 +5,8 @@ use App\Http\Controllers\CatererController;
 use App\Http\Controllers\CateringCompanyController;
 use App\Http\Controllers\CustomUserProfileController;
 use App\Http\Controllers\DailyMealOrderController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\DepartmentStaffController;
 use App\Http\Controllers\FailedJobController;
 use App\Http\Controllers\FamilyBlockController;
 use App\Http\Controllers\FamilyController;
@@ -110,6 +112,16 @@ Route::get('/admin/catering_companies/{catering_company:slug}/edit', [CateringCo
 Route::put('/admin/catering_companies/{catering_company}', [CateringCompanyController::class, 'update'])->middleware(['auth', 'verified'])->name('catering_company.update');
 Route::post('/admin/catering_companies', [CateringCompanyController::class, 'store'])->middleware(['auth', 'verified'])->name('catering_company.store');
 Route::delete('/admin/catering_companies/{catering_company}', [CateringCompanyController::class, 'destroy'])->middleware(['auth', 'verified'])->name('catering_company.destroy');
+
+Route::post('/admin/departments/{department}/staff', [DepartmentStaffController::class, 'store'])->middleware(['auth', 'verified'])->name('department.staff.store');
+Route::delete('/admin/departments/{department}/staff/{staff}', [DepartmentStaffController::class, 'destroy'])->middleware(['auth', 'verified'])->name('department.staff.destroy');
+Route::get('/admin/departments', [DepartmentController::class, 'index'])->middleware(['auth', 'verified'])->name('department.index');
+Route::get('/admin/departments/create', [DepartmentController::class, 'create'])->middleware(['auth', 'verified'])->name('department.create');
+Route::get('/admin/departments/{department}', [DepartmentController::class, 'show'])->middleware(['auth', 'verified'])->name('department.show');
+Route::get('/admin/departments/{department}/edit', [DepartmentController::class, 'edit'])->middleware(['auth', 'verified'])->name('department.edit');
+Route::put('/admin/departments/{department}', [DepartmentController::class, 'update'])->middleware(['auth', 'verified'])->name('department.update');
+Route::post('/admin/departments', [DepartmentController::class, 'store'])->middleware(['auth', 'verified'])->name('department.store');
+Route::delete('/admin/departments/{department}', [DepartmentController::class, 'destroy'])->middleware(['auth', 'verified'])->name('department.destroy');
 
 Route::get('/admin/families', [FamilyController::class, 'index'])->middleware(['auth', 'verified'])->name('family.index');
 Route::get('/admin/families/create', [FamilyController::class, 'create'])->middleware(['auth', 'verified'])->name('family.create');
@@ -230,7 +242,7 @@ Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->middle
 Route::post('admin/lists/staff', function(Request $request) {
 
     return response()->json([
-        'items' => Staff::whereNull('family_id')->when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
+        'items' => Staff::when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
         ->select('id', 'first_name', 'last_name', 'family_id')->get()
     ], 200);
 

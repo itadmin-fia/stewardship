@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\CateringCompany;
+use App\Models\Department;
+use App\Models\MealType;
+use App\Models\MenuItem;
+use App\Models\Notification;
+use App\Models\Staff;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+
+class DepartmentController extends Controller
+{
+    public function __construct()
+    {
+        $this->authorizeResource(Department::class, 'department');
+    }
+    
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $sort = $request->input('sort', 'name');
+        $sort_direction = $request->input('sort_direction', 'asc');
+        
+        $departments = Department::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
+            ->select('id', 'name', 'head_id', 'acting_head_id')
+            ->withCount('staff')
+            ->with('headOfDepartment:id,first_name,last_name')
+            ->with('actingHeadOfDepartment:id,first_name,last_name')
+            ->orderBy($sort, $sort_direction)
+            ->paginate(30);
+
+        return Inertia::render('Department/Index', [
+            'departments' => $departments,
+        ]);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return Inertia::render('Form/Create', [
+            'form_input_groups' => Department::formInputGroups(),
+            'record_type' => 'Department',
+            'submit_route' => route('department.store'),
+            'cancel_route' => route('department.index'),
+            'form_data' => [
+                'staff' => Staff::select('id', 'first_name', 'last_name')->orderBy('last_name')->orderBy('first_name')->get()
+            ],
+            'breadcrumbs' => [
+                [
+                    'label' => 'Departments',
+                    'href' => route('department.index')
+                ]
+            ]
+        ]);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {   
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+        
+        Department::create([
+            'name' => $request->name,
+            'head_id' => $request->head_id,
+            'acting_head_id' => $request->acting_head_id,
+        ]);
+        
+        return to_route('department.create');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Department $department)
+    {
+        return Inertia::render('Department/Show', [
+            'department' => $department->load('staff:id,first_name,last_name')->load('headOfDepartment:id,first_name,last_name')->load('actingHeadOfDepartment:id,first_name,last_name'),
+            'categories' => fn() => Category::where('type', 'staff')->select('id', 'type', 'name', 'code')->get(),
+            'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
+            'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
+            'meat_types' => MenuItem::MEAT_TYPES,
+        ]);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Department $department)
+    {   
+        return Inertia::render('Form/Edit', [
+            'item' => $department,
+            'form_input_groups' => Department::formInputGroups(),
+            'record_type' => 'Deparment',
+            'submit_route' => route('department.update', $department->id),
+            'cancel_route' => route('department.index'),
+            'form_data' => [
+                'staff' => Staff::select('id', 'first_name', 'last_name')->orderBy('last_name')->orderBy('first_name')->get()
+            ],
+            'breadcrumbs' => [
+                [
+                    'label' => 'Deparments',
+                    'href' => route('department.index')
+                ],
+                [
+                    'label' => $department->name,
+                    'href' => route('department.show', $department->id)
+                ],
+            ]
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Department $department)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+        
+        $department->update([
+            'name' => $request->name,
+            'head_id' => $request->head_id,
+            'acting_head_id' => $request->acting_head_id,
+        ]);
+
+        return to_route('department.index');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Request $request, Department $department)
+    {       
+        $department->delete();
+
+        $request->session()->flash('success', "Department was deleted");
+
+        return to_route('department.index');
+    }
+}

@@ -172,7 +172,7 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="table.columns.length + 1" :items_length="users.data.length">
+                        <Table  :loading="loading" :columns="table.columns.length + 2" :items_length="users.data.length">
                             <template v-slot:head>
                                 <TableHead 
                                 :table="table" 

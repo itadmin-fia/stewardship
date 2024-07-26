@@ -108,6 +108,7 @@ const submit = () => {
                                 
                                 <VueSelect class="bg-white" 
                                 :options="meat_types" 
+                                append-to-body
                                 :reduce="(c) => c" v-model="form.disabled_meats" 
                                 multiple
                                 />

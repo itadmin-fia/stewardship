@@ -179,10 +179,25 @@ const adminNavigation = [
                 show: canView(permissions.value?.category),
             },
         ]
-    },    
+    }, 
     {
         type: 'expandable',
-        heading: 'Admin',
+        heading: 'Administration',
+        active: route().current('department.*'),
+        show: canView(permissions.value?.department),
+        children: [
+            {
+                type: 'link',
+                heading: 'Departments',
+                href: route('department.index'),
+                active: route().current('department.*'),
+                show: canView(permissions.value?.department),
+            },
+        ]
+    },     
+    {
+        type: 'expandable',
+        heading: 'App Admin',
         active: route().current('job.*') || route().current('failed_job.*') || route().current('log.*'),
         show: canView(0),
         children: [
