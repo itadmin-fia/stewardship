@@ -16,8 +16,8 @@ return new class extends Migration
         Schema::create('departments', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->foreignIdFor(Staff::class, 'head_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->foreignIdFor(Staff::class, 'acting_head_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignIdFor(Staff::class, 'head_id')->nullable()->constrained('staff')->nullOnDelete();
+            $table->foreignIdFor(Staff::class, 'acting_head_id')->nullable()->constrained('staff')->nullOnDelete();
             $table->timestamps();
         });
 

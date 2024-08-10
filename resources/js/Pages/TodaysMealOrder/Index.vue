@@ -164,7 +164,7 @@ return mealTypesGroup
                             <Table  :loading="false" :columns="3" :items_length="selected_menu_item.meal_orders.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name" ></TH>
+                                    <TH heading="Name" class="w-44"></TH>
                                     <TH heading="Category" width="w-44"></TH>
                                     <TH heading="Meal Type" width="w-44"></TH>
                                     <TH heading="" width="w-32"></TH>

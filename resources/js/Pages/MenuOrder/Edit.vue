@@ -38,7 +38,7 @@ const filteredMenuItems = computed(() => {
 
 const setDays = (applyDefaults = false) => {
     dayRows.value = []
-    const changeableDate = dayjs().add(7, 'day').format('YYYYMMDD')
+    const changeableDate = dayjs().format('YYYYMMDD')
     let currentDay = dayjs(props.menu.starts_at)
     let endDay = dayjs(props.menu.ends_at).add(1, 'day')
     let currentRow = 0

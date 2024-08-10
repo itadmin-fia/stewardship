@@ -205,7 +205,7 @@ onMounted(() => {
                         <div class="mb-4">
                             <Checkbox v-model:checked="form.calendar" label="Calendar View" />
                         </div>
-                        <div v-if="form.calendar">
+                        <div v-if="form.calendar" class="grid">
                             <div class="flex items-center justify-between mb-2">
                                 <button class="px-4 py-2 rounded bg-secondary-100 hover:bg-secondary-200" @click.prevent="subtractMonth"><ChevronLeftIcon class="h-4 w-4 text-secondary-800"/></button>
                                 <span>{{ month }} {{ year }}</span>
@@ -273,7 +273,7 @@ onMounted(() => {
                         
 
 
-                        <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4">
+                        <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4 grid">
                             <Table  :loading="false" :columns="canSeePrice ? 3 : 2" :items_length="selected_menu_item.meal_orders.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
