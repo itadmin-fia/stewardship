@@ -277,7 +277,7 @@ onMounted(() => {
                             <Table  :loading="false" :columns="canSeePrice ? 3 : 2" :items_length="selected_menu_item.meal_orders.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name"></TH>
+                                    <TH heading="Name" class="w-44"></TH>
                                     <TH heading="Meal Type" width="w-44"></TH>
                                     <TH heading="Price" width="w-44" v-if="canSeePrice"></TH>
                                     <TH heading="Supplied" justify="justify-end" width="w-44" v-if="!isFuture"></TH>
