@@ -38,7 +38,7 @@ const filteredMenuItems = computed(() => {
 
 const setDays = (applyDefaults = false) => {
     dayRows.value = []
-    const changeableDate = dayjs().add(7, 'day').format('YYYYMMDD')
+    const changeableDate = dayjs().add(6, 'day').format('YYYYMMDD')
     let currentDay = dayjs(props.menu.starts_at)
     let endDay = dayjs(props.menu.ends_at).add(1, 'day')
     let currentRow = 0
@@ -54,7 +54,7 @@ const setDays = (applyDefaults = false) => {
         if(([1,2,3,4,5].includes(currentDay.day()) || !props.menu.disable_weekends))
         {
             if(item) {
-                const disabled = (currentDay.format('YYYYMMDD') <= changeableDate)
+                const disabled = (currentDay.format('YYYYMMDD') < changeableDate)
                 dayRows.value[currentRow].days.push({
                     date: currentDay.format('MM/DD/YYYY'),
                     day: currentDay.format('dddd'),

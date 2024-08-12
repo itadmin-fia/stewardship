@@ -148,7 +148,7 @@ const breadcrumbs = [
                                     </td>
                                     <td class="p-2 text-left">
                                         <Link :href="route('family.show', menu.family_id)" v-if="menu.family_id">
-                                            {{ menu.family_name }} | {{ menu.family_code }}
+                                            {{ menu.family_name }} <span v-if="menu.family_code">| {{ menu.family_code }}</span>
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left">
