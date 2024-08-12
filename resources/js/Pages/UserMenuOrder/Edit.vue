@@ -40,18 +40,18 @@ const setChangeableDate = () => {
     let day = dayjs().day()
     switch (day) {
         case 0:
-            return dayjs().add(4, 'day').format('YYYYMMDD')
+            return dayjs().add(5, 'day').format('YYYYMMDD')
         case 1:
-            return dayjs().add(3, 'day').format('YYYYMMDD')
+            return dayjs().add(4, 'day').format('YYYYMMDD')
         case 2:
         case 3:
         case 3:
         case 4:
         case 5:   
         case 6: 
-            return dayjs().add(5, 'day').format('YYYYMMDD')
+            return dayjs().add(6, 'day').format('YYYYMMDD')
         default:
-            return dayjs().add(5, 'day').format('YYYYMMDD')
+            return dayjs().add(4, 'day').format('YYYYMMDD')
     }
 }
 
