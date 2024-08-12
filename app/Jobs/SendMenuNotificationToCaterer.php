@@ -32,6 +32,7 @@ class SendMenuNotificationToCaterer implements ShouldQueue
     public function handle(): void
     {   
         Mail::to($this->menu->cateringCompany->contact->email)
+            ->bcc('business.mgr@fia.edu.ph')
             ->queue(new CatererMenuNotification($this->menu, $this->menu->cateringCompany, $this->selectedMenuItems, $this->starts_at, $this->ends_at));
     }
 }
