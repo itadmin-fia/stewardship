@@ -54,7 +54,7 @@ const setDays = (applyDefaults = false) => {
         if(([1,2,3,4,5].includes(currentDay.day()) || !props.menu.disable_weekends))
         {
             if(item) {
-                const disabled = (currentDay.format('YYYYMMDD') < changeableDate)
+                const disabled = (currentDay.format('YYYYMMDD') <= changeableDate)
                 dayRows.value[currentRow].days.push({
                     date: currentDay.format('MM/DD/YYYY'),
                     day: currentDay.format('dddd'),
