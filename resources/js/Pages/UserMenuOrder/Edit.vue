@@ -36,9 +36,28 @@ const filteredMenuItems = computed(() => {
     return Object.groupBy(props.menu_items.filter(mi => mi.catering_company_id == form.catering_company_id), ({meat}) => meat)
 })
 
+const setChangeableDate = () => {
+    let day = dayjs().day()
+    switch (day) {
+        case 0:
+            return dayjs().add(6, 'day').format('YYYYMMDD')
+        case 1:
+            return dayjs().add(5, 'day').format('YYYYMMDD')
+        case 2:
+        case 3:
+        case 3:
+        case 4:
+        case 5:   
+        case 6: 
+            return dayjs().add(7, 'day').format('YYYYMMDD')
+        default:
+            return dayjs().add(5, 'day').format('YYYYMMDD')
+    }
+}
+
 const setDays = (applyDefaults = false) => {
     dayRows.value = []
-    const changeableDate = dayjs().add(6, 'day').format('YYYYMMDD')
+    const changeableDate = setChangeableDate()
     let currentDay = dayjs(props.menu.starts_at)
     let endDay = dayjs(props.menu.ends_at).add(1, 'day')
     let currentRow = 0
