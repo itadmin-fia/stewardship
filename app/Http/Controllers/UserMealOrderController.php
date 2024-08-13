@@ -26,7 +26,11 @@ class UserMealOrderController extends Controller
         $startOfMonth = Carbon::parse($date)->startOfMonth()->startOfDay();
         $endOfMonth = Carbon::parse($date)->endOfMonth()->endOfDay();
 
-        $selectedMenuItems = SelectedMenuItem::whereBetween('date', [$startOfMonth, $endOfMonth])->get();
+        $selectedMenuItems = SelectedMenuItem::whereBetween('date', [$startOfMonth, $endOfMonth])
+            ->withCount([
+                'mealOrders' => fn($q) => $q->where('family_id', Auth::user()->family_id),
+            ])
+            ->get();
         
         $selectedMenuItem = SelectedMenuItem::whereDate('date', $date)
             ->with('menu.cateringCompany')

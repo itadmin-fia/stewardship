@@ -16,6 +16,7 @@ import TH from '@/Components/TH.vue';
 import { formatDate } from '@/helpers/dates'
 import dayjs from 'dayjs'
 import {formatCentsToPesos} from '@/helpers/currency'
+import { ArrowDownTrayIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
     menus: Object,
@@ -71,6 +72,30 @@ const show = (date) => {
     return dayjs(date).startOf('month').unix() > startDate
 }
 
+const download = (menu_id, menu_order_id, starts_at) => {
+    axios({
+        method: 'post',
+        url: route('menu.pdf', menu_id),
+        data: {
+            menu_order_id: menu_order_id,
+        },
+        responseType: "blob",
+    })
+    .then((response) => {
+        
+            var fileURL = window.URL.createObjectURL(new Blob([response.data]));
+            var fileLink = document.createElement("a");
+            fileLink.href = fileURL;
+            fileLink.setAttribute(
+              "download",
+              `menu_${dayjs(new Date(starts_at)).format('MMMM_YYYY')}.pdf`
+            );
+            document.body.appendChild(fileLink);
+            fileLink.click();
+    })
+    .catch((error) => console.error(error.response))
+}
+
 
 </script>
 
@@ -91,7 +116,7 @@ const show = (date) => {
                         <Table  :loading="loading" :columns="7" :items_length="menus.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="" width="w-20"></TH>
+                                    <TH heading="" width="w-32"></TH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-44">
                                         
                                     </SortableTH>
@@ -131,6 +156,7 @@ const show = (date) => {
                                         <CreateButton :admin="$page.props.auth.user.admin" :permission="3" :href="route('user.menu_order.create', menu.id)" v-if="!menu.menu_order_id"/>
                                         <span class="flex gap-2 items-center justify-center" v-else>
                                             <EditButton :admin="$page.props.auth.user.admin" :permission="2" :href="route('user.menu_order.edit', [menu.id, menu.menu_order_id])" v-if="show(menu.starts_at)"/> 
+                                            <button class="button button-primary" @click.prevent="download(menu.id, menu.menu_order_id, menu.starts_at)"><ArrowDownTrayIcon class="h-4 w-4 text-white"/></button>
                                         </span>
                                     </td>
                                     <td class="p-2 text-left">

@@ -91,6 +91,8 @@ const setDays = () => {
             dayRows.value[currentRow].days.push({
                 date: currentDay.format('DD MMMM'),
                 save_date: currentDay.format('YYYY-MM-DD'),
+                has_orders: !!item.meal_orders_count,
+                meal_count: item.meal_orders_count
             })
         } else {
             dayRows.value[currentRow].days.push("")
@@ -150,8 +152,14 @@ onMounted(() => {
                                     </thead>
                                     <tbody>
                                         <tr v-for="week in dayRows" >
-                                            <td v-for="day in week.days" class="border border-gray-100 p-2 text-center" :class="{'bg-gray-200': !day, 'bg-primary-100': today == day.save_date}">
-                                                    <button class="font-bold text-xs px-4 py-2 rounded shadow" :class="day.save_date == formattedDate ? 'bg-primary-500 text-white' : 'bg-secondary-100 text-secondary-900 hover:bg-secondary-300'" @click.prevent="pickedDate = dayjs(day.save_date)"  v-if="day">{{ day.date }}</button>
+                                            <td v-for="day in week.days" class="border border-gray-100 p-2 text-center" :class="{'bg-gray-200': !day, 'bg-primary-100': today == day.save_date, 'bg-primary-500 text-white': day.save_date == formattedDate}">
+                                                    <button class="px-4 py-2 rounded shadow" :class="day.has_orders ? 'bg-green-100 text-green-900 hover:bg-green-300' : 'bg-red-100 text-red-900 hover:bg-red-300'" @click.prevent="pickedDate = dayjs(day.save_date)"  v-if="day">
+                                                        <div class="grid gap-2">
+                                                            <span class="text-sm font-bold">{{ day.date }}</span>
+                                                            <span class="text-xs">{{ day.meal_count }} {{ day.meal_count == 1 ? 'meal' : 'meals' }}</span>
+                                                        </div>
+
+                                                    </button>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -195,7 +203,6 @@ onMounted(() => {
                                     <td class="p-2 text-left" colspan="2"></td>
                                     <td class="p-2 text-right">{{ formatCentsToPesos(totalPrice) }}</td>
                                 </tr>
-
                         </Table>
                         </div>
                     </div>
