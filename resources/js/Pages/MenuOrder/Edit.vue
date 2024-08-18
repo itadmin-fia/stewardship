@@ -22,6 +22,7 @@ const props = defineProps({
     meal_types: Array,
     staff: Array,
     students: Array,
+    guest: Object,
 });
 
 const calendarView = ref(true)
@@ -61,7 +62,7 @@ const setDays = (applyDefaults = false) => {
                     disabled: disabled,
                     menu_item: item.menu_item,
                     description: item.description,
-                    staff: props.staff.map((s) => {
+                    staff: props.staff?.map((s) => {
                         const mealOrder = props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Staff' && mo.orderable_id == s.id);
                         return {
                             name: `${s.first_name} ${s.last_name}`,
@@ -71,8 +72,8 @@ const setDays = (applyDefaults = false) => {
                             meal_order_id: mealOrder?.id ?? null,
                             meal_type_id: setMealTypeId(item, s, applyDefaults, mealOrder, disabled)
                         };
-                    }),
-                    students: props.students.map((s) => {
+                    }) ?? [],
+                    students: props.students?.map((s) => {
                         const mealOrder = props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Student' && mo.orderable_id == s.id)
                         return {
                             name: `${s.first_name} ${s.last_name}`,
@@ -81,7 +82,16 @@ const setDays = (applyDefaults = false) => {
                             meal_order_id: mealOrder?.id ?? null,
                             meal_type_id: setMealTypeId(item, s, applyDefaults, mealOrder, disabled)
                         }
-                    })
+                    }) ?? [],
+                    guests: props.guest ? [
+                    {
+                            name: `${props.guest.first_name} ${props.guest.last_name}`,
+                            id: props.guest.id,
+                            selected_menu_item_id: item.id,
+                            meal_order_id: props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Guest' && mo.orderable_id == props.guest.id)?.id ?? null,
+                            meal_type_id: setMealTypeId(item, props.guest, applyDefaults, props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Guest' && mo.orderable_id == props.guest.id), disabled)
+                        }
+                    ] : []
                 })
             } else {
                 dayRows.value[currentRow].days.push("")
@@ -150,6 +160,24 @@ const totalPrice = computed(() => {
                 return student_carry
             }, day_carry)
 
+            day_carry = day.guests.reduce((guest_carry, guest) => {
+                if(!guest_carry[guest.name.replace(' ', '_')])
+                {
+                    guest_carry[guest.name.replace(' ', '_')] = {
+                        cost: 0,
+                        price: 0,
+                        meal_count: 0
+                    }
+                }
+                const meal_type = props.meal_types.find(mt => mt.id == guest.meal_type_id)
+                if(meal_type) {
+                    guest_carry[guest.name.replace(' ', '_')].meal_count++
+                }
+                guest_carry[guest.name.replace(' ', '_')].cost += meal_type?.price ?? 0
+                guest_carry[guest.name.replace(' ', '_')].price += meal_type?.price ?? 0
+                return guest_carry
+            }, day_carry)
+
             return day_carry
         }, carry)
         return carry
@@ -211,6 +239,16 @@ const submit = () => {
                                 meal_order_id: s.meal_order_id
                             })
                             return student_carry
+                        }, []),
+                        ...day.guests.filter(s => s.meal_type_id).reduce((guest_carry, s) => {
+                            guest_carry.push({
+                                meal_type_id: s.meal_type_id,
+                                orderable_id: s.id,
+                                orderable_type: 'Guest',
+                                selected_menu_item_id: s.selected_menu_item_id,
+                                meal_order_id: s.meal_order_id
+                            })
+                            return guest_carry
                         }, [])
                     ]
                     return day_carry
@@ -258,7 +296,7 @@ onMounted(() => {
                         <div class="mb-4">
                             <button class="bg-primary-800 hover:bg-primary-900 text-white p-4 py-2 rounded shadow" @click.prevent="defaultSelect">Select All With Default Meal Types</button>
                         </div>
-                        
+
                         <form @submit.prevent="submit" class="grid gap-4">
 
                             <div class="overflow-x-auto" v-if="calendarView">
@@ -303,6 +341,14 @@ onMounted(() => {
                                                                     <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
                                                                 </select>
                                                             </div>
+                                                            <div v-for="guest in day.guests">
+                                                                <label for="" class="text-xs text-primary-600">{{ guest.name }}</label>
+                                                                <select name="" class="text-xs w-full" id="" v-model="guest.meal_type_id" :disabled="day.disabled">
+                                                                    <option value="">- Select -</option>
+                                                                    <option :value="null">No Meal</option>
+                                                                    <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
+                                                                </select>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 <div class="bg-gray-100" v-else></div>
@@ -336,6 +382,14 @@ onMounted(() => {
                                                     <div v-for="student in day.students">
                                                         <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
                                                         <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id" :disabled="day.disabled">
+                                                            <option value="">- Select -</option>
+                                                            <option :value="null">No Meal</option>
+                                                            <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
+                                                        </select>
+                                                    </div>
+                                                    <div v-for="guest in day.guests">
+                                                        <label for="" class="text-xs text-primary-600">{{ guest }}</label>
+                                                        <select name="" class="text-xs w-full" id="" v-model="guest.meal_type_id" :disabled="day.disabled">
                                                             <option value="">- Select -</option>
                                                             <option :value="null">No Meal</option>
                                                             <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>

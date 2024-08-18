@@ -97,14 +97,14 @@ class MealTypeController extends Controller
         return Inertia::render('Form/Edit', [
             'item' => $meal_type,
             'form_input_groups' => MealType::formInputGroups(),
-            'record_type' => 'Menu Item',
+            'record_type' => 'Meal Type',
             'submit_route' => route('meal_type.update', $meal_type->id),
             'cancel_route' => route('meal_type.index'),
             'form_data' => [
             ],
             'breadcrumbs' => [
                 [
-                    'label' => 'Menu Items',
+                    'label' => 'Meal Types',
                     'href' => route('meal_type.index')
                 ],
                 [

@@ -28,7 +28,9 @@ const calendarView = ref(true)
 const dayRows = ref([]);
 
 const form = useForm({
-    family_id: ''
+    family: true,
+    family_id: '',
+    guest_id: ''
 });
 
 const staff = ref([])
@@ -43,8 +45,6 @@ watch(family, throttle((value) => {
             refreshFamilyList()
         }
     }, 300))
-
-
 
 const refreshFamilyList = () => {
         if(!family.value) {
@@ -67,14 +67,45 @@ const refreshFamilyList = () => {
         })
     }
 
+const guest = ref()
+const findingGuest = ref(false)
+const guests = ref([])
+
+watch(guest, throttle((value) => {
+        if(value != `${guests.value?.[0]?.first_name} ${guests.value?.[0]?.last_name}`)
+        {
+            refreshGuestList()
+        }
+    }, 300))
+
+const refreshGuestList = () => {
+        if(!guest.value) {
+            return
+        }
+        findingGuest.value = true
+        axios.post(route('guest.list'), {
+            name: guest.value,
+        }).then((response) => {
+            findingGuest.value = false
+            guests.value = response.data.items
+            if(guests.value.length <= 1) {
+                form.guest_id = guests.value[0]?.id
+            }
+        })
+        .catch(error => {
+            console.error(error)
+            findingGuest.value = false
+        })
+    }
+
 const filteredMenuItems = computed(() => {
     // return props.menu_items
     return Object.groupBy(props.menu_items.filter(mi => mi.catering_company_id == form.catering_company_id), ({meat}) => meat)
 })
 
 const setDays = (applyDefaults = false) => {
-    staff.value = families.value.find(f => f.id == form.family_id)?.staff ?? []
-    students.value = families.value.find(f => f.id == form.family_id)?.students ?? []
+    staff.value = form.family ? families.value.find(f => f.id == form.family_id)?.staff ?? [] : []
+    students.value = form.family ? families.value.find(f => f.id == form.family_id)?.students ?? [] : []
     
     dayRows.value = []
     let currentDay = dayjs(props.menu.starts_at)
@@ -109,7 +140,13 @@ const setDays = (applyDefaults = false) => {
                         id: s.id,
                         selected_menu_item_id: item.id,
                         meal_type_id: setMealTypeId(item, s, applyDefaults)
-                    }))
+                    })),
+                    guests: !form.family ? guests.value.map(s => ({
+                        name: `${s.first_name} ${s.last_name}`,
+                        id: s.id,
+                        selected_menu_item_id: item.id,
+                        meal_type_id: ''
+                    })) : []
                 })
             } else {
                 dayRows.value[currentRow].days.push("")
@@ -178,6 +215,24 @@ const totalPrice = computed(() => {
                 return student_carry
             }, day_carry)
 
+            day_carry = day.guests.reduce((guest_carry, guest) => {
+                if(!guest_carry[guest.name.replace(' ', '_')])
+                {
+                    guest_carry[guest.name.replace(' ', '_')] = {
+                        cost: 0,
+                        price: 0,
+                        meal_count: 0
+                    }
+                }
+                const meal_type = props.meal_types.find(mt => mt.id == guest.meal_type_id)
+                if(meal_type) {
+                    guest_carry[guest.name.replace(' ', '_')].meal_count++
+                }
+                guest_carry[guest.name.replace(' ', '_')].cost += meal_type?.price ?? 0
+                guest_carry[guest.name.replace(' ', '_')].price += meal_type?.price ?? 0
+                return guest_carry
+            }, day_carry)
+
             return day_carry
         }, carry)
         return carry
@@ -237,6 +292,15 @@ const submit = () => {
                                 selected_menu_item_id: s.selected_menu_item_id
                             })
                             return student_carry
+                        }, []),
+                        ...day.guests.filter(s => s.meal_type_id).reduce((guest_carry, s) => {
+                            guest_carry.push({
+                                meal_type_id: s.meal_type_id,
+                                orderable_id: s.id,
+                                orderable_type: 'Guest',
+                                selected_menu_item_id: s.selected_menu_item_id
+                            })
+                            return guest_carry
                         }, [])
                     ]
                     return day_carry
@@ -274,37 +338,73 @@ const defaultSelect = () => {
             <div class="py-4 relative">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">
-                      
                         <div class="p-8 bg-gray-50 grid gap-4">
-                            <div class="grid gap-4">
-                                <div>
-                                    <InputLabel for="family" value="Family Search by Name" />
-                
-                                    <TextInput
-                                        id="family"
-                                        name="family" 
-                                        type="text"
-                                        class="mt-1 block w-full"
-                                        placeholder="Search"
-                                        v-model="family"
-                                    />
+                            <div class="mb-4">
+                                <Checkbox v-model:checked="form.family" label="Family" />
+                            </div>
+                            <div class=" grid gap-4" v-if="form.family">
+                                <div class="grid gap-4">
+                                    <div>
+                                        <InputLabel for="family" value="Family Search by Name" />
+                    
+                                        <TextInput
+                                            id="family"
+                                            name="family" 
+                                            type="text"
+                                            class="mt-1 block w-full"
+                                            placeholder="Search"
+                                            v-model="family"
+                                        />
+                                    </div>
                                 </div>
+                                <div class="grid place-content-center pt-4" v-if="findingFamily">
+                                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-primary-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                </div>
+                                <div class="grid mt-2" v-show="families.length && !findingFamily">
+                                    <select id="families" dusk="family-list" :size="families.length" v-model="form.family_id" class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm overflow-hidden">
+                                        <option :value="family.id" v-for="family in families">{{ family.name }}</option>
+                                    </select>
+                                </div>
+                    
+                                <InputError class="mt-2" :message="form.errors.family_id" />
+    
+                                <button @click.prevent="setDays(false)" class="button button-primary" :disabled="!form.family_id">Build Calendar For Family</button>
                             </div>
-                            <div class="grid place-content-center pt-4" v-if="findingFamily">
-                                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-primary-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
+                            <div class=" grid gap-4" v-else>
+                                <div class="grid gap-4">
+                                    <div>
+                                        <InputLabel for="guest" value="Guest Search by Name" />
+                    
+                                        <TextInput
+                                            id="guest"
+                                            name="guest" 
+                                            type="text"
+                                            class="mt-1 block w-full"
+                                            placeholder="Search"
+                                            v-model="guest"
+                                        />
+                                    </div>
+                                </div>
+                                <div class="grid place-content-center pt-4" v-if="findingGuest">
+                                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-primary-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                </div>
+                                <div class="grid mt-2" v-show="guests.length && !findingGuest">
+                                    <select id="guests" dusk="guest-list" :size="guests.length" v-model="form.guest_id" class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm overflow-hidden">
+                                        <option :value="guest.id" v-for="guest in guests">{{ guest.first_name }} {{ guest.last_name }}</option>
+                                    </select>
+                                </div>
+                    
+                                <InputError class="mt-2" :message="form.errors.guest_id" />
+    
+                                <button @click.prevent="setDays(false)" class="button button-primary" :disabled="!form.guest_id">Build Calendar For Guest</button>
                             </div>
-                            <div class="grid mt-2" v-show="families.length && !findingFamily">
-                                <select id="families" dusk="family-list" :size="families.length" v-model="form.family_id" class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm overflow-hidden">
-                                    <option :value="family.id" v-for="family in families">{{ family.name }}</option>
-                                </select>
-                            </div>
-                
-                            <InputError class="mt-2" :message="form.errors.family_id" />
 
-                            <button @click.prevent="setDays(false)" class="button button-primary" :disabled="!form.family_id">Build Calendar For Family</button>
                         </div>
                         <div class="mb-4">
                             <Checkbox v-model:checked="calendarView" label="Calendar View" />
@@ -352,6 +452,14 @@ const defaultSelect = () => {
                                                             <div v-for="student in day.students">
                                                                 <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
                                                                 <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id">
+                                                                    <option value="">- Select -</option>
+                                                                    <option :value="null">No Meal</option>
+                                                                    <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
+                                                                </select>
+                                                            </div>
+                                                            <div v-for="guest in day.guests">
+                                                                <label for="" class="text-xs text-primary-600">{{ guest.name }}</label>
+                                                                <select name="" class="text-xs w-full" id="" v-model="guest.meal_type_id">
                                                                     <option value="">- Select -</option>
                                                                     <option :value="null">No Meal</option>
                                                                     <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>

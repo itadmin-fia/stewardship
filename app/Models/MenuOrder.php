@@ -25,6 +25,11 @@ class MenuOrder extends Model
         return $this->hasMany(MealOrder::class);
     }
 
+    public function guest(): BelongsTo
+    {
+        return $this->belongsTo(Guest::class);
+    }
+
     public function updateSelectedMealOrders($meal_orders)
     {
         $selectedMealOrderIds = $this->mealOrders->pluck('id')->toArray();
@@ -46,7 +51,8 @@ class MenuOrder extends Model
             {
                 $this->mealOrders()->create([
                     'selected_menu_item_id' => $meal_order['selected_menu_item_id'],
-                    'family_id' => Auth::user()->family_id,
+                    'family_id' => $this->family_id,
+                    'guest_id' => $this->guest_id,
                     'meal_type_id' => $meal_order['meal_type_id'],
                     'orderable_id' => $meal_order['orderable_id'],
                     'orderable_type' => "App\\Models\\" . $meal_order['orderable_type'],

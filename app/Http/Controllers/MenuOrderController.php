@@ -21,7 +21,9 @@ class MenuOrderController extends Controller
         $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
             ->join('menu_orders', fn($join) => $join->on('menu_orders.menu_id', 'menus.id'))
             ->leftJoin('families', fn($join) => $join->on('menu_orders.family_id', 'families.id'))
+            ->leftJoin('guests', fn($join) => $join->on('menu_orders.guest_id', 'guests.id'))
             ->when($request->filled('family_name'), fn($q) => $q->where('families.name', 'LIKE', '%' . $request->family_name . '%'))
+            ->when($request->filled('guest'), fn($q) => $q->where(fn($q) => $q->where('first_name', 'LIKE', '%' . $request->guest . '%')->orWhere('last_name', 'LIKE', '%' . $request->guest . '%')))
             ->when($request->filled('catering_company'), fn($q) => $q->where('catering_company_id', $request->catering_company))
             ->select(
                 'menus.id', 
@@ -38,6 +40,9 @@ class MenuOrderController extends Controller
                 'menu_orders.price',
                 'menu_orders.cost',
                 'menu_orders.meal_counts',
+                'menu_orders.guest_id',
+                'guests.first_name',
+                'guests.last_name',
             )
             ->orderBy($sort, $sort_direction)
             ->paginate(30);
@@ -63,7 +68,8 @@ class MenuOrderController extends Controller
 
         $menuOrder = MenuOrder::create([
             'menu_id' => $menu->id,
-            'family_id' => $request->family_id,
+            'family_id' => $request->family ? $request->family_id : null,
+            'guest_id' => $request->family ?  null : $request->guest_id,
             'credits' => $request->credits,
             'price' => $request->price,
             'cost' => $request->cost,
@@ -74,7 +80,8 @@ class MenuOrderController extends Controller
         {
             MealOrder::create([
                 'selected_menu_item_id' => $meal_order['selected_menu_item_id'],
-                'family_id' => $request->family_id,
+                'family_id' => $request->family ? $request->family_id : null,
+                'guest_id' => $request->family ?  null : $request->guest_id,
                 'meal_type_id' => $meal_order['meal_type_id'],
                 'orderable_id' => $meal_order['orderable_id'],
                 'orderable_type' => "App\\Models\\" . $meal_order['orderable_type'],
@@ -90,33 +97,37 @@ class MenuOrderController extends Controller
 
     public function show(Menu $menu, MenuOrder $menuOrder)
     {
-        $menuOrder->load('family', 'family.students', 'family.staff', 'mealOrders.mealType');
+        $menuOrder->load('family', 'family.students', 'family.staff', 'guest', 'mealOrders.mealType');
         
-        $students = $menuOrder->family->students;
-        $staff = $menuOrder->family->staff;
+        $students = $menuOrder->family?->students;
+        $staff = $menuOrder->family?->staff;
+        $guest = $menuOrder->guest;
         
         return Inertia::render('MenuOrder/Show', [
             'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'menu_order' => $menuOrder,
             'students' => $students,
-            'staff' => $staff->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
+            'staff' => $staff?->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
+            'guest' => $guest,
         ]);
     }
 
     public function edit(Menu $menu, MenuOrder $menuOrder)
     {       
         // TODO: Authorise user by family
-        $menuOrder->load('family', 'family.students', 'family.staff', 'mealOrders');
+        $menuOrder->load('family', 'family.students', 'family.staff', 'guest', 'mealOrders');
         
-        $students = $menuOrder->family->students;
-        $staff = $menuOrder->family->staff;
+        $students = $menuOrder->family?->students;
+        $staff = $menuOrder->family?->staff;
+        $guest = $menuOrder->guest;
         
         return Inertia::render('MenuOrder/Edit', [
             'menu' => $menu->load('cateringCompany:id,name,slug', 'selectedMenuItems:id,menu_id,menu_item_id,description,date', 'selectedMenuItems.menuItem:id,name,meat'),
             'menu_order' => $menuOrder,
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'students' => $students,
-            'staff' => $staff->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
+            'staff' => $staff?->load(['cateringCredits' => fn($q) => $q->where('menu_id', $menu->id)]),
+            'guest' => $guest,
         ]);
     }
 

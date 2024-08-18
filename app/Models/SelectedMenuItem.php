@@ -53,6 +53,7 @@ class SelectedMenuItem extends Model
             'Number',
             'First name',
             'Last name',
+            'Family code',
             'Meal Type',
             'Price',
             'Date',
@@ -64,6 +65,7 @@ class SelectedMenuItem extends Model
                 ++$index,
                 $order->orderable->first_name,
                 $order->orderable->last_name,
+                $order->family?->code ?? '',
                 $order->mealType->name,
                 ($order->mealType->price / 100),
                 $this->date->shiftTimezone('Asia/Manila')->format('m/d/Y')

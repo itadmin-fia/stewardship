@@ -23,11 +23,15 @@ const props = defineProps({
 });
 
 let family_name = ref('')
+let guest = ref('')
 let catering_company = ref('')
 let sort = ref('starts_at')
 let sort_direction = ref('desc')
 
 watch(family_name, throttle((value) => {
+    refreshList()
+}, 300))
+watch(guest, throttle((value) => {
     refreshList()
 }, 300))
 watch(catering_company, throttle((value) => {
@@ -39,7 +43,8 @@ const refreshList = () => {
     loading.value = true
     router.get(route('menu_order.index'), { 
         only: ['menus'],
-        family_name: family_name.value, 
+        family_name: family_name.value,
+        guest: guest.value, 
         catering_company: catering_company.value, 
         sort: sort.value, 
         sort_direction: sort_direction.value 
@@ -89,13 +94,16 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="8" :items_length="menus.data.length">
+                        <Table  :loading="loading" :columns="9" :items_length="menus.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-48">
                                         
                                     </SortableTH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Family" sort_label="family_name" @setSort="setSort" width="w-48">
+                                        
+                                    </SortableTH>
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Guest" sort_label="guests.first_name" @setSort="setSort" width="w-48">
                                         
                                     </SortableTH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Catering Company" sort_label="catering_company_name" @setSort="setSort" width="w-48">
@@ -117,6 +125,15 @@ const breadcrumbs = [
                                             type="text"
                                             class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
                                             v-model="family_name"
+                                            placeholder="Search"
+                                        />
+                                    </td>
+                                    <td class="px-2 py-1">
+                                        <input
+                                            id="guest"
+                                            type="text"
+                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                                            v-model="guest"
                                             placeholder="Search"
                                         />
                                     </td>
@@ -149,6 +166,11 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">
                                         <Link :href="route('family.show', menu.family_id)" v-if="menu.family_id">
                                             {{ menu.family_name }} <span v-if="menu.family_code">| {{ menu.family_code }}</span>
+                                        </Link>
+                                    </td>
+                                    <td class="p-2 text-left">
+                                        <Link :href="route('guest.show', menu.guest_id)" v-if="menu.guest_id">
+                                            {{ menu.first_name }} {{ menu.last_name }}
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left">

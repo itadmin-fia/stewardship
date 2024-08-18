@@ -14,6 +14,7 @@ use App\Http\Controllers\FamilyGuardianController;
 use App\Http\Controllers\FamilyStaffController;
 use App\Http\Controllers\FamilyStudentController;
 use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\GuestController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\MealOrderController;
@@ -41,6 +42,7 @@ use App\Http\Middleware\RestrictMenuOrderToFamily;
 use App\Http\Middleware\UnblockedFamily;
 use App\Models\Family;
 use App\Models\Guardian;
+use App\Models\Guest;
 use App\Models\Notification;
 use App\Models\SelectedMenuItem;
 use App\Models\Staff;
@@ -223,6 +225,14 @@ Route::put('/admin/students/{student}', [StudentController::class, 'update'])->m
 Route::post('/admin/students', [StudentController::class, 'store'])->middleware(['auth', 'verified'])->name('student.store');
 Route::delete('/admin/students/{student}', [StudentController::class, 'destroy'])->middleware(['auth', 'verified'])->name('student.destroy');
 
+Route::get('/admin/guests', [GuestController::class, 'index'])->middleware(['auth', 'verified'])->name('guest.index');
+Route::get('/admin/guests/create', [GuestController::class, 'create'])->middleware(['auth', 'verified'])->name('guest.create');
+Route::get('/admin/guests/{guest}', [GuestController::class, 'show'])->middleware(['auth', 'verified'])->name('guest.show');
+Route::get('/admin/guests/{guest}/edit', [GuestController::class, 'edit'])->middleware(['auth', 'verified'])->name('guest.edit');
+Route::put('/admin/guests/{guest}', [GuestController::class, 'update'])->middleware(['auth', 'verified'])->name('guest.update');
+Route::post('/admin/guests', [GuestController::class, 'store'])->middleware(['auth', 'verified'])->name('guest.store');
+Route::delete('/admin/guests/{guest}', [GuestController::class, 'destroy'])->middleware(['auth', 'verified'])->name('guest.destroy');
+
 Route::get('/admin/users/meal_orders/{date}', [UserMealOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('user.meal_order.index');
 
 Route::get('/admin/users/menu_orders', [UserMenuOrderController::class, 'index'])->middleware(['auth', RequiresFamily::class, 'verified'])->name('user.menu_order.index');
@@ -282,6 +292,15 @@ Route::post('admin/lists/families', function(Request $request) {
     ], 200);
 
 })->middleware('auth')->name('family.list');
+
+Route::post('admin/lists/guests', function(Request $request) {
+
+    return response()->json([
+        'items' => Guest::when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
+        ->select('id', 'first_name', 'last_name')->get()
+    ], 200);
+
+})->middleware('auth')->name('guest.list');
 
 Route::get('/unsubscribe/{notification}/{user}', function(Request $request, Notification $notification, User $user) {
     if (! $request->hasValidSignature()) {

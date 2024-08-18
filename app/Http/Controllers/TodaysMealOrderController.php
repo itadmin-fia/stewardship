@@ -6,6 +6,8 @@ use App\Models\MealOrder;
 use App\Models\MealType;
 use App\Models\Menu;
 use App\Models\SelectedMenuItem;
+use App\Models\Staff;
+use App\Models\Student;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -13,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Illuminate\Validation\Rule;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class TodaysMealOrderController extends Controller
 {
@@ -25,7 +28,13 @@ class TodaysMealOrderController extends Controller
         $selectedMenuItem = SelectedMenuItem::whereDate('date', now())
             ->with('menu.cateringCompany')
             ->with('menuItem')
-            ->with('mealOrders.orderable.category', 'mealOrders.mealType')
+            ->with('mealOrders.mealType')
+            ->with(['mealOrders.orderable' => function (MorphTo $morphTo) {
+                $morphTo->morphWith([
+                    Student::class => ['category'],
+                    Staff::class => ['category'],
+                ]);
+            }])
             ->first();
         
         return Inertia::render('TodaysMealOrder/Index', [

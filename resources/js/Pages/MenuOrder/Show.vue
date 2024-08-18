@@ -15,6 +15,7 @@ const props = defineProps({
     menu_order: Object,
     staff: Array,
     students: Array,
+    guest: Object,
 });
 
 const breadcrumbs = [
@@ -52,7 +53,7 @@ const setDays = () => {
                     day: currentDay.format('dddd'),
                     menu_item: item.menu_item,
                     description: item.description,
-                    staff: props.staff.map((s) => {
+                    staff: props.staff?.map((s) => {
                         const mealOrder = props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Staff' && mo.orderable_id == s.id);
                         return {
                             name: `${s.first_name} ${s.last_name}`,
@@ -63,8 +64,8 @@ const setDays = () => {
                             meal_type: mealOrder?.meal_type?.name ?? '',
                             meal_type_price: mealOrder?.meal_type?.price ?? null,
                         };
-                    }),
-                    students: props.students.map((s) => {
+                    }) ?? [],
+                    students: props.students?.map((s) => {
                         const mealOrder = props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Student' && mo.orderable_id == s.id)
                         return {
                             name: `${s.first_name} ${s.last_name}`,
@@ -74,7 +75,17 @@ const setDays = () => {
                             meal_type: mealOrder?.meal_type?.name ?? '',
                             meal_type_price: mealOrder?.meal_type?.price ?? null,
                         }
-                    })
+                    }) ?? [],
+                    guests: props.guest ? [
+                    {
+                            name: `${props.guest.first_name} ${props.guest.last_name}`,
+                            id: props.guest.id,
+                            selected_menu_item_id: item.id,
+                            meal_order_id: props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Guest' && mo.orderable_id == props.guest.id)?.id ?? null,
+                            meal_type: props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Guest' && mo.orderable_id == props.guest.id)?.meal_type?.name ?? '',
+                            meal_type_price: props.menu_order.meal_orders.find(mo => mo.selected_menu_item_id == item.id && mo.orderable_type == 'App\\Models\\Guest' && mo.orderable_id == props.guest.id)?.meal_type?.price ?? null,
+                        }
+                    ] : []
                 })
             } else {
                 dayRows.value[currentRow].days.push("")
@@ -136,6 +147,22 @@ const totalPrice = computed(() => {
                 student_carry[student.name.replace(' ', '_')].price += student.meal_type_price ?? 0
                 return student_carry
             }, day_carry)
+            day_carry = day.guests.reduce((guest_carry, guest) => {
+                if(!guest_carry[guest.name.replace(' ', '_')])
+                {
+                    guest_carry[guest.name.replace(' ', '_')] = {
+                        cost: 0,
+                        price: 0,
+                        meal_count: 0
+                    }
+                }
+                if(guest.meal_type_price) {
+                    guest_carry[guest.name.replace(' ', '_')].meal_count++
+                }
+                guest_carry[guest.name.replace(' ', '_')].cost += guest.meal_type_price ?? 0
+                guest_carry[guest.name.replace(' ', '_')].price += guest.meal_type_price ?? 0
+                return guest_carry
+            }, day_carry)
 
             return day_carry
         }, carry)
@@ -176,9 +203,13 @@ onMounted(() => {
                             <h3 class="uppercase text-xs font-bold text-primary-500">Catering Company</h3>
                             <p><Link :href="route('catering_company.show', menu.catering_company.slug)" v-if="menu.catering_company">{{ menu.catering_company?.name }}</Link></p>
                         </div>
-                        <div>
+                        <div v-if="menu_order.family">
                             <h3 class="uppercase text-xs font-bold text-primary-500">Family</h3>
                             <p><Link :href="route('family.show', menu_order.family.id)" v-if="menu_order.family_id">{{ menu_order.family?.name }}</Link></p>
+                        </div>
+                        <div v-if="menu_order.guest">
+                            <h3 class="uppercase text-xs font-bold text-primary-500">Guest</h3>
+                            <p><Link :href="route('guest.show', menu_order.guest.id)" v-if="menu_order.guest_id">{{ menu_order.guest?.first_name }} {{ menu_order.guest?.last_name }}</Link></p>
                         </div>
                     </div>
                 </div>
@@ -225,6 +256,11 @@ onMounted(() => {
                                                                 <p class="text-sm" v-if="student.meal_type">{{ student.meal_type }} | {{ formatCentsToPesos(student.meal_type_price) }}</p>
                                                                 <p class="text-sm text-red-600" v-else>No Order</p>
                                                             </div>
+                                                            <div v-for="guest in day.guests">
+                                                                <label for="" class="text-xs text-primary-600">{{ guest.name }}</label>
+                                                                <p class="text-sm" v-if="guest.meal_type">{{ guest.meal_type }} | {{ formatCentsToPesos(guest.meal_type_price) }}</p>
+                                                                <p class="text-sm text-red-600" v-else>No Order</p>
+                                                            </div>
                                                         </div>
                                                 </div>
                                                 <div v-else></div>
@@ -258,6 +294,11 @@ onMounted(() => {
                                                             <div v-for="student in day.students">
                                                                 <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
                                                                 <p class="text-sm" v-if="student.meal_type">{{ student.meal_type }} | {{ formatCentsToPesos(student.meal_type_price) }}</p>
+                                                                <p class="text-sm text-red-600" v-else>No Order</p>
+                                                            </div>
+                                                            <div v-for="guest in day.guests">
+                                                                <label for="" class="text-xs text-primary-600">{{ guest.name }}</label>
+                                                                <p class="text-sm" v-if="guest.meal_type">{{ guest.meal_type }} | {{ formatCentsToPesos(guest.meal_type_price) }}</p>
                                                                 <p class="text-sm text-red-600" v-else>No Order</p>
                                                             </div>
                                                         </div>

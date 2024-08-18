@@ -17,7 +17,7 @@ return new class extends Migration
         Schema::create('menu_orders', function (Blueprint $table) {
             $table->id();
             $table->foreignIdFor(Menu::class)->constrained()->cascadeOnDelete();
-            $table->foreignIdFor(Family::class)->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(Family::class)->nullable()->constrained()->cascadeOnDelete();
             $table->timestamps();
         });
 

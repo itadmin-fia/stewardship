@@ -173,6 +173,13 @@ const adminNavigation = [
             },
             {
                 type: 'link',
+                heading: 'Guests',
+                href: route('guest.index'),
+                active: route().current('guest.*'),
+                show: canView(permissions.value?.guest),
+            },
+            {
+                type: 'link',
                 heading: 'Categories',
                 href: route('category.index'),
                 active: route().current('category.*'),
