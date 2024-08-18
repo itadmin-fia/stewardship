@@ -29,6 +29,7 @@ class Role extends Model
             'staff',
             'category',
             'family',
+            'guest',
         ],
         'administration' => [
             'department',
