@@ -12,7 +12,7 @@ class MenuItem extends Model
 
     protected $guarded = [];
 
-    const MEAT_TYPES = ['beef', 'chicken', 'pork']; 
+    const MEAT_TYPES = ['beef', 'chicken', 'fish', 'pork']; 
 
     public function cateringCompany(): BelongsTo
     {
