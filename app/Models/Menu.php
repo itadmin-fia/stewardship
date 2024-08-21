@@ -96,7 +96,7 @@ class Menu extends Model
         ]);
         $index = 0;
         foreach ($this->selectedMenuItems->filter(fn($s) => $s->finalized) as $selectedMenuItem) {
-            foreach ($selectedMenuItem->mealOrders->filter(fn($mo) => $mo->supplied) as $order) 
+            foreach ($selectedMenuItem->mealOrders as $order) 
             {
                 $data = [
                     ++$index,
