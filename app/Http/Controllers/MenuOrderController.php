@@ -63,6 +63,19 @@ class MenuOrderController extends Controller
 
     public function store(Request $request, Menu $menu)
     {   
+        if($request->family_id && $menuOrder = MenuOrder::where('menu_id', $menu->id)->where('family_id', $request->family_id)->first())
+        {
+            $request->session()->flash('error', "A Menu order has already been created for your family");
+            
+            return to_route('user.menu_order.edit', [$menu, $menuOrder]);
+        }
+        else if($request->guest_id && $menuOrder = MenuOrder::where('menu_id', $menu->id)->where('guest_id', $request->guest_id)->first())
+        {
+            $request->session()->flash('error', "A Menu order has already been created for this guest");
+            
+            return to_route('user.menu_order.edit', [$menu, $menuOrder]);
+        }
+        
         $request->validate([
         ]);
 

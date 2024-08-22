@@ -26,7 +26,7 @@ class CategoryController extends Controller
             ->when($request->filled('code'), fn($q) => $q->where('code', 'LIKE', '%' . $request->code . '%'))
             ->when($request->filled('type'), fn($q) => $q->where('type', $request->type))
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(3)->withQueryString();
 
         return Inertia::render('Category/Index', [
             'categories' => $categories,

@@ -45,6 +45,11 @@ class UserMenuOrderController extends Controller
 
     public function create(Menu $menu)
     {       
+        if($menuOrder = MenuOrder::where('menu_id', $menu->id)->where('family_id', Auth::user()->family_id)->first())
+        {
+            return to_route('user.menu_order.edit', [$menu, $menuOrder]);
+        }
+        
         $students = null;
         $staff = null;
 
@@ -76,6 +81,13 @@ class UserMenuOrderController extends Controller
 
     public function store(Request $request, Menu $menu)
     {   
+        if($menuOrder = MenuOrder::where('menu_id', $menu->id)->where('family_id', Auth::user()->family_id)->first())
+        {
+            $request->session()->flash('error', "A Menu order has already been created for your family");
+            
+            return to_route('user.menu_order.edit', [$menu, $menuOrder]);
+        }
+        
         $request->validate([
         ]);
 
