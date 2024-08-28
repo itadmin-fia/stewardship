@@ -47,10 +47,10 @@ class MenuOrderController extends Controller
         //     ->orderBy($sort, $sort_direction)
         //     ->paginate(30);
 
-        $menus = MenuOrder::join('menus', fn($join) => $join->on('menu_orders.menu_id', 'menus.id'))
+        $menus = MenuOrder::join('menus', 'menu_orders.menu_id', 'menus.id')
             ->leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
-            ->leftJoin('families', fn($join) => $join->on('menu_orders.family_id', 'families.id'))
-            ->leftJoin('guests', fn($join) => $join->on('menu_orders.guest_id', 'guests.id'))
+            ->leftJoin('families','menu_orders.family_id', 'families.id')
+            ->leftJoin('guests','menu_orders.guest_id', 'guests.id')
             ->when($request->filled('family_name'), fn($q) => $q->where('families.name', 'LIKE', '%' . $request->family_name . '%'))
             ->when($request->filled('guest'), fn($q) => $q->where(fn($q) => $q->where('first_name', 'LIKE', '%' . $request->guest . '%')->orWhere('last_name', 'LIKE', '%' . $request->guest . '%')))
             ->when($request->filled('catering_company'), fn($q) => $q->where('menus.catering_company_id', $request->catering_company))
