@@ -22,11 +22,11 @@ const props = defineProps({
     catering_companies: Array,
 });
 
-let family_name = ref('')
-let guest = ref('')
-let catering_company = ref('')
-let sort = ref('starts_at')
-let sort_direction = ref('desc')
+let family_name = ref(route().params.family_name ?? '')
+let guest = ref(route().params.guest ?? '')
+let catering_company = ref(route().params.catering_company ?? '')
+let sort = ref(route().params.starts_at ?? 'starts_at')
+let sort_direction = ref(route().params.sort_direction ?? 'desc')
 
 watch(family_name, throttle((value) => {
     refreshList()
