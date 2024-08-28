@@ -25,7 +25,7 @@ const props = defineProps({
 let family_name = ref(route().params.family_name ?? '')
 let guest = ref(route().params.guest ?? '')
 let catering_company = ref(route().params.catering_company ?? '')
-let sort = ref(route().params.starts_at ?? 'starts_at')
+let sort = ref(route().params.sort ?? 'starts_at')
 let sort_direction = ref(route().params.sort_direction ?? 'desc')
 
 watch(family_name, throttle((value) => {
