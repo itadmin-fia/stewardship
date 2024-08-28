@@ -75,7 +75,7 @@ class MenuOrderController extends Controller
                 'guests.last_name',
             )
             ->orderBy($sort, $sort_direction)
-            ->paginate(30)->withQuery();
+            ->paginate(30)->withQueryString();
         
         return Inertia::render('MenuOrder/Index', [
             'menus' => $menus,
