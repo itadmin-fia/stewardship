@@ -47,7 +47,7 @@ class MenuOrderController extends Controller
         //     ->orderBy($sort, $sort_direction)
         //     ->paginate(30);
 
-        $menus = MenuOrder::join('menus', 'menu_orders.menu_id', 'menus.id')
+        $menus = MenuOrder::leftJoin('menus', 'menu_orders.menu_id', 'menus.id')
             ->leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
             ->leftJoin('families','menu_orders.family_id', 'families.id')
             ->leftJoin('guests','menu_orders.guest_id', 'guests.id')
