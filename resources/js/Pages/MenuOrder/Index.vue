@@ -49,7 +49,7 @@ const refreshList = () => {
         sort: sort.value, 
         sort_direction: sort_direction.value 
     }, {
-        preserveState: false,
+        preserveState: true,
         onSuccess: () => {
             loading.value = false
         },
