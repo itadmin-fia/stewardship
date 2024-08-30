@@ -25,7 +25,7 @@ const props = defineProps({
 let family_name = ref(route().params.family_name ?? '')
 let guest = ref(route().params.guest ?? '')
 let catering_company = ref(route().params.catering_company ?? '')
-let sort = ref(route().params.sort ?? 'starts_at')
+let sort = ref(route().params.sort ?? 'menus.starts_at')
 let sort_direction = ref(route().params.sort_direction ?? 'desc')
 
 watch(family_name, throttle((value) => {
@@ -97,7 +97,7 @@ const breadcrumbs = [
                         <Table  :loading="loading" :columns="9" :items_length="menus.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-48">
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="menus.starts_at" @setSort="setSort" width="w-48">
                                         
                                     </SortableTH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Family" sort_label="family_name" @setSort="setSort" width="w-48">

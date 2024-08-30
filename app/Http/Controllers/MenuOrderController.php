@@ -15,7 +15,7 @@ class MenuOrderController extends Controller
 {
     public function index(Request $request)
     {
-        $sort = $request->input('sort', 'starts_at');
+        $sort = $request->input('sort', 'menus.starts_at');
         $sort_direction = $request->input('sort_direction', 'desc');
         
         // $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
