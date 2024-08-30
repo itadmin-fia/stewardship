@@ -30,13 +30,13 @@ let sort_direction = ref(route().params.sort_direction ?? 'desc')
 
 watch(family_name, throttle((value) => {
     refreshList()
-}, 300))
+}, 800))
 watch(guest, throttle((value) => {
     refreshList()
-}, 300))
+}, 800))
 watch(catering_company, throttle((value) => {
     refreshList()
-}, 300))
+}, 800))
 
 const loading = ref(false)
 const refreshList = () => {
