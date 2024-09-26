@@ -15,7 +15,7 @@ class UserMenuOrderController extends Controller
 {
     public function index(Request $request)
     {
-        $sort = $request->input('sort', 'starts_at');
+        $sort = $request->input('sort', 'menus.starts_at');
         $sort_direction = $request->input('sort_direction', 'desc');
         
         $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
@@ -35,7 +35,8 @@ class UserMenuOrderController extends Controller
                 'menu_orders.meal_counts',
             )
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->orderBy('menus.id', 'asc')
+            ->paginate(30)->withQueryString();
         
         return Inertia::render('UserMenuOrder/Index', [
             'menus' => $menus,

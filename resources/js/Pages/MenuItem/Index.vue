@@ -20,11 +20,11 @@ const props = defineProps({
     meat_types: Array,
 });
 
-let name = ref('')
-let meat = ref('')
-let catering_company = ref('')
-let sort = ref('menu_item_name')
-let sort_direction = ref('asc')
+let name = ref(route().params.name ?? '')
+let meat = ref(route().params.meat ?? '')
+let catering_company = ref(route().params.catering_company ?? '')
+let sort = ref(route().params.sort ?? 'menu_item_name')
+let sort_direction = ref(route().params.sort_direction ?? 'asc')
 
 watch(name, throttle((value) => {
     refreshList()

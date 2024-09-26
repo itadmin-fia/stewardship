@@ -23,9 +23,9 @@ const props = defineProps({
     catering_companies: Array,
 });
 const startDate = dayjs().subtract(1, 'month').startOf('month').unix()
-let catering_company = ref('')
-let sort = ref('starts_at')
-let sort_direction = ref('desc')
+let catering_company = ref(route().params.catering_company ?? '')
+let sort = ref(route().params.sort ?? 'menus.starts_at')
+let sort_direction = ref(route().params.sort_direction ?? 'desc')
 
 watch(catering_company, throttle((value) => {
     refreshList()
@@ -117,7 +117,7 @@ const download = (menu_id, menu_order_id, starts_at) => {
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <TH heading="" width="w-32"></TH>
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="starts_at" @setSort="setSort" width="w-44">
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Starts At" sort_label="menus.starts_at" @setSort="setSort" width="w-44">
                                         
                                     </SortableTH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Catering Company" sort_label="catering_company_name" @setSort="setSort" width="w-44">

@@ -23,9 +23,9 @@ const props = defineProps({
     catering_companies: Array,
 });
 
-let catering_company = ref('')
-let sort = ref('starts_at')
-let sort_direction = ref('desc')
+let catering_company = ref(route().params.catering_company ?? '')
+let sort = ref(route().params.sort ?? 'starts_at')
+let sort_direction = ref(route().params.sort_direction ?? 'desc')
 
 watch(catering_company, throttle((value) => {
     refreshList()

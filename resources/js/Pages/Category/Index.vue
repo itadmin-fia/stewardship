@@ -19,11 +19,11 @@ defineProps({
     types: Array,
 });
 
-let name = ref('')
-let code = ref('')
-let type = ref('')
-let sort = ref('name')
-let sort_direction = ref('asc')
+let name = ref(route().params.name ?? '')
+let code = ref(route().params.code ?? '')
+let type = ref(route().params.type ?? '')
+let sort = ref(route().params.sort ?? 'name')
+let sort_direction = ref(route().params.sort_direction ?? 'asc')
 const loading = ref(false)
 watch(name, throttle((value) => getRecords(), 300))
 watch(code, throttle((value) => getRecords(), 300))

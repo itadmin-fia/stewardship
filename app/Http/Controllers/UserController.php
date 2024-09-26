@@ -61,7 +61,7 @@ class UserController extends Controller
                 'users.family_id'
             )
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
         
         return Inertia::render('User/Index', [
             'users' => $users,

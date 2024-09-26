@@ -104,8 +104,8 @@ const table = ref({
         role: route().params.role ?? '',
         notifications: route().params.notifications ?? [],
     },
-    sort: 'first_name',
-    sort_direction: 'asc',
+    sort: route().params.sort ?? 'first_name',
+    sort_direction: route().params.sort_direction ??'asc',
     set_filters_value: (key, id = null) => {
         switch (key) {
             case 'email':

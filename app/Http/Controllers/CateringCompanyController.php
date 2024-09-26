@@ -28,7 +28,7 @@ class CateringCompanyController extends Controller
             ->select('catering_companies.id', 'catering_companies.name', 'catering_companies.slug', )
             ->with('contact')
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
         
         return Inertia::render('CateringCompany/Index', [
             'catering_companies' => $catering_companies,

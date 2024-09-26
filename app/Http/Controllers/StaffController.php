@@ -34,7 +34,7 @@ class StaffController extends Controller
             ->when($request->filled('category'), fn($q) => $q->where('category_id', $request->category))
             ->select('staff.id', 'staff.first_name', 'staff.last_name', 'staff.category_id', 'categories.name as category_name')
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
         
         return Inertia::render('Staff/Index', [
             'staff' => $staff,

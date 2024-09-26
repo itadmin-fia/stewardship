@@ -29,7 +29,7 @@ class MenuItemController extends Controller
             ->when($request->filled('meat'), fn($q) => $q->where('menu_items.meat', $request->meat))
             ->select('menu_items.id', 'menu_items.name as menu_item_name', 'menu_items.meat', 'menu_items.catering_company_id', 'catering_companies.name as catering_company_name', 'catering_companies.slug as catering_company_slug')
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
 
         return Inertia::render('MenuItem/Index', [
             'menu_items' => $menu_items,

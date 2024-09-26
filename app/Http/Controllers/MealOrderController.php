@@ -30,7 +30,7 @@ class MealOrderController extends Controller
             ->when($request->filled('category'), fn($q) => $q->where('category_id', $request->category))
             ->select('meal_orders.id', 'meal_orders.first_name', 'meal_orders.last_name', 'meal_orders.meal_order_number', 'meal_orders.category_id', 'categories.name as category_name')
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
         
         return Inertia::render('MealOrder/Index', [
             'meal_orders' => $meal_orders,

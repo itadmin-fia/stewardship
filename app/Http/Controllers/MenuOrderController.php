@@ -17,35 +17,6 @@ class MenuOrderController extends Controller
     {
         $sort = $request->input('sort', 'menus.starts_at');
         $sort_direction = $request->input('sort_direction', 'desc');
-        
-        // $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
-        //     ->join('menu_orders', fn($join) => $join->on('menu_orders.menu_id', 'menus.id'))
-        //     ->leftJoin('families', fn($join) => $join->on('menu_orders.family_id', 'families.id'))
-        //     ->leftJoin('guests', fn($join) => $join->on('menu_orders.guest_id', 'guests.id'))
-        //     ->when($request->filled('family_name'), fn($q) => $q->where('families.name', 'LIKE', '%' . $request->family_name . '%'))
-        //     ->when($request->filled('guest'), fn($q) => $q->where(fn($q) => $q->where('first_name', 'LIKE', '%' . $request->guest . '%')->orWhere('last_name', 'LIKE', '%' . $request->guest . '%')))
-        //     ->when($request->filled('catering_company'), fn($q) => $q->where('catering_company_id', $request->catering_company))
-        //     ->select(
-        //         'menus.id', 
-        //         'menu_orders.id as menu_order_id', 
-        //         'menus.starts_at', 
-        //         'menus.ends_at', 
-        //         'menus.catering_company_id', 
-        //         'catering_companies.name as catering_company_name', 
-        //         'catering_companies.slug as catering_company_slug', 
-        //         'families.name as family_name',
-        //         'families.code as family_code', 
-        //         'menu_orders.family_id',
-        //         'menu_orders.credits',
-        //         'menu_orders.price',
-        //         'menu_orders.cost',
-        //         'menu_orders.meal_counts',
-        //         'menu_orders.guest_id',
-        //         'guests.first_name',
-        //         'guests.last_name',
-        //     )
-        //     ->orderBy($sort, $sort_direction)
-        //     ->paginate(30);
 
         $menus = MenuOrder::join('menus', 'menu_orders.menu_id', 'menus.id')
             ->leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')

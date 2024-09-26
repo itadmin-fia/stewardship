@@ -30,7 +30,7 @@ class GuardianController extends Controller
         $guardians = Guardian::when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
             ->select('guardians.id', 'guardians.first_name', 'guardians.last_name', 'guardians.relationship')
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
         
         return Inertia::render('Guardian/Index', [
             'guardians' => $guardians,

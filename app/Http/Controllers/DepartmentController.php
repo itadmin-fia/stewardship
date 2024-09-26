@@ -34,7 +34,7 @@ class DepartmentController extends Controller
             ->with('headOfDepartment:id,first_name,last_name')
             ->with('actingHeadOfDepartment:id,first_name,last_name')
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
 
         return Inertia::render('Department/Index', [
             'departments' => $departments,

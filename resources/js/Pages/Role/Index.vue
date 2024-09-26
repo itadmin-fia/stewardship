@@ -18,9 +18,9 @@ defineProps({
     roles: Object,
 });
 
-let name = ref('')
-let sort = ref('name')
-let sort_direction = ref('asc')
+let name = ref(route().params.name ?? '')
+let sort = ref(route().params.sort ?? 'name')
+let sort_direction = ref(route().params.sort_direction ?? 'asc')
 const loading = ref(false)
 watch(name, throttle((value) => {
     loading.value = true

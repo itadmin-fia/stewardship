@@ -18,9 +18,9 @@ const props = defineProps({
     guardians: Object,
 });
 
-let name = ref('')
-let sort = ref('first_name')
-let sort_direction = ref('asc')
+let name = ref(route().params.name ?? '')
+let sort = ref(route().params.sort ?? 'first_name')
+let sort_direction = ref(route().params.sort_direction ?? 'asc')
 
 watch(name, throttle((value) => {
     refreshList()

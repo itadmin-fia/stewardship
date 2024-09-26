@@ -23,7 +23,7 @@ class RoleController extends Controller
         
         $roles = Role::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
 
         return Inertia::render('Role/Index', [
             'roles' => $roles

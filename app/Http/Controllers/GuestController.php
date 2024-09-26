@@ -32,7 +32,7 @@ class GuestController extends Controller
         $guests = Guest::when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
             ->select('guests.id', 'guests.first_name', 'guests.last_name')
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
         
         return Inertia::render('Guest/Index', [
             'guests' => $guests,

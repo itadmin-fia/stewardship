@@ -57,8 +57,8 @@ const table = ref({
     filters: {
         name: route().params.name ?? '',
     },
-    sort: 'name',
-    sort_direction: 'asc',
+    sort: route().params.sort ?? 'name',
+    sort_direction: route().params.sort_direction ?? 'asc',
     set_filters_value: (key, id = null) => {
         switch (key) {
             case 'name':

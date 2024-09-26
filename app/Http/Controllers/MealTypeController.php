@@ -26,7 +26,7 @@ class MealTypeController extends Controller
         $meal_types = MealType::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
             ->select('id', 'name', 'code', 'price', 'cost')
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
 
         return Inertia::render('MealType/Index', [
             'meal_types' => $meal_types,

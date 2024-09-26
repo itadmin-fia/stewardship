@@ -30,7 +30,7 @@ class FamilyController extends Controller
             ->when($request->filled('code'), fn($q) => $q->where('code', 'LIKE', '%' . $request->code . '%'))
             ->with('students:id,first_name,last_name,student_number,family_id','staff:id,first_name,last_name,family_id', 'guardians:id,first_name,last_name,family_id')
             ->orderBy($sort, $sort_direction)
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
 
         return Inertia::render('Family/Index', [
             'families' => $families,

@@ -18,8 +18,8 @@ defineProps({
     jobs: Object,
 });
 
-let sort = ref('id')
-let sort_direction = ref('desc')
+let sort = ref(route().params.sort ?? 'id')
+let sort_direction = ref(route().params.sort_direction ?? 'desc')
 const loading = ref(false)
 
 const setSort = (newSort) => {
