@@ -37,8 +37,6 @@ const filteredMenuItems = computed(() => {
 })
 
 const setChangeableDate = () => {
-    return dayjs().format('YYYYMMDD')
-    
     let day = dayjs().day()
     switch (day) {
         case 0:
