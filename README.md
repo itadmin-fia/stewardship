@@ -10,7 +10,24 @@
 
 ## How to get up and running
 
-Run `composer install` to build your vendor directory.
+In the project root directory:
+
+- run `composer install` to install composer packages in the **Vendor** directory. (You must have composer installed (https://getcomposer.org/))
+- run `npm install` to install npm packages in the **node_modules** directory. (You must have Node.js installed (https://nodejs.org/en))
+- Create a database
+- run `copy .env.example .env` to create a .env file. Make sure not to remove this from the .gitignore file.
+- Edit the .env file and change the database credentials to suit your new database.
+- Run `php artisan migrate` to run the database migrations.
+- Run `npm run dev` to start the Vite dev server.
+
+You will need a local development environment in which to run PHP. Choose one of the following:
+- Laravel Herd (https://herd.laravel.com/windows)
+- Laragon (https://laragon.org/)
+
+
+If you are not familiar with Laravel, I highly recommend watching this series (https://laracasts.com/series/30-days-to-learn-laravel-11)
+
+You will also need to familiarise yourself with Vue.js (https://vuejs.org/) and Inertia (https://inertiajs.com/)
 
 
 ## About Laravel
