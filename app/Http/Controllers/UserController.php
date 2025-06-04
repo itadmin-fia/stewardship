@@ -31,8 +31,8 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $request->session()->flash('previous_route', $request->route()->action['as']);
-        $request->session()->flash('previous_route_params', $request->query());
+        session()->flash('previous_route', $request->route()->action['as']);
+        session()->flash('previous_route_params', $request->query());
         
         $sort = $request->input('sort', 'first_name');
         $sort_direction = $request->input('sort_direction', 'asc');
@@ -149,7 +149,7 @@ class UserController extends Controller
 
         $user->notifications()->attach($request->notifications);
 
-        $request->session()->flash('success', "{$user->first_name} was created");
+        session()->flash('success', "{$user->first_name} was created");
         
         return to_route('user.create');
     }
@@ -275,7 +275,7 @@ class UserController extends Controller
 
         $user->notifications()->sync($request->notifications);
 
-        $request->session()->flash('success', "{$user->first_name}'s record was updated");
+        session()->flash('success', "{$user->first_name}'s record was updated");
 
         $previous_route = $request->session()->pull('previous_route');
         $params = $request->session()->pull('previous_route_params');
@@ -294,7 +294,7 @@ class UserController extends Controller
         
         $user->delete();
 
-        $request->session()->flash('success', "User {$first_name} was deleted");
+        session()->flash('success', "User {$first_name} was deleted");
         
         return to_route('user.index');
     }

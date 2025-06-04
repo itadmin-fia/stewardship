@@ -76,7 +76,7 @@ class CatererController extends Controller
 
         $user->notifications()->sync($request->notifications);
 
-        $request->session()->flash('success', "{$caterer->first_name} was created");
+        session()->flash('success', "{$caterer->first_name} was created");
         
         return to_route('caterer.create');
     }
@@ -119,7 +119,7 @@ class CatererController extends Controller
             'catering_company_id' => $request->catering_company_id,
         ]);
 
-        $request->session()->flash('success', "{$caterer->first_name}'s record was updated");
+        session()->flash('success', "{$caterer->first_name}'s record was updated");
 
         return to_route('caterer.index');
     }
@@ -133,7 +133,7 @@ class CatererController extends Controller
         
         $caterer->delete();
 
-        $request->session()->flash('success', "Caterer {$first_name} was deleted");
+        session()->flash('success', "Caterer {$first_name} was deleted");
         
         return to_route('caterer.index');
     }

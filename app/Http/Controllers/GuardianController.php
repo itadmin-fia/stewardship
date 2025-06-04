@@ -85,7 +85,7 @@ class GuardianController extends Controller
             $user->notifications()->sync($request->notifications);
         }
 
-        $request->session()->flash('success', "{$guardian->first_name} was created");
+        session()->flash('success', "{$guardian->first_name} was created");
         
         return to_route('guardian.create');
     }
@@ -147,7 +147,7 @@ class GuardianController extends Controller
             $user->notifications()->sync($request->notifications);
         }
 
-        $request->session()->flash('success', "{$guardian->first_name}'s record was updated");
+        session()->flash('success', "{$guardian->first_name}'s record was updated");
 
         return to_route('guardian.index');
     }
@@ -161,7 +161,7 @@ class GuardianController extends Controller
         
         $guardian->delete();
 
-        $request->session()->flash('success', "Guardian {$first_name} was deleted");
+        session()->flash('success', "Guardian {$first_name} was deleted");
         
         return to_route('guardian.index');
     }

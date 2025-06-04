@@ -64,7 +64,7 @@ class MealOrderController extends Controller
             ]);
         }
 
-        $request->session()->flash('success', "Your Meal order was created");
+        session()->flash('success', "Your Meal order was created");
         
         return to_route('dashboard');
     }
@@ -114,7 +114,7 @@ class MealOrderController extends Controller
             'category_id' => $request->category_id,
         ]);
 
-        $request->session()->flash('success', "{$meal_order->first_name}'s record was updated");
+        session()->flash('success', "{$meal_order->first_name}'s record was updated");
 
         return to_route('meal_order.index');
     }
@@ -128,7 +128,7 @@ class MealOrderController extends Controller
         
         $meal_order->delete();
 
-        $request->session()->flash('success', "MealOrder {$first_name} was deleted");
+        session()->flash('success', "MealOrder {$first_name} was deleted");
         
         return to_route('meal_order.index');
     }

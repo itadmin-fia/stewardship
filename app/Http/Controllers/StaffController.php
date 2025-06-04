@@ -95,7 +95,7 @@ class StaffController extends Controller
             $user->notifications()->sync($request->notifications);
         }
 
-        $request->session()->flash('success', "{$staff->first_name} was created");
+        session()->flash('success', "{$staff->first_name} was created");
         
         return to_route('staff.create');
     }
@@ -169,7 +169,7 @@ class StaffController extends Controller
 
         
 
-        $request->session()->flash('success', "{$staff->first_name}'s record was updated");
+        session()->flash('success', "{$staff->first_name}'s record was updated");
 
         return to_route('staff.index');
     }
@@ -183,7 +183,7 @@ class StaffController extends Controller
         
         $staff->delete();
 
-        $request->session()->flash('success', "Staff {$first_name} was deleted");
+        session()->flash('success', "Staff {$first_name} was deleted");
         
         return to_route('staff.index');
     }

@@ -152,7 +152,7 @@ class MenuItemController extends Controller
         
         $menu_item->delete();
 
-        $request->session()->flash('success', "MenuItem {$name} was deleted");
+        session()->flash('success', "MenuItem {$name} was deleted");
 
         return to_route('menu_item.index');
     }

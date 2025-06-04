@@ -147,7 +147,7 @@ class DepartmentController extends Controller
     {       
         $department->delete();
 
-        $request->session()->flash('success', "Department was deleted");
+        session()->flash('success', "Department was deleted");
 
         return to_route('department.index');
     }

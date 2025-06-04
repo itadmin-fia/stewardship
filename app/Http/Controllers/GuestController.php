@@ -75,7 +75,7 @@ class GuestController extends Controller
             'last_name' => $request->last_name,
         ]);
 
-        $request->session()->flash('success', "{$guest->first_name} was created");
+        session()->flash('success', "{$guest->first_name} was created");
         
         return to_route('guest.create');
     }
@@ -131,7 +131,7 @@ class GuestController extends Controller
             'last_name' => $request->last_name,
         ]);
 
-        $request->session()->flash('success', "{$guest->first_name}'s record was updated");
+        session()->flash('success', "{$guest->first_name}'s record was updated");
 
         return to_route('guest.index');
     }
@@ -145,7 +145,7 @@ class GuestController extends Controller
         
         $guest->delete();
 
-        $request->session()->flash('success', "Guest {$first_name} was deleted");
+        session()->flash('success', "Guest {$first_name} was deleted");
         
         return to_route('guest.index');
     }

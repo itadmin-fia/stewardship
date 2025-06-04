@@ -113,20 +113,55 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="table.columns.length + 2" :items_length="departments.data.length">
+                        <Table  :loading="loading" :columns="5" :items_length="departments.data.length">
                             <template v-slot:head>
-                                <TableHead 
-                                :table="table" 
-                                @refresh="refreshList"
-                                />
+                                <tr class="border-b-2 border-gray-800">
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="name" @setSort="setSort" width="w-44">
+                                        
+                                    </SortableTH>
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Head" sort_label="head_of_department" @setSort="setSort" width="w-32">
+                                        
+                                    </SortableTH>
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Acting Head" sort_label="acting_head_of_department" @setSort="setSort" width="w-32">
+                                        
+                                    </SortableTH>
+                                    <TH heading="" width="w-72">Staff</TH>
+                                    <TH heading="" width="w-44"></TH>
+                                </tr>
+                                <tr class="bg-gray-200">
+                                    <td class="px-2 py-1">
+                                        <input
+                                            id="name"
+                                            type="text"
+                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                                            v-model="name"
+                                            placeholder="Search"
+                                        />
+                                    </td>
+                                    <td class="px-2 py-1">
+                                        <input
+                                            id="head_of_department"
+                                            type="text"
+                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                                            v-model="head_of_department"
+                                            placeholder="Search"
+                                        />
+                                    </td>
+                                    <td class="px-2 py-1">
+                                        <input
+                                            id="acting_head_of_department"
+                                            type="text"
+                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                                            v-model="acting_head_of_department"
+                                            placeholder="Search"
+                                        />
+                                    </td>
+                                    <td class="px-2 py-1"></td>
+                                    <td class="px-2 py-1"></td>
+                                </tr>
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="department in departments.data" :key="department.id">
-                                    <td class="p-2 text-right ">
-                                        <span class="flex gap-2 items-center justify-center">
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['department'] ?? 0" :href="route('department.edit', department.id)" />  
-                                        </span>
-                                    </td>
                                     <td class="p-2 text-left">
                                         <Link :href="route('department.show', department.id)">
                                             {{ department.name }}

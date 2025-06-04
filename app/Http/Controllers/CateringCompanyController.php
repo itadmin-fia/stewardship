@@ -66,7 +66,7 @@ class CateringCompanyController extends Controller
             'mobile' => $request->mobile,
         ]);
 
-        $request->session()->flash('success', "{$catering_company->name} was created");
+        session()->flash('success', "{$catering_company->name} was created");
         
         return to_route('catering_company.create');
     }
@@ -118,7 +118,7 @@ class CateringCompanyController extends Controller
             'mobile' => $request->mobile,
         ]);
 
-        $request->session()->flash('success', "{$catering_company->name}'s record was updated");
+        session()->flash('success', "{$catering_company->name}'s record was updated");
 
         return to_route('catering_company.index');
     }
@@ -134,7 +134,7 @@ class CateringCompanyController extends Controller
 
         $catering_company->delete();
 
-        $request->session()->flash('success', "CateringCompany {$name} was deleted");
+        session()->flash('success', "CateringCompany {$name} was deleted");
         
         return to_route('catering_company.index');
     }

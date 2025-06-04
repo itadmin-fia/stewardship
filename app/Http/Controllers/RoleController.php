@@ -106,7 +106,7 @@ class RoleController extends Controller
         
         $role->delete();
 
-        $request->session()->flash('success', "Role {$name} was deleted");
+        session()->flash('success', "Role {$name} was deleted");
 
         return to_route('role.index');
     }

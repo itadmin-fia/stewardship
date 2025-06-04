@@ -144,7 +144,7 @@ class MealTypeController extends Controller
     {       
         $meal_type->delete();
 
-        $request->session()->flash('success', "Meal Type was deleted");
+        session()->flash('success', "Meal Type was deleted");
 
         return to_route('meal_type.index');
     }

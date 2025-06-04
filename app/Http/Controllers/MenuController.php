@@ -68,7 +68,7 @@ class MenuController extends Controller
 
         $menu->selectMenuItems($request->menu_items);
         
-        $request->session()->flash('success', "Menu was created");
+        session()->flash('success', "Menu was created");
         
         return to_route('menu.index');
     }
@@ -115,7 +115,7 @@ class MenuController extends Controller
 
         $menu->updateSelectedMenuItems($request->menu_items);
 
-        $request->session()->flash('success', "Menu was updated");
+        session()->flash('success', "Menu was updated");
 
         return to_route('menu.index');
     }
@@ -127,7 +127,7 @@ class MenuController extends Controller
     {   
         $menu->delete();
 
-        $request->session()->flash('success', "Menu was deleted");
+        session()->flash('success', "Menu was deleted");
         
         return to_route('menu.index');
     }

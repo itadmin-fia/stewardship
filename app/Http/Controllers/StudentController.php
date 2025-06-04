@@ -98,7 +98,7 @@ class StudentController extends Controller
             $user->notifications()->sync($request->notifications);
         }
 
-        $request->session()->flash('success', "{$student->first_name} was created");
+        session()->flash('success', "{$student->first_name} was created");
         
         return to_route('student.create');
     }
@@ -168,7 +168,7 @@ class StudentController extends Controller
             $user->notifications()->sync($request->notifications);
         }
 
-        $request->session()->flash('success', "{$student->first_name}'s record was updated");
+        session()->flash('success', "{$student->first_name}'s record was updated");
 
         return to_route('student.index');
     }
@@ -182,7 +182,7 @@ class StudentController extends Controller
         
         $student->delete();
 
-        $request->session()->flash('success', "Student {$first_name} was deleted");
+        session()->flash('success', "Student {$first_name} was deleted");
         
         return to_route('student.index');
     }

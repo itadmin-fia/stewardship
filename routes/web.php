@@ -309,7 +309,7 @@ Route::get('/unsubscribe/{notification}/{user}', function(Request $request, Noti
 
     $user->notifications()->detach($notification->id);
 
-    $request->session()->flash('success', "You have been unsubscribed from the {$notification->name} email list");
+    session()->flash('success', "You have been unsubscribed from the {$notification->name} email list");
 
     return to_route('home');
 

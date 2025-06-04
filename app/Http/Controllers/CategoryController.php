@@ -127,7 +127,7 @@ class CategoryController extends Controller
         
         $category->delete();
 
-        $request->session()->flash('success', "Category {$name} was deleted");
+        session()->flash('success', "Category {$name} was deleted");
 
         return to_route('category.index');
     }

@@ -126,7 +126,7 @@ class FamilyController extends Controller
         
         $family->delete();
 
-        $request->session()->flash('success', "Family {$name} was deleted");
+        session()->flash('success', "Family {$name} was deleted");
 
         return to_route('family.index');
     }

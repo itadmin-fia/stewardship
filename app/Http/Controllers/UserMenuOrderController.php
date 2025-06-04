@@ -84,7 +84,7 @@ class UserMenuOrderController extends Controller
     {   
         if($menuOrder = MenuOrder::where('menu_id', $menu->id)->where('family_id', Auth::user()->family_id)->first())
         {
-            $request->session()->flash('error', "A Menu order has already been created for your family");
+            session()->flash('error', "A Menu order has already been created for your family");
             
             return to_route('user.menu_order.edit', [$menu, $menuOrder]);
         }
@@ -114,7 +114,7 @@ class UserMenuOrderController extends Controller
             ]);
         }
 
-        $request->session()->flash('success', "Your Menu order was created");
+        session()->flash('success', "Your Menu order was created");
         
         return to_route('user.menu_order.index');
     }
@@ -198,7 +198,7 @@ class UserMenuOrderController extends Controller
         
         $menuOrder->updateSelectedMealOrders($request->meal_orders);
 
-        $request->session()->flash('success', "Your Menu order was updated");
+        session()->flash('success', "Your Menu order was updated");
         
         return to_route('user.menu_order.index');
     }

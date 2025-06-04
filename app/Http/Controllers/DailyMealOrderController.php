@@ -95,7 +95,7 @@ class DailyMealOrderController extends Controller
         
         $meal_order->delete();
 
-        $request->session()->flash('success', "MealOrder {$first_name} was deleted");
+        session()->flash('success', "MealOrder {$first_name} was deleted");
         
         return to_route('meal_order.index');
     }

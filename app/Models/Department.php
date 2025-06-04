@@ -51,8 +51,7 @@ class Department extends Model
     
                     ],
                 ],
-            ],
-            
+            ]            
         ];
     }
 
@@ -68,6 +67,6 @@ class Department extends Model
 
     public function staff(): BelongsToMany
     {
-        return $this->belongsToMany(Staff::class);
+        return $this->belongsToMany(Staff::class, 'department_staff', 'department_id', 'staff_id');
     }
 }

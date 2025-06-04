@@ -88,13 +88,12 @@ const breadcrumbs = [
                                 />
                             </h3>
                             <Table  :loading="false" :columns="2" :items_length="department.staff?.length ?? 0">
-                            <template v-slot:head>
-                                <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name" width=""></TH>
-                                    <TH heading="" width="w-44"></TH>
-                                </tr>
-                            </template>
-
+                                <template v-slot:head>
+                                    <tr class="border-b-2 border-gray-800">
+                                        <TH heading="Name" width=""></TH>
+                                        <TH heading="" width="w-44"></TH>
+                                    </tr>
+                                </template>
                                 <tr class="border-b border-gray-200" v-for="staff in department.staff ?? []" :key="staff.id">
                                     <td class="p-2 text-left">
                                         <Link :href="route('staff.show', staff.id)">
@@ -107,16 +106,12 @@ const breadcrumbs = [
                                         <DeleteButton :heading="`Remove ${staff.first_name} ${staff.last_name} from Department`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['department'] ?? 0" :href="route('department.staff.destroy', [department.id, staff.id])" /> 
                                         </span>
                                     </td>
-                                </tr>
-                                
-                        </Table>
-                        </div>
-                        
-                        
+                                </tr>                                    
+                            </Table>
+                        </div>    
                     </div>
                 </div>
             </div>
-            
         </div>
     </AuthenticatedLayout>
 </template>
