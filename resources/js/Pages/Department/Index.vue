@@ -11,72 +11,32 @@ import { router } from '@inertiajs/vue3'
 import throttle from 'lodash/throttle'
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
-import TableHead from '@/Components/TableHead.vue'
+import SortableTH from '@/Components/SortableTH.vue';
+import TH from '@/Components/TH.vue';
 
 const props = defineProps({
     departments: Object,
 });
 
-
-const table = ref({
-    columns: [
-        {
-            label: 'Name',
-            sortable: true,
-            sort_label: 'first_name',
-            width: 'w-56'
-        },
-        {
-            label: 'Head',
-            sortable: true,
-            sort_label: 'email',
-            width: 'w-48'
-        },
-        {
-            label: 'Acting Head',
-            sortable: true,
-            sort_label: 'families.name',
-            width: 'w-48'
-        },
-        {
-            label: 'Staff',
-            sortable: false,
-            width: 'w-16',
-            justify: 'justify-end'
-        },
-    ],
-    filter_columns: [
-        {
-            filter_type: 'text_input',
-            filter_name: 'name'
-        },
-        {},
-        {},
-        {},
-    ],
-    filters: {
-        name: route().params.name ?? '',
-    },
-    sort: route().params.sort ?? 'name',
-    sort_direction: route().params.sort_direction ?? 'asc',
-    set_filters_value: (key, id = null) => {
-        switch (key) {
-            case 'name':
-                return table.value.filters[key]
-            default:
-                return '';
-        }
-    }
-})
-
+let name = ref(route().params.name ?? '')
+let head_of_department = ref(route().params.head_of_department ?? '')
+let acting_head_of_department = ref(route().params.acting_head_of_department ?? '')
+let sort = ref(route().params.sort ?? 'name')
+let sort_direction = ref(route().params.sort_direction ?? 'asc')
 const loading = ref(false)
-const refreshList = () => {
+watch(name, throttle((value) => getRecords(), 300))
+watch(head_of_department, throttle((value) => getRecords(), 300))
+watch(acting_head_of_department, throttle((value) => getRecords(), 300))
+
+const getRecords = () => {
     loading.value = true
     router.get(route('department.index'), { 
         only: ['departments'],
-        name: table.value.filters.name, 
-        sort: table.value.sort, 
-        sort_direction: table.value.sort_direction 
+        name: name.value, 
+        head_of_department: head_of_department.value, 
+        acting_head_of_department: acting_head_of_department.value, 
+        sort: sort.value, 
+        sort_direction: sort_direction.value 
     }, {
         preserveState: true,
         onSuccess: () => {
@@ -88,13 +48,23 @@ const refreshList = () => {
     })
 }
 
+const setSort = (newSort) => {
+    if(sort.value == newSort)
+    {
+        sort_direction.value = sort_direction.value == 'asc' ? 'desc' : 'asc'
+    } else {
+        sort.value = newSort
+        sort_direction.value = 'asc'
+    }
+    getRecords()
+}
+
 const breadcrumbs = [
     {
         label: 'Departments',
         href: ''
     },
 ]
-
 
 </script>
 
@@ -116,17 +86,14 @@ const breadcrumbs = [
                         <Table  :loading="loading" :columns="5" :items_length="departments.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="name" @setSort="setSort" width="w-44">
-                                        
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="name" @setSort="setSort" width="w-56">
                                     </SortableTH>
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Head" sort_label="head_of_department" @setSort="setSort" width="w-32">
-                                        
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Head" sort_label="head_of_department" @setSort="setSort" width="w-48">
                                     </SortableTH>
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Acting Head" sort_label="acting_head_of_department" @setSort="setSort" width="w-32">
-                                        
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Acting Head" sort_label="acting_head_of_department" @setSort="setSort" width="w-48">
                                     </SortableTH>
-                                    <TH heading="" width="w-72">Staff</TH>
-                                    <TH heading="" width="w-44"></TH>
+                                    <TH heading="" width="w-16">Staff</TH>
+                                    <TH heading="" width="w-20"></TH>
                                 </tr>
                                 <tr class="bg-gray-200">
                                     <td class="px-2 py-1">
@@ -177,10 +144,10 @@ const breadcrumbs = [
                                             {{ department.acting_head_of_department.first_name }} {{ department.acting_head_of_department.last_name }}
                                         </Link>
                                     </td>
-                                    <td class="p-2 text-right">{{ department.staff_count }}</td>
+                                    <td class="p-2 text-left">{{ department.staff_count }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['department'] ?? 0" :href="route('department.edit', department.id)" />
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['department'] ?? 0" :href="route('department.show', department.id)" />
                                             <DeleteButton :heading="`Delete ${department.first_name} ${department.last_name}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['department'] ?? 0" :href="route('department.destroy', department.id)" />    
                                         </span>
                                     </td>

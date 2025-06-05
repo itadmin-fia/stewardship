@@ -28,8 +28,12 @@ class DepartmentController extends Controller
         $sort = $request->input('sort', 'name');
         $sort_direction = $request->input('sort_direction', 'asc');
         
-        $departments = Department::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
-            ->select('id', 'name', 'head_id', 'acting_head_id')
+        $departments = Department::leftJoin('staff as head', 'departments.head_id', 'head.id')
+            ->leftJoin('staff as acting_head','departments.acting_head_id', 'acting_head.id')
+            ->when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
+            ->when($request->filled('head_of_department'), fn($q) => $q->where(fn($q) => $q->where('head.first_name', 'LIKE', '%' . $request->head_of_department . '%')->orWhere('head.last_name', 'LIKE', '%' . $request->head_of_department . '%')))
+            ->when($request->filled('acting_head_of_department'), fn($q) => $q->where(fn($q) => $q->where('acting_head.first_name', 'LIKE', '%' . $request->acting_head_of_department . '%')->orWhere('acting_head.last_name', 'LIKE', '%' . $request->acting_head_of_department . '%')))
+            ->select('departments.id', 'name', 'head_id', 'acting_head_id')
             ->withCount('staff')
             ->with('headOfDepartment:id,first_name,last_name')
             ->with('actingHeadOfDepartment:id,first_name,last_name')
