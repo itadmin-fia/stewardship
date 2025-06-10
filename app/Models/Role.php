@@ -33,6 +33,7 @@ class Role extends Model
         ],
         'administration' => [
             'department',
+            'purchase_order'
         ]
     ];
 
