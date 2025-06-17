@@ -80,24 +80,15 @@ const breadcrumbs = [
                         <Table  :loading="loading" :columns="5" :items_length="departments.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Description" sort_label="description" @setSort="setSort" width="w-56">
-                                    </SortableTH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Department" sort_label="department" @setSort="setSort" width="w-56">
+                                    </SortableTH>
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Description" sort_label="description" @setSort="setSort" width="w-56">
                                     </SortableTH>
                                     <TH heading="" width="w-16">Date</TH>
                                     <TH heading="" width="w-16">Supplier</TH>
                                     <TH heading="" width="w-20"></TH>
                                 </tr>
                                 <tr class="bg-gray-200">
-                                    <td class="px-2 py-1">
-                                        <input
-                                            id="description"
-                                            type="text"
-                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
-                                            v-model="name"
-                                            placeholder="Search"
-                                        />
-                                    </td>
                                     <td class="px-2 py-1">
                                         <input
                                             id="department"
@@ -107,6 +98,15 @@ const breadcrumbs = [
                                             placeholder="Search"
                                         />
                                     </td>
+                                    <td class="px-2 py-1">
+                                        <input
+                                            id="description"
+                                            type="text"
+                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                                            v-model="name"
+                                            placeholder="Search"
+                                        />
+                                    </td>                                    
                                     <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
@@ -115,15 +115,15 @@ const breadcrumbs = [
 
                                 <tr class="border-b border-gray-200" v-for="purchase_order in purchase_orders.data" :key="purchase_order.id">
                                     <td class="p-2 text-left">
-                                        <Link :href="route('purchase_order.show', purchase_order.id)">
-                                            {{ purchase_order.description }}
-                                        </Link>
-                                    </td>
-                                    <td class="p-2 text-left">
                                         <Link :href="route('department.show', purchase_order.department_id)">
                                             {{ department.name }}
                                         </Link>
                                     </td>
+                                    <td class="p-2 text-left">
+                                        <Link :href="route('purchase_order.show', purchase_order.id)">
+                                            {{ purchase_order.description }}
+                                        </Link>
+                                    </td>                                    
                                     <td class="p-2 text-left">{{ purchase_order.date }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.supplier }}</td>
                                     <td class="p-2 text-right ">
@@ -133,7 +133,6 @@ const breadcrumbs = [
                                         </span>
                                     </td>
                                 </tr>
-
                         </Table>
                         <PaginationLinks :pagination="departments" />
                     </div>

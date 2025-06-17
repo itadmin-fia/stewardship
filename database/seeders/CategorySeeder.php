@@ -50,5 +50,47 @@ class CategorySeeder extends Seeder
             'name' => 'High School',
             'code' => 'HS',
         ]);
+
+        Category::create([
+            'type' => 'priority',
+            'name' => 'High',
+            'code' => 'HI',
+        ]);
+
+        Category::create([
+            'type' => 'priority',
+            'name' => 'Medium',
+            'code' => 'MD',
+        ]);
+
+        Category::create([
+            'type' => 'priority',
+            'name' => 'Low',
+            'code' => 'LO',
+        ]);
+
+        Category::create([
+            'type' => 'status',
+            'name' => 'Approval',
+            'code' => 'AP',
+        ]);
+
+        Category::create([
+            'type' => 'status',
+            'name' => 'Ordered',
+            'code' => 'OR',
+        ]);
+
+        Category::create([
+            'type' => 'status',
+            'name' => 'In-Progress',
+            'code' => 'IP',
+        ]);
+
+        Category::create([
+            'type' => 'priority',
+            'name' => 'Complete',
+            'code' => 'CO',
+        ]);
     }
 }

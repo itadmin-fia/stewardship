@@ -12,17 +12,60 @@ class PurchaseOrder extends Model
 
     protected $guarded = [];
 
+    public static function formInputGroups()
+    {
+        return [
+            [
+                'inputs' => [
+                    [
+                        'name' => 'department_id',
+                        'type' => 'object_select',
+                        'label' => 'Department',
+                        'items' => 'departments',
+                        'item_label' => ['name'],
+                        'item_value' => 'id',
+                        'show_null_option' => true,
+                        'default' => '',    
+                    ],
+                    [
+                        'name' => 'date',
+                        'type' => 'date_select',
+                        'label' => 'Date',
+                        'readonly' => 'true',
+                    ]
+                ],
+            ],
+            [
+                'inputs' => [
+                    [
+                        'name' => 'description',
+                        'type' => 'text_input',
+                        'label' => 'Project Description',
+                        'default' => '',
+                    ],
+                ],
+            ],
+            [
+                'inputs' => [
+                    [
+                        'name' => 'supplier',
+                        'type' => 'text_input',
+                        'label' => 'Supplier',
+                        'default' => '',
+                    ],
+                ],
+            ]            
+        ];
+    }
+
     protected $fillable = [
         'department_id',
         'description',
         'date',
         'supplier',
-        'qty',
-        'item_description',
-        'amount',
-        'date_required',
-        'priority',
-        'account',
-        'order_status',
+    ];
+
+    protected $casts = [
+        'date' => 'datetime:m/d/Y',
     ];
 }

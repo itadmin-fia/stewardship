@@ -59,7 +59,7 @@ class MenuItem extends Model
                 'inputs' => [
                     [
                         'name' => 'description',
-                        'type' => 'wysiwyg',
+                        'type' => 'text_input',
                         'label' => 'Description',
                         'default' => '',
                     ],
