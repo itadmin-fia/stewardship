@@ -19,7 +19,7 @@ class Category extends Model
         ];
     }
 
-    const TYPES = ['staff', 'student']; 
+    const TYPES = ['staff', 'student', 'priority', 'status']; 
 
     public function students(): HasMany
     {
