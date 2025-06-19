@@ -6,7 +6,7 @@ use App\Models\PurchaseOrder;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
-class PurchaserOrderPolicy
+class PurchaseOrderPolicy
 {
     /**
      * Perform pre-authorization checks.
@@ -16,6 +16,8 @@ class PurchaserOrderPolicy
         if ($user->admin) {
             return true;
         }
+        
+        //info('Permissions: ' + $user->role->permissions.join(","));
     
         return null;
     }

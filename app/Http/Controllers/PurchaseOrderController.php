@@ -6,6 +6,8 @@ use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
+use Barryvdh\Debugbar\ServiceProvider;
+use DebugBar\DebugBar;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -113,7 +115,7 @@ class PurchaseOrderController extends Controller
     {       
         $purchase_order->delete();
 
-        session()->flash('success', "Purchase Order was deleted");
+        session()->flash('success', "Purchase was deleted");
 
         return to_route('purchase_order.index');
     }

@@ -10,19 +10,17 @@ import DeleteButton from '@/Components/DeleteButton.vue';
 import AddStaffToDepartment from '@/Components/AddStaffToDepartment.vue';
 
 const props = defineProps({
-    department: Object,
-    categories: Array,
-    meal_types: Array,
-    notifications: Array,
-    meat_types: Array,
+    purchase_order: Object,
+    priorities: Array,
+    statuses: Array
 });
 
 
 
 const breadcrumbs = [
     {
-        label: 'Departments',
-        href: route('department.index')
+        label: 'Purchase Orders',
+        href: route('purchase_order.index')
     },
     {
         label: props.department.name,
@@ -34,13 +32,13 @@ const breadcrumbs = [
 </script>
 
 <template>
-    <Head title="Department - Show" />
+    <Head title="Purchase Order - Show" />
 
     <AuthenticatedLayout>
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 {{ department.name }}
-                <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['department'] ?? 0" :href="route('department.edit', department.id)" />
+                <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order.edit', purchase_order.id)" />
             </h2>
         </template>
         <div>
@@ -49,30 +47,36 @@ const breadcrumbs = [
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">
                         <div>
-                            <h3 class="uppercase text-xs font-bold text-primary-500">Name</h3>
-                            <p>{{ department.name }}</p>
-                        </div>
-                        <div>
-                            <h3 class="uppercase text-xs font-bold text-primary-500">Head of Department</h3>
+                            <h3 class="uppercase text-xs font-bold text-primary-500">Department</h3>
                             <p>
-                                <Link :href="route('staff.show', department.head_of_department?.id)" v-if="department.head_of_department">
-                                {{ department.head_of_department?.first_name }} {{ department.head_of_department?.last_name }}
+                                <Link :href="route('department.show', purchase_order.department?.id)" v-if="purchase_order.department">
+                                    {{ purchase_order.department.name }}
                                 </Link>
                                 <span class="text-red-600" v-else>None</span>
                             </p>
                         </div>
                         <div>
-                            <h3 class="uppercase text-xs font-bold text-primary-500">Acting Head of Department</h3>
+                            <h3 class="uppercase text-xs font-bold text-primary-500">Project Description</h3>
                             <p>
-                                <Link :href="route('staff.show', department.acting_head_of_department?.id)" v-if="department.acting_head_of_department">
-                                {{ department.acting_head_of_department?.first_name }} {{ department.acting_head_of_department?.last_name }}
-                                </Link>
-                                <span class="text-red-600" v-else>None</span>
+                                {{ purchase_order.description }}
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="uppercase text-xs font-bold text-primary-500">Date</h3>
+                            <p>
+                                {{ purchase_order.date }}
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="uppercase text-xs font-bold text-primary-500">Supplier</h3>
+                            <p>
+                                {{ purchase_order.supplier }}
                             </p>
                         </div>
                     </div>
                 </div>
             </div>
+            <!-- Coming Soon 
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">
@@ -112,6 +116,7 @@ const breadcrumbs = [
                     </div>
                 </div>
             </div>
+            -->
         </div>
     </AuthenticatedLayout>
 </template>

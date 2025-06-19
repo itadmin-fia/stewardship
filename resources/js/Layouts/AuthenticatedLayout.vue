@@ -190,8 +190,8 @@ const adminNavigation = [
     {
         type: 'expandable',
         heading: 'Administration',
-        active: route().current('department.*'),
-        show: canView(permissions.value?.department),
+        active: route().current('department.*') || route().current('purchase_order.*'),
+        show: canView(permissions.value?.department) || canView(permissions.value?.purchase_order),
         children: [
             {
                 type: 'link',
@@ -199,6 +199,13 @@ const adminNavigation = [
                 href: route('department.index'),
                 active: route().current('department.*'),
                 show: canView(permissions.value?.department),
+            },
+            {
+                type: 'link',
+                heading: 'Purchase Orders',
+                href: route('purchase_order.index'),
+                active: route().current('purchase_order.*'),
+                show: canView(permissions.value?.purchase_order),
             },
         ]
     },     

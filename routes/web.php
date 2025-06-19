@@ -27,6 +27,7 @@ use App\Http\Controllers\MenuOrderController;
 use App\Http\Controllers\MenuPdfController;
 use App\Http\Controllers\MenuReportController;
 use App\Http\Controllers\MenuStaffCreditsController;
+use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SelectedMenuItemFinalizeController;
 use App\Http\Controllers\SelectedMenuItemReportController;
@@ -125,6 +126,12 @@ Route::get('/admin/departments/{department}/edit', [DepartmentController::class,
 Route::put('/admin/departments/{department}', [DepartmentController::class, 'update'])->middleware(['auth', 'verified'])->name('department.update');
 Route::post('/admin/departments', [DepartmentController::class, 'store'])->middleware(['auth', 'verified'])->name('department.store');
 Route::delete('/admin/departments/{department}', [DepartmentController::class, 'destroy'])->middleware(['auth', 'verified'])->name('department.destroy');
+
+Route::get('/admin/purchase_orders', [PurchaseOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('purchase_order.index');
+Route::get('/admin/purchase_orders/create', [PurchaseOrderController::class, 'create'])->middleware(['auth', 'verified'])->name('purchase_order.create');
+Route::get('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'show'])->middleware(['auth', 'verified'])->name('purchase_order.show');
+Route::post('/admin/purchase_orders', [PurchaseOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('purchase_order.store');
+Route::delete('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'destroy'])->middleware(['auth', 'verified'])->name('purchase_order.destroy');
 
 Route::get('/admin/families', [FamilyController::class, 'index'])->middleware(['auth', 'verified'])->name('family.index');
 Route::get('/admin/families/create', [FamilyController::class, 'create'])->middleware(['auth', 'verified'])->name('family.create');
