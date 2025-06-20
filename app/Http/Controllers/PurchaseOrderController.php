@@ -34,7 +34,7 @@ class PurchaseOrderController extends Controller
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
 
-        return Inertia::render('Department/Index', [
+        return Inertia::render('PurchaseOrder/Index', [
             'purchase_orders' => $purchase_orders,
         ]);
     }
@@ -44,7 +44,13 @@ class PurchaseOrderController extends Controller
      */
     public function create()
     {
+        $details = [];
+
         return Inertia::render('PurchaseOrder/Create', [
+            'departments' => fn() => Department::select('id', 'name')->get(),
+            'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
+            'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
+            'details' => $details
         ]);
     }
 
@@ -57,12 +63,14 @@ class PurchaseOrderController extends Controller
             'description' => 'required|string|max:255',
             'department_id' => 'required|int',
             'date' => 'required|datetime',
+            'supplier' => 'required|string|max:255',
         ]);
         
         PurchaseOrder::create([
             'description' => $request->description,
             'department_id' => $request->department_id,
             'date' => $request->date,
+            'supplier' => $request->supplier
         ]);
         
         return to_route('purchase_order.index');

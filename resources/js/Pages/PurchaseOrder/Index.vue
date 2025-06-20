@@ -19,16 +19,19 @@ const props = defineProps({
 });
 
 let department = ref(route().params.department ?? '')
+let description = ref(route().params.description ?? '')
 let sort = ref(route().params.sort ?? 'name')
 let sort_direction = ref(route().params.sort_direction ?? 'asc')
 const loading = ref(false)
 watch(department, throttle((value) => getRecords(), 300))
+watch(description, throttle((value) => getRecords(), 300))
 
 const getRecords = () => {
     loading.value = true
     router.get(route('purchase_order.index'), { 
         only: ['purchase_orders'],
-        name: department.value, 
+        department: department.name.value, 
+        description: description.value,
         sort: sort.value, 
         sort_direction: sort_direction.value 
     }, {
@@ -68,7 +71,7 @@ const breadcrumbs = [
     <AuthenticatedLayout>
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
-                Departments
+                Purchase Orders
                 <CreateButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order.create')" />
             </h2>
         </template>
@@ -77,7 +80,7 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="5" :items_length="departments.data.length">
+                        <Table  :loading="loading" :columns="5" :items_length="purchase_orders.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Department" sort_label="department" @setSort="setSort" width="w-56">

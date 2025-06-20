@@ -51,7 +51,7 @@ class PriorityStatusSeeder extends Seeder
         ]);
 
         Category::create([
-            'type' => 'priority',
+            'type' => 'status',
             'name' => 'Complete',
             'code' => 'CO',
         ]);
