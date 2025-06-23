@@ -5,10 +5,13 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
+import CreateButton from '@/Components/CreateButton.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
+import { PlusIcon } from '@heroicons/vue/24/outline';
+import { usePage } from '@inertiajs/vue3';
 
 
 defineProps({
@@ -18,11 +21,13 @@ defineProps({
     details: Array
 });
 
-const form = useForm({
+var form = useForm({
+    id: 0,
     department_id: '',
     description: '',
     date: new Date(),
-    supplier: ''
+    supplier: '',
+    details: []
 });
 
 const breadcrumbs = [
@@ -38,6 +43,8 @@ const breadcrumbs = [
 
 let status = ref('')
 
+const canEdit = usePage().props.auth.user.admin ? true : usePage().props.auth.user.role?.permissions?.['purchase_order'] >= 2;
+
 const submit = () => {
     form.post(route('purchase_order.store'), {
         onSuccess: () => {
@@ -50,6 +57,21 @@ const submit = () => {
         }
     });
 };
+
+const addDetail = (event) =>
+{
+    event.preventDefault();
+    var cnt = form.details.length+1;
+    form.details.push({id: (cnt * -1), qty: 1, amount: 7.77, date_required: new Date()});
+    
+}
+
+const removeDetail = (detail_id, event) =>
+{
+    event.preventDefault();
+    form.details = form.details.filter(p => p.id !== detail_id);
+}
+
 </script>
 
 <template>
@@ -105,9 +127,9 @@ const submit = () => {
 
                                     <InputError class="mt-2" :message="form.errors.supplier" />
                                 </div>
-                            </div>
-
-                            <Table  :loading="loading" :columns="8" :items_length="details.data.length">
+                            </div>                            
+                            
+                            <Table  :loading="loading" :columns="8" :items_length="form.details.length">
                                 <template v-slot:head>
                                     <tr class="border-b-2 border-gray-800">
                                         <TH heading="" width="w-16">Qty</TH>
@@ -117,7 +139,11 @@ const submit = () => {
                                         <TH heading="" width="w-16">Priority</TH>
                                         <TH heading="" width="w-16">Account</TH>
                                         <TH heading="" width="w-16">Order Status</TH>
-                                        <TH heading="" width="w-16"></TH>
+                                        <TH heading="" width="w-16">
+                                            <button id="btn_add_detail" @click.prevent="addDetail($event)" class="inline-flex items-center px-4 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canEdit">
+                                                <PlusIcon class="h-5 w-5 text-white"/>
+                                            </button>
+                                        </TH>
                                     </tr>
                                     <tr class="bg-gray-200">                               
                                         <td class="px-2 py-1"></td>
@@ -131,14 +157,52 @@ const submit = () => {
                                     </tr>
                                 </template>
 
-                                <tr class="border-b border-gray-200" v-for="order_detail in details.data" :key="order_detail.id">
+                                <tr class="border-b border-gray-200" v-for="order_detail in form.details" :key="order_detail.id">
                                     <td class="p-2 text-left">{{ order_detail.qty }}</td>
-                                    <td class="p-2 text-left">{{ order_detail.item_description }}</td>                              
+                                    <td class="p-2 text-left">
+                                        <InputLabel for="{{order_detail.id}}_item_description" value="Item Description" />
+
+                                        <TextInput id="{{order_detail.id}}_item_description" name="{{order_detail.id}}_item_description" type="text" class="mt-1 block w-full"
+                                            v-model="order_detail.item_description" required autofocus />
+
+                                        <InputError class="mt-2" :message="form.errors.item_description" />
+                                    </td>                              
                                     <td class="p-2 text-left">{{ order_detail.amount }}</td>
                                     <td class="p-2 text-left">{{ order_detail.date_required }}</td>
+                                    <td class="p-2 text-left">
+                                        <InputLabel for="{{order_detail.id}}_priority" value="Priority" />
+                                        <select
+                                            class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                            name="{{order_detail.id}}_priority" id="{{order_detail.id}}_priority" v-model.number="order_detail.priority_id">
+                                            <option value="">- Select -</option>
+                                            <option :value="priority.id" v-for="priority in priorities">{{
+                                                priority.name }}
+                                            </option>
+                                        </select>
+                                        <InputError class="mt-2" :message="form.errors.priority" />
+                                    </td>
+                                    <td class="p-2 text-left"> 
+                                        <InputLabel for="{{order_detail.id}}_account" value="Account" />
+
+                                        <TextInput id="{{order_detail.id}}_account" name="{{order_detail.id}}_account" type="text" class="mt-1 block w-full"
+                                            v-model="order_detail.account" required autofocus />
+
+                                        <InputError class="mt-2" :message="form.errors.account" /></td>
+                                    <td class="p-2 text-left">
+                                        <InputLabel for="{{order_detail.id}}_status" value="Status" />
+                                        <select
+                                            class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                            name="{{order_detail.id}}_status" id="{{order_detail.id}}_status" v-model.number="order_detail.status_id">
+                                            <option value="">- Select -</option>
+                                            <option :value="status.id" v-for="status in statuses">{{
+                                                status.name }}
+                                            </option>
+                                        </select>
+                                        <InputError class="mt-2" :message="form.errors.status" />
+                                    </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">                                            
-                                            <DeleteButton :heading="`Delete ${order_detail.description}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" />    
+                                            <DeleteButton type="button" :heading="`Delete ${order_detail.description}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" @click.prevent="removeDetail({order_detail}.id, $event)"/>    
                                         </span>
                                     </td>
                                 </tr>

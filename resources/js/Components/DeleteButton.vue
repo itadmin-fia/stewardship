@@ -18,17 +18,20 @@ import { TrashIcon } from '@heroicons/vue/24/outline';
     const form = useForm({});
     let status = ref('')
     const submit = () => {
-        form.delete(props.href, {
-            onSuccess: () => {
-                if(modal.value)
-                {
-                    modal.value.toggleModal()
+        if(href !== undefined)
+        {
+            form.delete(props.href, {
+                onSuccess: () => {
+                    if(modal.value)
+                    {
+                        modal.value.toggleModal()
+                    }
+                },
+                onError: () => {
+                    status.value = `Please correct the errors and try again`
                 }
-            },
-            onError: () => {
-                status.value = `Please correct the errors and try again`
-            }
-        });
+            });
+        }
     };
 </script> 
 
