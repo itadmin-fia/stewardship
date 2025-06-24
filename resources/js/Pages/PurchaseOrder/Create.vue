@@ -44,6 +44,7 @@ const breadcrumbs = [
 let status = ref('')
 
 const canEdit = usePage().props.auth.user.admin ? true : usePage().props.auth.user.role?.permissions?.['purchase_order'] >= 2;
+const today = new Date();
 
 const submit = () => {
     form.post(route('purchase_order.store'), {
@@ -62,7 +63,7 @@ const addDetail = (event) =>
 {
     event.preventDefault();
     var cnt = form.details.length+1;
-    form.details.push({id: (cnt * -1), qty: 1, amount: 7.77, date_required: new Date()});
+    form.details.push({id: (cnt * -1), qty: 1, item_description: '', amount: 0.00, date_required: today.toISOString().split('T')[0], priority_id: 0, account: '', status_id: 0});
     
 }
 
@@ -145,32 +146,31 @@ const removeDetail = (detail_id, event) =>
                                             </button>
                                         </TH>
                                     </tr>
-                                    <tr class="bg-gray-200">                               
-                                        <td class="px-2 py-1"></td>
-                                        <td class="px-2 py-1"></td>
-                                        <td class="px-2 py-1"></td>
-                                        <td class="px-2 py-1"></td>
-                                        <td class="px-2 py-1"></td>
-                                        <td class="px-2 py-1"></td>
-                                        <td class="px-2 py-1"></td>
-                                        <td class="px-2 py-1"></td>
-                                    </tr>
                                 </template>
 
                                 <tr class="border-b border-gray-200" v-for="order_detail in form.details" :key="order_detail.id">
-                                    <td class="p-2 text-left">{{ order_detail.qty }}</td>
                                     <td class="p-2 text-left">
-                                        <InputLabel for="{{order_detail.id}}_item_description" value="Item Description" />
-
+                                        <input id="{{order_detail.id}}_qty" name="{{order_detail.id}}_qty" type="number_input" step="1" class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                            v-model="order_detail.qty" required autofocus />
+                                        <InputError class="mt-2" :message="form.errors.details" />
+                                    </td>
+                                    <td class="p-2 text-left">
                                         <TextInput id="{{order_detail.id}}_item_description" name="{{order_detail.id}}_item_description" type="text" class="mt-1 block w-full"
                                             v-model="order_detail.item_description" required autofocus />
 
-                                        <InputError class="mt-2" :message="form.errors.item_description" />
+                                        <InputError class="mt-2" :message="form.errors.details" />
                                     </td>                              
-                                    <td class="p-2 text-left">{{ order_detail.amount }}</td>
-                                    <td class="p-2 text-left">{{ order_detail.date_required }}</td>
                                     <td class="p-2 text-left">
-                                        <InputLabel for="{{order_detail.id}}_priority" value="Priority" />
+                                        <input id="{{order_detail.id}}_amount" name="{{order_detail.id}}_amount" type="number_input" step="0.01" class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                            v-model="order_detail.amount" required autofocus />
+                                        <InputError class="mt-2" :message="form.errors.details" />
+                                    </td>
+                                    <td class="p-2 text-left">                                    
+                                        <input id="{{order_detail.id}}_date_required" name="{{order_detail.id}}_date_required" type="date" class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                            v-model="order_detail.date_required" required autofocus />
+                                        <InputError class="mt-2" :message="form.errors.details" />
+                                    </td>
+                                    <td class="p-2 text-left">
                                         <select
                                             class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                             name="{{order_detail.id}}_priority" id="{{order_detail.id}}_priority" v-model.number="order_detail.priority_id">
@@ -179,17 +179,14 @@ const removeDetail = (detail_id, event) =>
                                                 priority.name }}
                                             </option>
                                         </select>
-                                        <InputError class="mt-2" :message="form.errors.priority" />
+                                        <InputError class="mt-2" :message="form.errors.details" />
                                     </td>
                                     <td class="p-2 text-left"> 
-                                        <InputLabel for="{{order_detail.id}}_account" value="Account" />
-
                                         <TextInput id="{{order_detail.id}}_account" name="{{order_detail.id}}_account" type="text" class="mt-1 block w-full"
                                             v-model="order_detail.account" required autofocus />
 
-                                        <InputError class="mt-2" :message="form.errors.account" /></td>
+                                        <InputError class="mt-2" :message="form.errors.details" /></td>
                                     <td class="p-2 text-left">
-                                        <InputLabel for="{{order_detail.id}}_status" value="Status" />
                                         <select
                                             class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                             name="{{order_detail.id}}_status" id="{{order_detail.id}}_status" v-model.number="order_detail.status_id">
@@ -198,7 +195,7 @@ const removeDetail = (detail_id, event) =>
                                                 status.name }}
                                             </option>
                                         </select>
-                                        <InputError class="mt-2" :message="form.errors.status" />
+                                        <InputError class="mt-2" :message="form.errors.details" />
                                     </td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">                                            
