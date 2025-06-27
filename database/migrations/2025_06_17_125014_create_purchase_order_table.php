@@ -25,7 +25,7 @@ return new class extends Migration
 
         Schema::create('purchase_order_details', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(PurchaseOrder::class, 'purchaser_order_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(PurchaseOrder::class, 'purchase_order_id')->constrained()->cascadeOnDelete();
             $table->integer('qty');
             $table->string('item_description');
             $table->integer('amount');

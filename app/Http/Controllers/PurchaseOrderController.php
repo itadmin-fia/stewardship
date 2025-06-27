@@ -62,16 +62,37 @@ class PurchaseOrderController extends Controller
         $request->validate([
             'description' => 'required|string|max:255',
             'department_id' => 'required|int',
-            'date' => 'required|datetime',
+            'date' => 'required|date',
             'supplier' => 'required|string|max:255',
+            'details.*.qty' => 'required|int|gt:0',
+            'details.*.item_description' => 'required|string|max:255',
+            'details.*.amount' => 'required|numeric|gt:0',
+            'details.*.date_required' => 'required|date',
+            'details.*.priority_id' => 'required|int',
+            'details.*.account' => 'required|string|max:255',
+            'details.*.status_id' => 'required|int'
         ]);
         
-        PurchaseOrder::create([
+        $new = PurchaseOrder::create([
             'description' => $request->description,
             'department_id' => $request->department_id,
             'date' => $request->date,
             'supplier' => $request->supplier
         ]);
+
+        foreach($request->details as $det)
+        {
+            PurchaseOrderDetail::create([
+                'purchase_order_id' => $new->id,
+                'qty' => $det->qty,
+                'item_description' => $det->item_description,
+                'amount' => $det->amount,
+                'date_required' => $det->date_required,
+                'priority_id' => $det->priority_id,
+                'account' => $det->account,
+                'status_id' => $det->status_id
+            ]);
+        }
         
         return to_route('purchase_order.index');
     }
