@@ -98,6 +98,7 @@ const submit = () => {
                                                 <option value="2">Edit</option>
                                                 <option value="3">Create</option>
                                                 <option value="4">Delete</option>
+                                                <option v-if="permission == 'purchase_order'" value="5">Complete</option>
                                             </select>
                                         </div>
                                     </div>

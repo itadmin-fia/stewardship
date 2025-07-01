@@ -13,11 +13,10 @@ class PriorityStatusSeeder extends Seeder
      */
     public function run(): void
     {
-
         Category::create([
             'type' => 'priority',
-            'name' => 'High',
-            'code' => 'HI',
+            'name' => 'Low',
+            'code' => 'LO',
         ]);
 
         Category::create([
@@ -28,13 +27,25 @@ class PriorityStatusSeeder extends Seeder
 
         Category::create([
             'type' => 'priority',
-            'name' => 'Low',
-            'code' => 'LO',
+            'name' => 'High',
+            'code' => 'HI',
         ]);
 
         Category::create([
             'type' => 'status',
-            'name' => 'Approval',
+            'name' => 'Awaiting Approval',
+            'code' => 'AA',
+        ]);
+        
+        Category::create([
+            'type' => 'status',
+            'name' => 'Denied',
+            'code' => 'NO',
+        ]);
+        
+        Category::create([
+            'type' => 'status',
+            'name' => 'Approved',
             'code' => 'AP',
         ]);
 
@@ -43,10 +54,16 @@ class PriorityStatusSeeder extends Seeder
             'name' => 'Ordered',
             'code' => 'OR',
         ]);
+        
+        Category::create([
+            'type' => 'status',
+            'name' => 'Back Ordered',
+            'code' => 'BO',
+        ]);
 
         Category::create([
             'type' => 'status',
-            'name' => 'In-Progress',
+            'name' => 'Delivered',
             'code' => 'IP',
         ]);
 

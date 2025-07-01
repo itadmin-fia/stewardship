@@ -22,7 +22,7 @@ defineProps({
     details: Array
 });
 
-const approval = usePage().props.statuses.find(o => o.name === "Approval");
+const approval = usePage().props.statuses.find(o => o.name === "Awaiting Approval");
 const low = usePage().props.priorities.find(o => o.name === "Low");
 
 var form = useForm({
@@ -144,10 +144,10 @@ const removeDetail = (detail_id, event) =>
                                         <TH heading="" width="w-4">Qty</TH>
                                         <TH heading="" width="w-16">Item Description</TH>
                                         <TH heading="" width="w-6">Amount</TH>
-                                        <TH heading="" width="w-10">Date Required</TH>
+                                        <TH heading="" width="w-8">Date Required</TH>
                                         <TH heading="" width="w-8">Priority</TH>
-                                        <TH heading="" width="w-16">Account</TH>
-                                        <TH heading="" width="w-8">Order Status</TH>
+                                        <TH heading="" width="w-14">Account</TH>
+                                        <TH heading="" width="w-10">Order Status</TH>
                                         <TH heading="" width="w-4" class="text-right">
                                             <button id="btn_add_detail" @click.prevent="addDetail($event)" class="inline-flex items-center px-4 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canEdit">
                                                 <PlusIcon class="h-5 w-5 text-white"/>
@@ -195,7 +195,7 @@ const removeDetail = (detail_id, event) =>
 
                                         <InputError class="mt-2" :message="form.errors.details" /></td>
                                     <td class="p-2 text-left">
-                                        <select
+                                        <select disabled="true"
                                             class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                             :id="order_detail.id + '_status'" :name="order_detail.id + '_status'" v-model.number="order_detail.status_id">
                                             <option value="">- Select -</option>

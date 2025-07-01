@@ -82,6 +82,7 @@ class PurchaseOrderController extends Controller
 
         foreach($request->details as $det)
         {
+            dd($det);
             PurchaseOrderDetail::create([
                 'purchase_order_id' => $new->id,
                 'qty' => $det->qty,

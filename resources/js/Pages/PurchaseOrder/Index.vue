@@ -118,7 +118,7 @@ const breadcrumbs = [
 
                                 <tr class="border-b border-gray-200" v-for="purchase_order in purchase_orders.data" :key="purchase_order.id">
                                     <td class="p-2 text-left">
-                                        <Link :href="route('department.show', purchase_order.department_id)">
+                                        <Link :href="route('department.show', purchase_order.department.id)">
                                             {{ purchase_order.department.name }}
                                         </Link>
                                     </td>

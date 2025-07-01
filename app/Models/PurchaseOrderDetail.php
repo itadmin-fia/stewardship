@@ -22,34 +22,6 @@ class PurchaseOrderDetail extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public static function formInputGroups()
-    {
-        return [
-            [
-                'inputs' => [
-                    [
-                        'name' => 'qty',
-                        'type' => 'number_input',
-                        'label' => 'Qty',
-                        'default' => '0',    
-                    ],
-                    [
-                        'name' => 'item_description',
-                        'type' => 'text_input',
-                        'label' => 'Item Description',
-                        'default' => '',
-                    ],
-                    [
-                        'name' => 'date',
-                        'type' => 'date_select',
-                        'label' => 'Date',
-                        'readonly' => 'true',
-                    ]
-                ],
-            ],     
-        ];
-    }
-
     protected $fillable = [
         'qty',
         'item_description',

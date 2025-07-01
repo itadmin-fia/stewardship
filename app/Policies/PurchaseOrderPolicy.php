@@ -77,4 +77,12 @@ class PurchaseOrderPolicy
     {
         return ($user->role->permissions['purchase_order'] ?? 0) >= 4;
     }
+
+    /**
+     * Determine whether the user can complete a purchase order.
+     */
+    public function complete(User $user, PurchaseOrder $purchase_order): bool
+    {
+        return ($user->role->permissions['purchase_order'] ?? 0) >= 5;
+    }
 }
