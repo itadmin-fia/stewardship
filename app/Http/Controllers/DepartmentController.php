@@ -27,6 +27,10 @@ class DepartmentController extends Controller
     {
         $sort = $request->input('sort', 'name');
         $sort_direction = $request->input('sort_direction', 'asc');
+        if($sort == 'acting_head_of_department')
+            $sort = 'acting_head.first_name';
+        if($sort == 'head_of_department')
+            $sort = 'head.first_name';
         
         $departments = Department::leftJoin('staff as head', 'departments.head_id', 'head.id')
             ->leftJoin('staff as acting_head','departments.acting_head_id', 'acting_head.id')

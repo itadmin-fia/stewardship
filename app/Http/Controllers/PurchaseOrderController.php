@@ -26,10 +26,13 @@ class PurchaseOrderController extends Controller
     {
         $sort = $request->input('sort', 'description');
         $sort_direction = $request->input('sort_direction', 'asc');
+        if($sort == 'department')
+            $sort = 'departments.name';
         
         $purchase_orders = PurchaseOrder::leftJoin('departments', 'purchase_orders.department_id', 'departments.id')
+            ->when($request->filled('department'), fn($q) => $q->where('departments.name', 'LIKE', '%' . $request->department . '%'))
             ->when($request->filled('description'), fn($q) => $q->where('description', 'LIKE', '%' . $request->description . '%'))
-            ->select('purchase_orders.id', 'description', 'head_id', 'acting_head_id')
+            ->select('purchase_orders.id', 'description', 'date', 'supplier', 'department_id')
             ->with('department:id,name')
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
@@ -104,7 +107,11 @@ class PurchaseOrderController extends Controller
     public function show(PurchaseOrder $purchase_order)
     {
         return Inertia::render('PurchaseOrder/Show', [
-            'department' => $purchase_order->load('department:id,name'),
+            'purchase_order' => $purchase_order->load('department:id,name'),
+            'departments' => fn() => Department::select('id', 'name')->get(),
+            'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
+            'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
+            'details' => fn() => PurchaseOrderDetail::where('id')
         ]);
     }
 

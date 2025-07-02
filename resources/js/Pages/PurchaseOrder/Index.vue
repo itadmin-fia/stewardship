@@ -30,7 +30,7 @@ const getRecords = () => {
     loading.value = true
     router.get(route('purchase_order.index'), { 
         only: ['purchase_orders'],
-        department: department.name.value, 
+        department: department.value, 
         description: description.value,
         sort: sort.value, 
         sort_direction: sort_direction.value 
@@ -118,7 +118,7 @@ const breadcrumbs = [
 
                                 <tr class="border-b border-gray-200" v-for="purchase_order in purchase_orders.data" :key="purchase_order.id">
                                     <td class="p-2 text-left">
-                                        <Link :href="route('department.show', purchase_order.department.id)">
+                                        <Link :href="route('department.show', purchase_order.department.id)"v-if="purchase_order.department">
                                             {{ purchase_order.department.name }}
                                         </Link>
                                     </td>
@@ -131,8 +131,8 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">{{ purchase_order.supplier }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order.show', department.id)" />
-                                            <DeleteButton :heading="`Delete ${purchase_order.description}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order.destroy', department.id)" />    
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order.show', purchase_order.id)" />
+                                            <DeleteButton :heading="`Delete ${purchase_order.description}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order.destroy', purchase_order.id)" />    
                                         </span>
                                     </td>
                                 </tr>
