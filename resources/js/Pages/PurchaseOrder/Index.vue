@@ -97,7 +97,7 @@ const breadcrumbs = [
                                             id="department"
                                             type="text"
                                             class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
-                                            v-model="name"
+                                            v-model="department"
                                             placeholder="Search"
                                         />
                                     </td>
@@ -106,7 +106,7 @@ const breadcrumbs = [
                                             id="description"
                                             type="text"
                                             class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
-                                            v-model="name"
+                                            v-model="description"
                                             placeholder="Search"
                                         />
                                     </td>                                    

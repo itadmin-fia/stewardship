@@ -37,6 +37,7 @@ use App\Http\Controllers\TodaysMealOrderController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserMealOrderController;
 use App\Http\Controllers\UserMenuOrderController;
+use App\Http\Controllers\XeroAccountController;
 use App\Http\Middleware\IsAdmin;
 use App\Http\Middleware\RequiresFamily;
 use App\Http\Middleware\RestrictMenuOrderToFamily;
@@ -199,6 +200,13 @@ Route::post('/admin/selected_menu_item/{selected_menu_item}/report', [SelectedMe
 Route::post('/admin/menu/{menu}/report', [MenuReportController::class, 'show'])->middleware(['auth', 'verified'])->name('menu.report');
 Route::post('/admin/menu/{menu}/pdf', [MenuPdfController::class, 'show'])->middleware(['auth', 'verified'])->name('menu.pdf');
 
+Route::get('/admin/xero_accounts', [XeroAccountController::class, 'index'])->middleware(['auth', 'verified'])->name('xero_accounts.index');
+Route::get('/admin/xero_accounts/create', [XeroAccountController::class, 'create'])->middleware(['auth', 'verified'])->name('xero_accounts.create');
+Route::get('/admin/xero_accounts/{account}', [XeroAccountController::class, 'show'])->middleware(['auth', 'verified'])->name('xero_accounts.show');
+Route::get('/admin/xero_accounts/{account}/edit', [XeroAccountController::class, 'edit'])->middleware(['auth', 'verified'])->name('xero_accounts.edit');
+Route::put('/admin/xero_accounts/{account}', [XeroAccountController::class, 'update'])->middleware(['auth', 'verified'])->name('xero_accounts.update');
+Route::post('/admin/xero_accounts', [XeroAccountController::class, 'store'])->middleware(['auth', 'verified'])->name('xero_accounts.store');
+Route::delete('/admin/xero_accounts/{account}', [XeroAccountController::class, 'destroy'])->middleware(['auth', 'verified'])->name('xero_accounts.destroy');
 
 Route::get('/admin/menu_items', [MenuItemController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_item.index');
 Route::get('/admin/menu_items/create', [MenuItemController::class, 'create'])->middleware(['auth', 'verified'])->name('menu_item.create');

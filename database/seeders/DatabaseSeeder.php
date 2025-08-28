@@ -74,6 +74,8 @@ class DatabaseSeeder extends Seeder
             MenuItemSeeder::class,
             CategorySeeder::class,
             MealTypeSeeder::class,
+            PriorityStatusSeeder::class,
+            XeroAccountSeeder::class,
         ]);
 
 

@@ -23,6 +23,7 @@ let head_of_department = ref(route().params.head_of_department ?? '')
 let acting_head_of_department = ref(route().params.acting_head_of_department ?? '')
 let sort = ref(route().params.sort ?? 'name')
 let sort_direction = ref(route().params.sort_direction ?? 'asc')
+console.log(sort);
 const loading = ref(false)
 watch(name, throttle((value) => getRecords(), 300))
 watch(head_of_department, throttle((value) => getRecords(), 300))
