@@ -3,7 +3,7 @@
 
 Please click on the link below if you would like to place hotlunch orders for {{ $menu->starts_at->format('F d') }} - {{ $menu->ends_at->format('F d') }}.
 
-<x-mail::button :url="route('user.menu_order.create', $menu->id)">
+<x-mail::button :url="route('user_menu_order.create', $menu->id)">
 Create Hotlunch Order
 </x-mail::button>
 

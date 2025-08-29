@@ -20,7 +20,7 @@ const props = defineProps({
 const breadcrumbs = [
     {
         label: 'Menu Items',
-        href: route('user.menu_order.index')
+        href: route('user_menu_order.index')
     },
     {
         label: `Menu Order from ${formatDate(new Date(props.menu.starts_at))} - ${formatDate(new Date(props.menu.ends_at))}`,
@@ -164,7 +164,7 @@ onMounted(() => {
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Menu Order for {{ formatDate(new Date(menu.starts_at)) }}  - {{formatDate(new Date(props.menu.ends_at))}}
-                <Link :href="route('user.menu_order.edit', [props.menu.id, props.menu_order.id])" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
+                <Link :href="route('user_menu_order.edit', [props.menu.id, props.menu_order.id])" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
             </h2>
         </template>
         <div>

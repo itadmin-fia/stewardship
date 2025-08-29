@@ -31,153 +31,187 @@ const canView = (permission) => {
 
 const adminNavigation = [
     {
-        type: 'link',
-        heading: 'Dashboard',
-        href: route('dashboard'),
-        active: route().current('dashboard'),
+        type: 'expandable',
+        heading: 'Hot Lunch',
+        active: route().current('dashboard') || route().current('user_meal_order.*') || route().current('user_menu_order.*') || route().current('meal_order.*') || route().current('daily.meal_order.*') || route().current('menu_order.*') || route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*'),
         show: page.props.auth?.user,
-    },    
-    {
-        type: 'link',
-        heading: 'View My Orders',
-        href: route('user.meal_order.index', [formatDateForUrlParameter(today)]),
-        active: route().current('user.meal_order.*'),
-        show: page.props.auth?.user.family_id,
-    },
-    {
-        type: 'link',
-        heading: 'Place/Amend Orders',
-        href: route('user.menu_order.index'),
-        active: route().current('user.menu_order.*'),
-        show: page.props.auth?.user.family_id,
-    },
-    {
-        type: 'expandable',
-        heading: 'Catering',
-        active: route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*'),
-        show: canView(permissions.value?.menu) || canView(permissions.value?.menu_item) || canView(permissions.value?.meal_type) || canView(permissions.value?.caterer) || canView(permissions.value?.catering_company) || canView((page.props.auth?.user.caterer_id ? 1 : 0)),
         children: [
             {
                 type: 'link',
-                heading: 'Today\'s Meal Orders',
-                href: route('today.meal_order.index'),
-                active: route().current('meal_order.*'),
-                show: canView(permissions.value?.todays_meal_order ?? (page.props.auth?.user.caterer_id ? 1 : 0)),
+                heading: 'Dashboard',
+                href: route('dashboard'),
+                active: route().current('dashboard'),
+                show: page.props.auth?.user,
+            },    
+            {
+                type: 'link',
+                heading: 'View My Orders',
+                href: route('user_meal_order.index', [formatDateForUrlParameter(today)]),
+                active: route().current('user_meal_order.*'),
+                show: page.props.auth?.user.family_id,
             },
             {
                 type: 'link',
-                heading: 'Daily Meal Orders',
-                href: route('daily.meal_order.index', [formatDateForUrlParameter(today)]),
-                active: route().current('daily.meal_order.*'),
-                show: canView(permissions.value?.meal_order ?? (page.props.auth?.user.caterer_id ? 1 : 0)),
+                heading: 'Place/Amend Orders',
+                href: route('user_menu_order.index'),
+                active: route().current('user_menu_order.*'),
+                show: page.props.auth?.user.family_id,
             },
             {
-                type: 'link',
-                heading: 'Menus',
-                href: route('menu.index'),
-                active: route().current('menu.*'),
-                show: canView(permissions.value?.menu),
-            },
+                type: 'expandable',
+                heading: 'Catering',
+                active: route().current('meal_order.*') || route().current('daily.meal_order.*') || route().current('menu_order.*') || route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*'),
+                show: canView(permissions.value?.menu) || canView(permissions.value?.menu_item) || canView(permissions.value?.meal_type) || canView(permissions.value?.caterer) || canView(permissions.value?.catering_company) || canView((page.props.auth?.user.caterer_id ? 1 : 0)),
+                children: [
+                    {
+                        type: 'link',
+                        heading: 'Today\'s Meal Orders',
+                        href: route('today.meal_order.index'),
+                        active: route().current('meal_order.*'),
+                        show: canView(permissions.value?.todays_meal_order ?? (page.props.auth?.user.caterer_id ? 1 : 0)),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Daily Meal Orders',
+                        href: route('daily.meal_order.index', [formatDateForUrlParameter(today)]),
+                        active: route().current('daily.meal_order.*'),
+                        show: canView(permissions.value?.meal_order ?? (page.props.auth?.user.caterer_id ? 1 : 0)),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Menus',
+                        href: route('menu.index'),
+                        active: route().current('menu.*'),
+                        show: canView(permissions.value?.menu),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Menu Orders',
+                        href: route('menu_order.index'),
+                        active: route().current('menu_order.*'),
+                        show: canView(permissions.value?.menu_order),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Menu Items',
+                        href: route('menu_item.index'),
+                        active: route().current('menu_item.*'),
+                        show: canView(permissions.value?.menu_item),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Meal Types',
+                        href: route('meal_type.index'),
+                        active: route().current('meal_type.*'),
+                        show: canView(permissions.value?.meal_type),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Caterers',
+                        href: route('caterer.index'),
+                        active: route().current('caterer.*'),
+                        show: canView(permissions.value?.caterer),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Catering Companies',
+                        href: route('catering_company.index'),
+                        active: route().current('catering_company.*'),
+                        show: canView(permissions.value?.catering_company),
+                    },
+                ]
+            },              
+        ]
+    },     
+    {
+        type: 'expandable',
+        heading: 'Purchase Orders',
+        active: route().current('purchase_order.*'),
+        show: canView(permissions.value?.purchase_order),
+        children: [
             {
                 type: 'link',
-                heading: 'Menu Orders',
-                href: route('menu_order.index'),
-                active: route().current('menu_order.*'),
-                show: canView(permissions.value?.menu_order),
-            },
-            {
-                type: 'link',
-                heading: 'Menu Items',
-                href: route('menu_item.index'),
-                active: route().current('menu_item.*'),
-                show: canView(permissions.value?.menu_item),
-            },
-            {
-                type: 'link',
-                heading: 'Meal Types',
-                href: route('meal_type.index'),
-                active: route().current('meal_type.*'),
-                show: canView(permissions.value?.meal_type),
-            },
-            {
-                type: 'link',
-                heading: 'Caterers',
-                href: route('caterer.index'),
-                active: route().current('caterer.*'),
-                show: canView(permissions.value?.caterer),
-            },
-            {
-                type: 'link',
-                heading: 'Catering Companies',
-                href: route('catering_company.index'),
-                active: route().current('catering_company.*'),
-                show: canView(permissions.value?.catering_company),
+                heading: 'View Orders',
+                href: route('purchase_order.index'),
+                active: route().current('purchase_order.*'),
+                show: canView(permissions.value?.purchase_order),
             },
         ]
-    },  
+    },
     {
         type: 'expandable',
-        heading: 'Authentication',
-        active: route().current('user.*') || route().current('role.*'),
-        show: canView(permissions.value?.user) || canView(permissions.value?.role),
+        heading: 'Administration',
+        active: route().current('family.*') || route().current('guardian.*') || route().current('student.*') || route().current('staff.*') || route().current('guest.*') || 
+            route().current('user.*') || route().current('role.*') || route().current('category.*') || route().current('department.*') || route().current('xero_accounts.*'),
+        show: canView(permissions.value?.family) || canView(permissions.value?.guardian) || canView(permissions.value?.staff) || canView(permissions.value?.student) || 
+            canView(permissions.value?.guest) || canView(permissions.value?.user) || canView(permissions.value?.role) || canView(permissions.value?.category) || 
+            canView(permissions.value?.department) || canView(permissions.value?.xero_accounts),
         children: [
             {
-                type: 'link',
-                heading: 'Users',
-                href: route('user.index'),
-                active: route().current('user.*'),
-                show: canView(permissions.value?.user),
-            },
+                type: 'expandable',
+                heading: 'Authentication',
+                active: route().current('user.*') || route().current('role.*'),
+                show: canView(permissions.value?.user) || canView(permissions.value?.role),
+                children: [
+                    {
+                        type: 'link',
+                        heading: 'Users',
+                        href: route('user.index'),
+                        active: route().current('user.*'),
+                        show: canView(permissions.value?.user),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Roles',
+                        href: route('role.index'),
+                        active: route().current('role.*'),
+                        show: canView(permissions.value?.role),
+                    },
+                ]
+            },  
             {
-                type: 'link',
-                heading: 'Roles',
-                href: route('role.index'),
-                active: route().current('role.*'),
-                show: canView(permissions.value?.role),
-            },
-        ]
-    },  
-    {
-        type: 'expandable',
-        heading: 'People',
-        active: route().current('family.*') || route().current('guardian.*') || route().current('student.*') || route().current('staff.*') || route().current('category.*'),
-        show: canView(permissions.value?.family) || canView(permissions.value?.guardian) || canView(permissions.value?.staff) || canView(permissions.value?.student) || canView(permissions.value?.category),
-        children: [
-            {
-                type: 'link',
-                heading: 'Families',
-                href: route('family.index'),
-                active: route().current('family.*'),
-                show: canView(permissions.value?.family),
-            },
-            {
-                type: 'link',
-                heading: 'Guardians',
-                href: route('guardian.index'),
-                active: route().current('guardian.*'),
-                show: canView(permissions.value?.guardian),
-            },
-            {
-                type: 'link',
-                heading: 'Staff',
-                href: route('staff.index'),
-                active: route().current('staff.*'),
-                show: canView(permissions.value?.staff),
-            },
-            {
-                type: 'link',
-                heading: 'Students',
-                href: route('student.index'),
-                active: route().current('student.*'),
-                show: canView(permissions.value?.student),
-            },
-            {
-                type: 'link',
-                heading: 'Guests',
-                href: route('guest.index'),
-                active: route().current('guest.*'),
-                show: canView(permissions.value?.guest),
-            },
+                type: 'expandable',
+                heading: 'People',
+                active: route().current('family.*') || route().current('guardian.*') || route().current('student.*') || route().current('staff.*') || route().current('guest.*'),
+                show: canView(permissions.value?.family) || canView(permissions.value?.guardian) || canView(permissions.value?.staff) || canView(permissions.value?.student) || canView(permissions.value?.guest),
+                children: [
+                    {
+                        type: 'link',
+                        heading: 'Families',
+                        href: route('family.index'),
+                        active: route().current('family.*'),
+                        show: canView(permissions.value?.family),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Guardians',
+                        href: route('guardian.index'),
+                        active: route().current('guardian.*'),
+                        show: canView(permissions.value?.guardian),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Staff',
+                        href: route('staff.index'),
+                        active: route().current('staff.*'),
+                        show: canView(permissions.value?.staff),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Students',
+                        href: route('student.index'),
+                        active: route().current('student.*'),
+                        show: canView(permissions.value?.student),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Guests',
+                        href: route('guest.index'),
+                        active: route().current('guest.*'),
+                        show: canView(permissions.value?.guest),
+                    },            
+                ]
+            }, 
             {
                 type: 'link',
                 heading: 'Categories',
@@ -185,14 +219,6 @@ const adminNavigation = [
                 active: route().current('category.*'),
                 show: canView(permissions.value?.category),
             },
-        ]
-    }, 
-    {
-        type: 'expandable',
-        heading: 'Administration',
-        active: route().current('department.*') || route().current('purchase_order.*'),
-        show: canView(permissions.value?.department) || canView(permissions.value?.purchase_order),
-        children: [
             {
                 type: 'link',
                 heading: 'Departments',
@@ -202,13 +228,13 @@ const adminNavigation = [
             },
             {
                 type: 'link',
-                heading: 'Purchase Orders',
-                href: route('purchase_order.index'),
-                active: route().current('purchase_order.*'),
-                show: canView(permissions.value?.purchase_order),
+                heading: 'Xero Accounts',
+                href: route('xero_accounts.index'),
+                active: route().current('xero_accounts.*'),
+                show: canView(permissions.value?.xero_accounts),
             },
         ]
-    },     
+    },  
     {
         type: 'expandable',
         heading: 'App Admin',
@@ -301,12 +327,12 @@ const adminNavigation = [
 
                                         <template #content>
                                             <DropdownLink 
-                                            :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])" 
+                                            :href="route('user_meal_order.index', [formatDateForUrlParameter(today)])" 
                                             v-if="$page.props.auth?.user.family_id">
                                                 View My Orders
                                             </DropdownLink>
                                             <DropdownLink 
-                                            :href="route('user.menu_order.index')" 
+                                            :href="route('user_menu_order.index')" 
                                             v-if="$page.props.auth?.user.family_id">
                                                 Place/Amend Orders
                                             </DropdownLink>
@@ -371,12 +397,19 @@ const adminNavigation = [
                         <template v-if="navigation.show">
                             <ResponsiveNavExpandable :heading="navigation.heading" :active="navigation.active" v-if="navigation.type == 'expandable'">
                                 <template v-for="child in navigation.children">
-                                    <ResponsiveNavLink :href="child.href" :active="child.active" v-if="child.show">
-                                    {{ child.heading }}
+                                    <ResponsiveNavExpandable :heading="child.heading" :active="child.active" v-if="child.type == 'expandable'" :indent="true">
+                                        <template v-for="subchild in child.children">
+                                            <ResponsiveNavLink :href="subchild.href" :active="subchild.active" v-if="subchild.show" :indent="true">
+                                            {{ subchild.heading }}
+                                            </ResponsiveNavLink>
+                                        </template>
+                                    </ResponsiveNavExpandable>
+                                    <ResponsiveNavLink :href="child.href" :active="child.active" v-else-if="child.show">
+                                        {{ child.heading }}
                                     </ResponsiveNavLink>
                                 </template>
                             </ResponsiveNavExpandable>
-                            <ResponsiveNavLink :href="navigation.href" :active="navigation.active" v-else>
+                            <ResponsiveNavLink :href="navigation.href" :active="navigation.active" v-else-if="navigation.show">
                                 {{ navigation.heading }}
                             </ResponsiveNavLink>
                         </template>
@@ -393,14 +426,14 @@ const adminNavigation = [
 
                         <div class="mt-3 space-y-1">
                             <ResponsiveNavLink 
-                            :href="route('user.meal_order.index', [formatDateForUrlParameter(today)])"  
-                            :active="route().current('user.meal_order.*')" 
+                            :href="route('user_meal_order.index', [formatDateForUrlParameter(today)])"  
+                            :active="route().current('user_meal_order.*')" 
                             v-if="user.family_id">
                                 View My Orders
                             </ResponsiveNavLink>
                             <ResponsiveNavLink 
-                            :href="route('user.menu_order.index')" 
-                            :active="route().current('user.menu_order.*')" 
+                            :href="route('user_menu_order.index')" 
+                            :active="route().current('user_menu_order.*')" 
                             v-if="user.family_id">
                                 Place/Amend Orders
                             </ResponsiveNavLink>

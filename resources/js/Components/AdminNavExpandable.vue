@@ -5,20 +5,16 @@ import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/vue/24/outline';
 const props = defineProps({
     heading: String,
     active: Boolean,
+    indent: Boolean,
 });
 
 const expanded = ref(props.active)
 
 const headingClasses = computed(() =>
-    props.active
-        ? 'block w-full pl-8 pr-8 py-2 text-left text-base font-medium text-secondary-700 bg-secondary-200 focus:outline-none focus:text-secondary-800 focus:bg-secondary-200 focus:border-secondary-700 transition duration-150 ease-in-out'
-        : 'block w-full pl-8 pr-8 py-2 text-left text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300 focus:outline-none focus:text-gray-800 focus:bg-gray-50 focus:border-gray-300 transition duration-150 ease-in-out'
-);
-
-const containerClasses = computed(() =>
-    props.active
-        ? 'block w-full border-l-4 border-secondary-400 text-left text-base font-medium text-secondary-700 bg-secondary-100 focus:outline-none focus:text-secondary-800 focus:bg-secondary-100 focus:border-secondary-700 transition duration-150 ease-in-out'
-        : 'block w-full border-l-4 border-transparent text-left text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300 focus:outline-none focus:text-gray-800 focus:bg-gray-50 focus:border-gray-300 transition duration-150 ease-in-out'
+    (props.active
+        ? 'block w-full pr-8 py-2 text-left text-base font-medium text-secondary-700 bg-secondary-200 focus:outline-none focus:text-secondary-800 focus:bg-secondary-200 focus:border-secondary-700 transition duration-150 ease-in-out'
+        : 'block w-full pr-8 py-2 text-left text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300 focus:outline-none focus:text-gray-800 focus:bg-gray-50 focus:border-gray-300 transition duration-150 ease-in-out')
+    + (props.indent ? ' pl-8' : ' pl-4')
 );
 </script>
 

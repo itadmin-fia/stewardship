@@ -511,7 +511,7 @@ const defaultSelect = () => {
                             </div>  
                             <MenuOrderSummary :total_price="totalPrice" />
                             <FormFooter 
-                            :cancel_href="route('user.menu_order.index')" 
+                            :cancel_href="route('user_menu_order.index')" 
                             :processing="form.processing" 
                             primary_label="Create" 
                             :errors="form.errors" 

@@ -53,7 +53,7 @@ const year = computed(() => {
     return dayjs(pickedDate.value).format('YYYY')
 })
 const submit = () => {
-    form.get(route('user.meal_order.index', [dayjs(pickedDate.value).format('YYYY-MM-DD')]), {
+    form.get(route('user_meal_order.index', [dayjs(pickedDate.value).format('YYYY-MM-DD')]), {
         preserveScroll: true,
         onSuccess: (response) => {
             setTimeout(() => status.value = '', 2000)

@@ -50,12 +50,19 @@
           <template v-if="navigation.show">
               <AdminNavExpandable :heading="navigation.heading" :active="navigation.active" v-if="navigation.type == 'expandable'">
                 <template v-for="child in navigation.children">
-                    <AdminNavLink :href="child.href" :active="child.active" v-if="child.show">
-                    {{ child.heading }}
-                    </AdminNavLink>
+                    <AdminNavExpandable :heading="child.heading" :active="child.active" v-if="child.type == 'expandable'" :indent="true">
+                    <template v-for="subchild in child.children">
+                        <AdminNavLink :href="subchild.href" :active="subchild.active" v-if="subchild.show" :indent="true">
+                        {{ subchild.heading }}
+                        </AdminNavLink>
+                    </template>
+                  </AdminNavExpandable>
+                  <AdminNavLink :href="child.href" :active="child.active" v-else-if="child.show">
+                      {{ child.heading }}
+                  </AdminNavLink>
                 </template>
               </AdminNavExpandable>
-              <AdminNavLink :href="navigation.href" :active="navigation.active" v-else>
+              <AdminNavLink :href="navigation.href" :active="navigation.active" v-else-if="navigation.show">
                   {{ navigation.heading }}
               </AdminNavLink>
           </template>

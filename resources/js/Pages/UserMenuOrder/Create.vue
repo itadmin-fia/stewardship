@@ -159,7 +159,7 @@ const totalPrice = computed(() => {
 const breadcrumbs = [
     {
         label: 'My Menu Orders',
-        href: route('user.menu_order.index')
+        href: route('user_menu_order.index')
     },
     {
         label: 'Create',
@@ -208,7 +208,7 @@ const submit = () => {
             return carry
         }, [])
     }))
-    .post(route('user.menu_order.store', props.menu.id), {
+    .post(route('user_menu_order.store', props.menu.id), {
         onSuccess: () => {
             status.value = `Menu Order successfully created`
             form.reset()
@@ -339,7 +339,7 @@ onMounted(() => {
                             <MenuOrderSummary :total_price="totalPrice" />
 
                             <FormFooter 
-                            :cancel_href="route('user.menu_order.index')" 
+                            :cancel_href="route('user_menu_order.index')" 
                             :processing="form.processing" 
                             primary_label="Create" 
                             :errors="form.errors" 

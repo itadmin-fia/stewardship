@@ -33,7 +33,8 @@ class Role extends Model
         ],
         'administration' => [
             'department',
-            'purchase_order'
+            'purchase_order',
+            'xero_accounts'
         ]
     ];
 

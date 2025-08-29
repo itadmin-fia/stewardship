@@ -69,13 +69,13 @@ class MenuOrderController extends Controller
         {
             session()->flash('error', "A Menu order has already been created for your family");
             
-            return to_route('user.menu_order.edit', [$menu, $menuOrder]);
+            return to_route('user_menu_order.edit', [$menu, $menuOrder]);
         }
         else if($request->guest_id && $menuOrder = MenuOrder::where('menu_id', $menu->id)->where('guest_id', $request->guest_id)->first())
         {
             session()->flash('error', "A Menu order has already been created for this guest");
             
-            return to_route('user.menu_order.edit', [$menu, $menuOrder]);
+            return to_route('user_menu_order.edit', [$menu, $menuOrder]);
         }
         
         $request->validate([

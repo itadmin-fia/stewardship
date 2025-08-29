@@ -34,7 +34,7 @@ watch(catering_company, throttle((value) => {
 const loading = ref(false)
 const refreshList = () => {
     loading.value = true
-    router.get(route('user.menu_order.index'), { 
+    router.get(route('user_menu_order.index'), { 
         only: ['menus'],
         catering_company: catering_company.value, 
         sort: sort.value, 
@@ -153,14 +153,14 @@ const download = (menu_id, menu_order_id, starts_at) => {
 
                                 <tr class="border-b border-gray-200" v-for="menu in menus.data" :key="menu.id">
                                     <td class="p-2 text-center ">
-                                        <CreateButton :admin="$page.props.auth.user.admin" :permission="3" :href="route('user.menu_order.create', menu.id)" v-if="!menu.menu_order_id"/>
+                                        <CreateButton :admin="$page.props.auth.user.admin" :permission="3" :href="route('user_menu_order.create', menu.id)" v-if="!menu.menu_order_id"/>
                                         <span class="flex gap-2 items-center justify-center" v-else>
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="2" :href="route('user.menu_order.edit', [menu.id, menu.menu_order_id])" v-if="show(menu.starts_at)"/> 
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="2" :href="route('user_menu_order.edit', [menu.id, menu.menu_order_id])" v-if="show(menu.starts_at)"/> 
                                             <button class="button button-primary" @click.prevent="download(menu.id, menu.menu_order_id, menu.starts_at)"><ArrowDownTrayIcon class="h-4 w-4 text-white"/></button>
                                         </span>
                                     </td>
                                     <td class="p-2 text-left">
-                                        <Link :href="route('user.menu_order.show', [menu.id, menu.menu_order_id])" v-if="menu.menu_order_id">
+                                        <Link :href="route('user_menu_order.show', [menu.id, menu.menu_order_id])" v-if="menu.menu_order_id">
                                             {{ dayjs(new Date(menu.starts_at)).format('MMMM YYYY') }}
                                         </Link>
                                         <span v-else>
