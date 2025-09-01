@@ -62,6 +62,10 @@ const setSort = (newSort) => {
 
 const breadcrumbs = [
     {
+        label: 'Administration',
+        href: ''
+    },
+    {
         label: 'Departments',
         href: ''
     },

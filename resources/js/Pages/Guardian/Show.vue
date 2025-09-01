@@ -13,6 +13,14 @@ const props = defineProps({
 
 const breadcrumbs = [
     {
+        label: 'Administration',
+        href: ''
+    },
+    {
+        label: 'People',
+        href: ''
+    },
+    {
         label: 'Guardians',
         href: route('guardian.index')
     },

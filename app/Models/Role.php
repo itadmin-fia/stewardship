@@ -26,15 +26,18 @@ class Role extends Model
         ],
         'people' => [
             'student',
-            'staff',
-            'category',
+            'staff',            
             'family',
+            'guardian',
             'guest',
         ],
         'administration' => [
             'department',
-            'purchase_order',
-            'xero_accounts'
+            'xero_accounts',
+            'category',
+        ],
+        'purchase_orders' => [
+            'purchase_order'
         ]
     ];
 

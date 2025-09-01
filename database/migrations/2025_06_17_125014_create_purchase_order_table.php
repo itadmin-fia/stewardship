@@ -4,9 +4,13 @@ use App\Models\XeroAccount;
 use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
+use App\Models\Staff;
+use Database\Seeders\XeroAccountSeeder;
+use Illuminate\Cache\DatabaseStore;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Seeder;
 
 return new class extends Migration
 {
@@ -46,6 +50,18 @@ return new class extends Migration
             $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
             $table->timestamps();
         });
+
+        Schema::create('purchase_order_comments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignIdFor(PurchaseOrder::class, 'purchase_order_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(Staff::class, 'staff_id')->constrained()->cascadeOnDelete();
+            $table->string('comment');
+            $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->timestamps();
+        });
+
+        $account_seeder = new XeroAccountSeeder();
+        $account_seeder->run();        
     }
 
     /**
@@ -55,6 +71,7 @@ return new class extends Migration
     {        
         Schema::dropIfExists('purchase_orders');
         Schema::dropIfExists('purchase_order_details');
+        Schema::dropIfExists('purchase_order_comments');
         Schema::dropIfExists('xero_accounts');
     }
 };

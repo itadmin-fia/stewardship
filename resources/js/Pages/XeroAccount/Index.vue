@@ -62,6 +62,10 @@ const setSort = (newSort) => {
 
 const breadcrumbs = [
     {
+        label: 'Administration',
+        href: ''
+    },
+    {
         label: 'Xero Accounts',
         href: ''
     },
@@ -76,8 +80,7 @@ const breadcrumbs = [
     <AuthenticatedLayout>
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
-                Categories
-                <CreateButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['xero_accounts'] ?? 0" :href="route('xero_accounts.create')" />
+                Xero Accounts
             </h2>
         </template>
         <div>
@@ -88,28 +91,20 @@ const breadcrumbs = [
                         <Table  :loading="loading" :columns="4" :items_length="accounts?.data.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Code" sort_label="code" @setSort="setSort" width="w-64">
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="Name" @setSort="setSort" width="w-64">
                                         
                                     </SortableTH>
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="Name" @setSort="setSort" width="w-44">
+
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Code" sort_label="code" @setSort="setSort" width="w-44">
                                         
                                     </SortableTH>
+                                    
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Type" sort_label="type" @setSort="setSort" width="w-44">
                                         
                                     </SortableTH>
                                     <TH heading="Tax Code" width="w-44"></TH>
-                                    <TH heading="" width="w-44"></TH>
                                 </tr>
                                 <tr class="bg-gray-200">
-                                    <td class="px-2 py-1">
-                                        <input
-                                            id="code"
-                                            type="text"
-                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
-                                            v-model="code"
-                                            placeholder="Search"
-                                        />
-                                    </td>
                                     <td class="px-2 py-1">
                                         <input
                                             id="name"
@@ -118,7 +113,16 @@ const breadcrumbs = [
                                             v-model="name"
                                             placeholder="Search"
                                         />
-                                    </td>                                    
+                                    </td>   
+                                    <td class="px-2 py-1">
+                                        <input
+                                            id="code"
+                                            type="text"
+                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                                            v-model="code"
+                                            placeholder="Search"
+                                        />
+                                    </td>                                                                     
                                     <td class="px-2 py-1">
                                         <select
                                             id="type"
@@ -130,15 +134,12 @@ const breadcrumbs = [
                                         </select>
                                     </td>
                                     <td class="px-2 py-1">Tax Code</td>
-                                    <td class="px-2 py-1"></td>
                                 </tr>
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="xero_account in accounts.data" :key="xero_account.id">
                                     <td class="p-2 text-left">
-                                        <Link :href="route('xero_accounts.show', xero_account.id)">
                                             {{ xero_account.name }}
-                                        </Link>
                                     </td>
                                     <td class="p-2 text-left">
                                             {{ xero_account.code }}
@@ -148,12 +149,6 @@ const breadcrumbs = [
                                     </td>
                                     <td class="p-2 text-left">
                                             {{ xero_account.tax_code }}
-                                    </td>
-                                    <td class="p-2 text-right ">
-                                        <span class="flex gap-2 items-center justify-end">
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['xero_accounts'] ?? 0" :href="route('xero_accounts.edit', xero_account.id)" />
-                                            <DeleteButton heading="Delete" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['xero_accounts'] ?? 0" :href="route('xero_accounts.destroy', xero_account.id)" />    
-                                        </span>
                                     </td>
                                 </tr>
 

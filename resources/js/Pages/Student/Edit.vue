@@ -39,6 +39,14 @@ const form = useForm({
 
 const breadcrumbs = [
     {
+        label: 'Administration',
+        href: ''
+    },
+    {
+        label: 'People',
+        href: ''
+    },
+    {
         label: 'Students',
         href: route('student.index')
     },

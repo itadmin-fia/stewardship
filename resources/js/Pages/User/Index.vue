@@ -149,6 +149,14 @@ const refreshList = () => {
 
 const breadcrumbs = [
     {
+        label: 'Administration',
+        href: ''
+    },
+    {
+        label: 'Authentication',
+        href: ''
+    },
+    {
         label: 'Users',
         href: ''
     },
@@ -172,7 +180,7 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="table.columns.length + 2" :items_length="users.data.length">
+                        <Table  :loading="loading" :columns="users.columns + 1" :items_length="users.data.length">
                             <template v-slot:head>
                                 <TableHead 
                                 :table="table" 
@@ -181,11 +189,6 @@ const breadcrumbs = [
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="user in users.data" :key="user.id">
-                                    <td class="p-2 text-right ">
-                                        <span class="flex gap-2 items-center justify-center">
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['user'] ?? 0" :href="route('user.edit', user.id)" />  
-                                        </span>
-                                    </td>
                                     <td class="p-2 text-left">
                                         <Link :href="route('user.show', user.id)">
                                             {{ user.first_name }} {{ user.last_name }}

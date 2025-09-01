@@ -23,7 +23,7 @@ const breadcrumbs = [
         href: route('purchase_order.index')
     },
     {
-        label: props.department.name,
+        label: props.purchase_order.name,
         href: ''
     }
 ]
@@ -76,47 +76,6 @@ const breadcrumbs = [
                     </div>
                 </div>
             </div>
-            <!-- Coming Soon 
-            <div class="py-4">
-                <div class="sm:px-6 lg:px-8">
-                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">
-                        <div>
-                            <h3 class="uppercase text-xs font-bold text-primary-500 flex justify-between items-center">
-                                Staff
-                                <AddStaffToDepartment 
-                                :department="department" 
-                                :meal_types="meal_types"
-                                :meat_types="meat_types"
-                                :notifications="notifications"
-                                :categories="categories.filter(c => c.type == 'staff')"
-                                />
-                            </h3>
-                            <Table  :loading="false" :columns="2" :items_length="department.staff?.length ?? 0">
-                                <template v-slot:head>
-                                    <tr class="border-b-2 border-gray-800">
-                                        <TH heading="Name" width=""></TH>
-                                        <TH heading="" width="w-44"></TH>
-                                    </tr>
-                                </template>
-                                <tr class="border-b border-gray-200" v-for="staff in department.staff ?? []" :key="staff.id">
-                                    <td class="p-2 text-left">
-                                        <Link :href="route('staff.show', staff.id)">
-                                            <p class="text-sm">{{ staff.first_name }} {{ staff.last_name }}</p>
-                                        </Link>
-                                    </td>
-                                    <td class="p-2 text-right ">
-                                        <span class="flex gap-2 items-center justify-end">
-                                        <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['staff'] ?? 0" :href="route('staff.edit', staff.id)" />
-                                        <DeleteButton :heading="`Remove ${staff.first_name} ${staff.last_name} from Department`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['department'] ?? 0" :href="route('department.staff.destroy', [department.id, staff.id])" /> 
-                                        </span>
-                                    </td>
-                                </tr>                                    
-                            </Table>
-                        </div>    
-                    </div>
-                </div>
-            </div>
-            -->
         </div>
     </AuthenticatedLayout>
 </template>

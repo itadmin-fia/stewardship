@@ -14,6 +14,10 @@ const props = defineProps({
 
 const breadcrumbs = [
     {
+        label: 'Administration',
+        href: ''
+    },
+    {
         label: 'Categories',
         href: route('category.index')
     },
