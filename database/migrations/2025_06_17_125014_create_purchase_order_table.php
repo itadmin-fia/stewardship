@@ -21,7 +21,7 @@ return new class extends Migration
     {
         Schema::create('xero_accounts', function (Blueprint $table) {
             $table->id();
-            $table->integer('code');
+            $table->bigInteger('code');
             $table->string('name');
             $table->string('type');
             $table->string('tax_code');
