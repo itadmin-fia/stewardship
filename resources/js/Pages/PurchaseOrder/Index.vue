@@ -61,6 +61,10 @@ const breadcrumbs = [
         label: 'Purchase Orders',
         href: ''
     },
+    {
+        label: 'View Orders',
+        href: ''
+    },
 ]
 
 </script>

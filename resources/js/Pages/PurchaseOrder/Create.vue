@@ -36,7 +36,7 @@ var form = useForm({
 
 const breadcrumbs = [
     {
-        label: 'Purchase Order',
+        label: 'Purchase Orders',
         href: route('purchase_order.index')
     },
     {
