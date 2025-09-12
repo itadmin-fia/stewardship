@@ -26,6 +26,9 @@ class PurchaseOrderController extends Controller
     {
         $sort = $request->input('sort', 'description');
         $sort_direction = $request->input('sort_direction', 'asc');
+        $page = $request->query('page', 1);
+        session()->put('currentPage', $page);
+
         if($sort == 'department')
             $sort = 'departments.name';
         
@@ -47,13 +50,15 @@ class PurchaseOrderController extends Controller
      */
     public function create()
     {
+        $page = session('currentPage');
         $details = [];
 
         return Inertia::render('PurchaseOrder/Create', [
             'departments' => fn() => Department::select('id', 'name')->get(),
             'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
             'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
-            'details' => $details
+            'details' => $details,
+            'currentPage' => $page,
         ]);
     }
 
@@ -62,6 +67,7 @@ class PurchaseOrderController extends Controller
      */
     public function store(Request $request)
     {   
+        $page = session('currentPage');
         $request->validate([
             'description' => 'required|string|max:255',
             'department_id' => 'required|int',
@@ -98,7 +104,7 @@ class PurchaseOrderController extends Controller
             ]);
         }
         
-        return to_route('purchase_order.index');
+        return to_route('purchase_order.index', ['page' => $page]);
     }
 
     /**
@@ -106,12 +112,14 @@ class PurchaseOrderController extends Controller
      */
     public function show(PurchaseOrder $purchase_order)
     {
+        $page = session('currentPage');
         return Inertia::render('PurchaseOrder/Show', [
             'purchase_order' => $purchase_order->load('department:id,name'),
             'departments' => fn() => Department::select('id', 'name')->get(),
             'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
             'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
-            'details' => fn() => PurchaseOrderDetail::where('id')
+            'details' => fn() => PurchaseOrderDetail::where('id'),
+            'currentPage' => $page,
         ]);
     }
 
@@ -120,8 +128,10 @@ class PurchaseOrderController extends Controller
      */
     public function edit(PurchaseOrder $purchase_order)
     {   
+        $page = session('currentPage');
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,
+            'currentPage' => $page,
         ]);
     }
 
@@ -130,6 +140,7 @@ class PurchaseOrderController extends Controller
      */
     public function update(Request $request, PurchaseOrder $purchase_order)
     {
+        $page = session('currentPage');
         $request->validate([
             'description' => 'required|string|max:255',
             'department_id' => 'required|int',
@@ -142,7 +153,7 @@ class PurchaseOrderController extends Controller
             'date' => $request->date,
         ]);
 
-        return to_route('purchase_order.index');
+        return to_route('purchase_order.index', ['page' => $page]);
     }
 
     /**
@@ -150,10 +161,11 @@ class PurchaseOrderController extends Controller
      */
     public function destroy(Request $request, PurchaseOrder $purchase_order)
     {       
+        $page = session('currentPage');
         $purchase_order->delete();
 
         session()->flash('success', "Purchase was deleted");
 
-        return to_route('purchase_order.index');
+        return to_route('purchase_order.index', ['page' => $page]);
     }
 }

@@ -28,6 +28,8 @@ class StudentController extends Controller
     {
         $sort = $request->input('sort', 'first_name');
         $sort_direction = $request->input('sort_direction', 'asc');
+        $page = $request->query('page', 1);
+        session()->put('currentPage', $page);
         
         $students = Student::leftJoin('categories', 'students.category_id', 'categories.id')
             ->when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))

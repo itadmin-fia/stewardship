@@ -19,6 +19,7 @@ const props = defineProps({
     meal_types: Array,
     notifications: Array,
     meat_types: Array,
+    currentPage: String,
 });
 
 
@@ -34,7 +35,7 @@ const breadcrumbs = [
     },
     {
         label: 'Families',
-        href: route('family.index')
+        href: route('family.index', {'page': props.currentPage})
     },
     {
         label: props.family.name,

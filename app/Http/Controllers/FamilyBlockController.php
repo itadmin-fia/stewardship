@@ -23,19 +23,21 @@ class FamilyBlockController extends Controller
      */
     public function update(Request $request, Family $family)
     {
+        $page = session('currentPage');
         $family->update([
             'blocked_from_ordering' => true
         ]);
         
-        return to_route('family.index');
+        return to_route('family.index', ['page' => $page]);
     }
 
     public function destroy(Request $request, Family $family)
     {
+        $page = session('currentPage');
         $family->update([
             'blocked_from_ordering' => false
         ]);
         
-        return to_route('family.index');
+        return to_route('family.index', ['page' => $page]);
     }
 }

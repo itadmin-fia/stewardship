@@ -15,11 +15,12 @@ import { TrashIcon } from '@heroicons/vue/24/outline';
 import { forEach } from 'lodash';
 
 
-defineProps({
+const props = defineProps({
     departments: Array,
     priorities: Array,
     statuses: Array,
-    details: Array
+    details: Array,
+    currentPage: String,
 });
 
 const approval = usePage().props.statuses.find(o => o.name === "Awaiting Approval");
@@ -37,7 +38,7 @@ var form = useForm({
 const breadcrumbs = [
     {
         label: 'Purchase Orders',
-        href: route('purchase_order.index')
+        href: route('purchase_order.index', {'page': props.currentPage})
     },
     {
         label: 'Create',
@@ -213,7 +214,7 @@ const removeDetail = (detail_id, event) =>
                                 </tr>
                             </Table>
 
-                            <FormFooter :cancel_href="route('purchase_order.index')" :processing="form.processing"
+                            <FormFooter :cancel_href="route('purchase_order.index', {'page': props.currentPage})" :processing="form.processing"
                                 primary_label="Create" :errors="form.errors" :status="status" />
                         </form>
                     </div>

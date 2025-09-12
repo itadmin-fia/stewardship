@@ -28,6 +28,8 @@ class GuestController extends Controller
     {
         $sort = $request->input('sort', 'first_name');
         $sort_direction = $request->input('sort_direction', 'asc');
+        $page = $request->query('page', 1);
+        session()->put('currentPage', $page);
         
         $guests = Guest::when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))
             ->select('guests.id', 'guests.first_name', 'guests.last_name')

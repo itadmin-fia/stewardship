@@ -12,7 +12,8 @@ import AddStaffToDepartment from '@/Components/AddStaffToDepartment.vue';
 const props = defineProps({
     purchase_order: Object,
     priorities: Array,
-    statuses: Array
+    statuses: Array,
+    currentPage: String,
 });
 
 
@@ -20,7 +21,7 @@ const props = defineProps({
 const breadcrumbs = [
     {
         label: 'Purchase Orders',
-        href: route('purchase_order.index')
+        href: route('purchase_order.index', {'page': props.currentPage})
     },
     {
         label: props.purchase_order.name,

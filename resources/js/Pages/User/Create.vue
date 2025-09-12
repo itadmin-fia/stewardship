@@ -14,12 +14,13 @@ import FindFamily from '@/Components/FindFamily.vue';
 import { ref } from 'vue';
 
 
-defineProps({
+const props = defineProps({
     roles: Array,
     notifications: Array,
     categories: Array,
     meal_types: Array,
     meat_types: Array,
+    currentPage: String,
 });
 
 const form = useForm({
@@ -53,7 +54,7 @@ const breadcrumbs = [
     },
     {
         label: 'Users',
-        href: route('user.index')
+        href: route('user.index', {'page' : props.currentPage})
     },
     {
         label: 'Create',
@@ -250,7 +251,7 @@ const submit = () => {
                             <NotificationsSelectionList :notifications="notifications" :form="form" v-if="notifications?.length"/>
 
                             <FormFooter 
-                            :cancel_href="route('user.index')" 
+                            :cancel_href="route('user.index', {'page' : props.currentPage})" 
                             :processing="form.processing" 
                             primary_label="Create" 
                             :errors="form.errors" 

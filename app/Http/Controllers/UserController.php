@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Facades\Config;
+use Debugbar;
 
 class UserController extends Controller
 {
@@ -33,6 +35,8 @@ class UserController extends Controller
     {
         session()->flash('previous_route', $request->route()->action['as']);
         session()->flash('previous_route_params', $request->query());
+        $page = $request->query('page', 1);
+        session()->put('currentPage', $page);
         
         $sort = $request->input('sort', 'first_name');
         $sort_direction = $request->input('sort_direction', 'asc');
@@ -77,6 +81,7 @@ class UserController extends Controller
     {
         $notifications = Notification::select('id', 'name')->orderBy('name', 'asc')->get();
         $roles = Role::select('id', 'name')->orderBy('name', 'asc')->get();
+        $page = session('currentPage');
 
         return Inertia::render('User/Create', [
             'notifications' => $notifications,
@@ -84,6 +89,7 @@ class UserController extends Controller
             'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'meat_types' => MenuItem::MEAT_TYPES,
+            'currentPage' => $page,
         ]);
     }
 
@@ -159,8 +165,11 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
+        $page = session('currentPage');
+
         return Inertia::render('User/Show', [
-            'user' => $user->load('role:id,name', 'notifications', 'family:id,name', 'family.guardians:id,first_name,last_name,family_id', 'family.students:id,first_name,last_name,family_id')
+            'user' => $user->load('role:id,name', 'notifications', 'family:id,name', 'family.guardians:id,first_name,last_name,family_id', 'family.students:id,first_name,last_name,family_id'),
+            'currentPage' => $page,
         ]);
     }
 
@@ -169,6 +178,8 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
+        $page = session('currentPage');
+
         request()->session()->reflash();
         
         $notifications = Notification::select('id', 'name')->orderBy('name', 'asc')->get();
@@ -180,6 +191,7 @@ class UserController extends Controller
             'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'meat_types' => MenuItem::MEAT_TYPES,
+            'currentPage' => $page,
         ]);
     }
 
@@ -188,6 +200,8 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
+        $page = session('currentPage');
+    
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
@@ -282,7 +296,7 @@ class UserController extends Controller
        
         return $previous_route
         ? to_route($previous_route, $params)
-        : to_route('user.index');
+        : to_route('user.index', ['page' => $page]);
     }
 
     /**
@@ -290,12 +304,14 @@ class UserController extends Controller
      */
     public function destroy(Request $request, User $user)
     {
+        $page = session('currentPage');
+
         $first_name = $user->first_name;
         
         $user->delete();
 
         session()->flash('success', "User {$first_name} was deleted");
         
-        return to_route('user.index');
+        return to_route('user.index', ['page' => $page]);
     }
 }

@@ -31,6 +31,8 @@ class DepartmentController extends Controller
             $sort = 'acting_head.first_name';
         if($sort == 'head_of_department')
             $sort = 'head.first_name';
+        $page = $request->query('page', 1);
+        session()->put('currentPage', $page);
         
         $departments = Department::leftJoin('staff as head', 'departments.head_id', 'head.id')
             ->leftJoin('staff as acting_head','departments.acting_head_id', 'acting_head.id')

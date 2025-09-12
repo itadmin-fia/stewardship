@@ -28,6 +28,8 @@ class StaffController extends Controller
     {
         $sort = $request->input('sort', 'first_name');
         $sort_direction = $request->input('sort_direction', 'asc');
+        $page = $request->query('page', 1);
+        session()->put('currentPage', $page);
         
         $staff = Staff::leftJoin('categories', 'staff.category_id', 'categories.id')
             ->when($request->filled('name'), fn($q) => $q->where('first_name', 'LIKE', '%' . $request->name . '%')->orWhere('last_name', 'LIKE', '%' . $request->name . '%'))

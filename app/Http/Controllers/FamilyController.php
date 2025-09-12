@@ -25,6 +25,8 @@ class FamilyController extends Controller
     {
         $sort = $request->input('sort', 'name');
         $sort_direction = $request->input('sort_direction', 'asc');
+        $page = $request->query('page', 1);
+        session()->put('currentPage', $page);
         
         $families = Family::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
             ->when($request->filled('code'), fn($q) => $q->where('code', 'LIKE', '%' . $request->code . '%'))
@@ -46,7 +48,9 @@ class FamilyController extends Controller
      */
     public function create()
     {
+        $page = session('currentPage');
         return Inertia::render('Family/Create', [
+            'currentPage' => $page,
         ]);
     }
 
@@ -72,12 +76,14 @@ class FamilyController extends Controller
      */
     public function show(Family $family)
     {
+        $page = session('currentPage');
         return Inertia::render('Family/Show', [
             'family' => $family->load('students:id,first_name,last_name,student_number,category_id,family_id', 'students.category:id,name,code', 'staff:id,first_name,last_name,category_id,family_id', 'staff.category:id,name,code', 'guardians:id,first_name,last_name,relationship,family_id'),
             'categories' => fn() => Category::select('id', 'type', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
             'meat_types' => MenuItem::MEAT_TYPES,
+            'currentPage' => $page,
         ]);
     }
 
@@ -86,8 +92,10 @@ class FamilyController extends Controller
      */
     public function edit(Family $family)
     {
+        $page = session('currentPage');
         return Inertia::render('Family/Edit', [
-            'family' => $family
+            'family' => $family,
+            'currentPage' => $page
         ]);
     }
 
@@ -96,6 +104,7 @@ class FamilyController extends Controller
      */
     public function update(Request $request, Family $family)
     {
+        $page = session('currentPage');
         $request->validate([
             'name' => [
                 'required',
@@ -109,7 +118,7 @@ class FamilyController extends Controller
             'code' => $request->code,
         ]);
 
-        return to_route('family.index');
+        return to_route('family.index', ['page' => $page]);
     }
 
     /**
@@ -117,6 +126,7 @@ class FamilyController extends Controller
      */
     public function destroy(Request $request, Family $family)
     {
+        $page = session('currentPage');
         $name = $family->name;
 
         $family->users->each(fn($user) => $user->update(['family_id' => null]));
@@ -128,6 +138,6 @@ class FamilyController extends Controller
 
         session()->flash('success', "Family {$name} was deleted");
 
-        return to_route('family.index');
+        return to_route('family.index', ['page' => $page]);
     }
 }

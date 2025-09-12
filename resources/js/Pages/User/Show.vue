@@ -9,6 +9,7 @@ import { formatDate } from '@/helpers/dates'
 
 const props = defineProps({
     user: Object,
+    currentPage: String,
 });
 
 const breadcrumbs = [
@@ -22,7 +23,7 @@ const breadcrumbs = [
     },
     {
         label: 'Users',
-        href: route('user.index')
+        href: route('user.index', {'page' : props.currentPage})
     },
     {
         label: `${props.user.first_name} ${props.user.last_name}`,

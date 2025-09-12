@@ -8,7 +8,8 @@ import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
-defineProps({
+const props = defineProps({
+    currentPage: String
 });
 
 const form = useForm({
@@ -27,7 +28,7 @@ const breadcrumbs = [
     },
     {
         label: 'Families',
-        href: route('family.index')
+        href: route('family.index', {'page': props.currentPage})
     },
     {
         label: 'Create',
@@ -98,7 +99,7 @@ const submit = () => {
                             </div>
 
                             <FormFooter 
-                            :cancel_href="route('family.index')" 
+                            :cancel_href="route('family.index', {'page': props.currentPage})" 
                             :processing="form.processing" 
                             primary_label="Create" 
                             :errors="form.errors" 

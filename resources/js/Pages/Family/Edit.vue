@@ -13,6 +13,7 @@ import { ref } from 'vue';
 const props = defineProps({
     family: Object,
     types: Array,
+    currentPage: String,
 });
 
 const form = useForm({
@@ -33,7 +34,7 @@ const breadcrumbs = [
     },
     {
         label: 'Families',
-        href: route('family.index')
+        href: route('family.index', {'page': props.currentPage})
     },
     {
         label: props.family.name,
@@ -103,7 +104,7 @@ const submit = () => {
                             </div>
 
                             <FormFooter 
-                            :cancel_href="route('family.index')" 
+                            :cancel_href="route('family.index', {'page': props.currentPage})" 
                             :processing="form.processing" 
                             primary_label="Update" 
                             :errors="form.errors" 

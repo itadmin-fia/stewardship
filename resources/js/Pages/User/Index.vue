@@ -16,7 +16,7 @@ import TableHead from '@/Components/TableHead.vue'
 const props = defineProps({
     users: Object,
     roles: Array,
-    notifications: Array,
+    notifications: Array
 });
 
 const personTypes = [
@@ -135,7 +135,7 @@ const refreshList = () => {
         notification: table.value.filters.notification,
         person: table.value.filters.person,
         sort: table.value.sort, 
-        sort_direction: table.value.sort_direction 
+        sort_direction: table.value.sort_direction
     }, {
         preserveState: true,
         onSuccess: () => {
