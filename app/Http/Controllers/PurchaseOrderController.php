@@ -6,8 +6,9 @@ use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
-use Barryvdh\Debugbar\ServiceProvider;
-use DebugBar\DebugBar;
+use App\Models\PurchaseOrderComment;
+use App\Models\XeroAccount;
+use Barryvdh\Debugbar\Facades\Debugbar;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -31,17 +32,30 @@ class PurchaseOrderController extends Controller
 
         if($sort == 'department')
             $sort = 'departments.name';
+        if($sort == 'status')
+            $sort = 'status.name';
+        if($sort == 'priority')
+            $sort = 'priority.name';    
         
-        $purchase_orders = PurchaseOrder::leftJoin('departments', 'purchase_orders.department_id', 'departments.id')
-            ->when($request->filled('department'), fn($q) => $q->where('departments.name', 'LIKE', '%' . $request->department . '%'))
+        $purchase_orders = PurchaseOrder::join('departments', 'purchase_orders.department_id', 'departments.id')
+            ->join('categories as status', 'purchase_orders.status_id', 'status.id')
+            ->join('categories as priority', 'purchase_orders.priority_id', 'priority.id')
+            ->when($request->filled('department'), fn($q) => $q->where('department_id', '=', $request->department))
             ->when($request->filled('description'), fn($q) => $q->where('description', 'LIKE', '%' . $request->description . '%'))
-            ->select('purchase_orders.id', 'description', 'date', 'supplier', 'department_id')
+            ->when($request->filled('status'), fn($q) => $q->where('status_id', '=', $request->status))
+            ->when($request->filled('priority'), fn($q) => $q->where('priority_id', '=', $request->priority))
+            ->select('purchase_orders.id', 'description', 'date', 'date_required', 'supplier', 'department_id', 'status_id', 'priority_id')
             ->with('department:id,name')
+            ->with('status:id,name')
+            ->with('priority:id,name')
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
 
         return Inertia::render('PurchaseOrder/Index', [
             'purchase_orders' => $purchase_orders,
+            'departments' => fn() => Department::select('id', 'name')->get(),
+            'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
+            'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
         ]);
     }
 
@@ -57,6 +71,7 @@ class PurchaseOrderController extends Controller
             'departments' => fn() => Department::select('id', 'name')->get(),
             'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
             'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
+            'accounts' => fn() => XeroAccount::select('id', 'name')->get(),
             'details' => $details,
             'currentPage' => $page,
         ]);
@@ -69,38 +84,40 @@ class PurchaseOrderController extends Controller
     {   
         $page = session('currentPage');
         $request->validate([
-            'description' => 'required|string|max:255',
             'department_id' => 'required|int',
+            'description' => 'required|string|max:255',            
             'date' => 'required|date',
+            'date_required' => 'required|date',            
             'supplier' => 'required|string|max:255',
+            'priority_id' => 'required|int',
+            'status_id' => 'required|int',
             'details.*.qty' => 'required|int|gt:0',
             'details.*.item_description' => 'required|string|max:255',
             'details.*.amount' => 'required|numeric|gt:0',
-            'details.*.date_required' => 'required|date',
-            'details.*.priority_id' => 'required|int',
-            'details.*.account' => 'required|string|max:255',
+            'details.*.xero_account_id' => 'required|int',
             'details.*.status_id' => 'required|int'
         ]);
         
-        $new = PurchaseOrder::create([
-            'description' => $request->description,
+        $new = PurchaseOrder::create([            
             'department_id' => $request->department_id,
+            'description' => $request->description,
             'date' => $request->date,
-            'supplier' => $request->supplier
+            'date_required' => $request->date_required,
+            'supplier' => $request->supplier,
+            'priority_id' => $request->priority_id,
+            'status_id' => $request->status_id
         ]);
 
         foreach($request->details as $det)
         {
-            dd($det);
+            Debugbar::info($det);
             PurchaseOrderDetail::create([
                 'purchase_order_id' => $new->id,
-                'qty' => $det->qty,
-                'item_description' => $det->item_description,
-                'amount' => $det->amount,
-                'date_required' => $det->date_required,
-                'priority_id' => $det->priority_id,
-                'account' => $det->account,
-                'status_id' => $det->status_id
+                'qty' => $det['qty'],
+                'item_description' => $det['item_description'],
+                'amount' => $det['amount'],
+                'xero_account_id' => $det['xero_account_id'],
+                'status_id' => $det['status_id']
             ]);
         }
         
@@ -113,12 +130,14 @@ class PurchaseOrderController extends Controller
     public function show(PurchaseOrder $purchase_order)
     {
         $page = session('currentPage');
+        $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
+            'details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
+            'details.xero_account:id,name', 'details.status:id,name',
+            'comments:id,purchase_order_id,staff_id,comment,status_id', 
+            'comments.staff:id,first_name,last_name', 'comments.status:id,name');
+        Debugbar::info($purchase_order);
         return Inertia::render('PurchaseOrder/Show', [
-            'purchase_order' => $purchase_order->load('department:id,name'),
-            'departments' => fn() => Department::select('id', 'name')->get(),
-            'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
-            'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
-            'details' => fn() => PurchaseOrderDetail::where('id'),
+            'purchase_order' => $purchase_order,
             'currentPage' => $page,
         ]);
     }
@@ -129,8 +148,18 @@ class PurchaseOrderController extends Controller
     public function edit(PurchaseOrder $purchase_order)
     {   
         $page = session('currentPage');
+        $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
+            'details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
+            'details.xero_account:id,name', 'details.status:id,name',
+            'comments:id,purchase_order_id,staff_id,comment,status_id', 
+            'comments.staff:id,first_name,last_name', 'comments.status:id,name');
+        Debugbar::info($purchase_order);
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,
+            'departments' => fn() => Department::select('id', 'name')->get(),
+            'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
+            'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
+            'accounts' => fn() => XeroAccount::select('id', 'name')->get(),
             'currentPage' => $page,
         ]);
     }
@@ -142,18 +171,62 @@ class PurchaseOrderController extends Controller
     {
         $page = session('currentPage');
         $request->validate([
-            'description' => 'required|string|max:255',
             'department_id' => 'required|int',
-            'date' => 'required|datetime',
-        ]);
-        
-        $purchase_order->update([
-            'description' => $request->description,
-            'department_id' => $request->department_id,
-            'date' => $request->date,
+            'description' => 'required|string|max:255',            
+            'date' => 'required|date',
+            'date_required' => 'required|date',            
+            'supplier' => 'required|string|max:255',
+            'priority_id' => 'required|int',
+            'status_id' => 'required|int',
+            'details.*.qty' => 'required|int|gt:0',
+            'details.*.item_description' => 'required|string|max:255',
+            'details.*.amount' => 'required|numeric|gt:0',
+            'details.*.xero_account_id' => 'required|int',
+            'details.*.status_id' => 'required|int'
         ]);
 
-        return to_route('purchase_order.index', ['page' => $page]);
+        $old_detail_ids = PurchaseOrderDetail::pluck('id')->where('purchase_order_id', $purchase_order->id);
+        Debugbar::info($old_detail_ids);
+        
+        $purchase_order->update([            
+            'department_id' => $request->department_id,
+            'description' => $request->description,
+            'date_required' => $request->date_required,
+            'supplier' => $request->supplier,
+            'priority_id' => $request->priority_id,
+            'status_id' => $request->status_id
+        ]);
+
+        foreach($request->details as $det)
+        {
+            if($det['id'] > 0)
+            {
+                if (($key = array_search($det['id'], $old_detail_ids)) !== false) {
+                    unset($old_detail_ids[$key]);
+                }
+
+                $det->update([
+                    'qty' => $det['qty'],
+                    'item_description' => $det['item_description'],
+                    'amount' => $det['amount'],
+                    'xero_account_id' => $det['xero_account_id'],
+                    'status_id' => $det['status_id']
+                ]);
+            }
+            else
+            {
+                PurchaseOrderDetail::create([
+                    'purchase_order_id' => $purchase_order->id,
+                    'qty' => $det['qty'],
+                    'item_description' => $det['item_description'],
+                    'amount' => $det['amount'],
+                    'xero_account_id' => $det['xero_account_id'],
+                    'status_id' => $det['status_id']
+                ]);
+            }      
+        }
+
+        PurchaseOrderDetail::destroy($old_detail_ids);
     }
 
     /**

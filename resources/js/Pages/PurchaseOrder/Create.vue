@@ -10,28 +10,40 @@ import { ref } from 'vue';
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 import { PlusIcon } from '@heroicons/vue/24/outline';
-import { usePage } from '@inertiajs/vue3';
 import { TrashIcon } from '@heroicons/vue/24/outline';
 import { forEach } from 'lodash';
-
 
 const props = defineProps({
     departments: Array,
     priorities: Array,
     statuses: Array,
-    details: Array,
+    accounts: Array,
     currentPage: String,
 });
 
-const approval = usePage().props.statuses.find(o => o.name === "Awaiting Approval");
-const low = usePage().props.priorities.find(o => o.name === "Low");
+const approval = props.statuses.find(o => o.name === "Awaiting Approval");
+const low = props.priorities.find(o => o.name === "Low");
+
+function get_date(date){
+   var conv = new Date(date);
+   var d = (conv.getDate() < 10 ? '0' : '' )+ conv.getDate();
+   var m = ((conv.getMonth() + 1) < 10 ? '0' :'') + (conv.getMonth() + 1);
+   var y = conv.getFullYear();
+   var x = String(y+"-"+m+"-"+d); 
+   return x;
+}
+
+const today = get_date(new Date());
 
 var form = useForm({
     id: 0,
     department_id: '',
     description: '',
-    date: new Date(),
+    date: today,
+    date_required: today,
     supplier: '',
+    priority_id: low.id,
+    status_id: approval.id,
     details: []
 });
 
@@ -48,8 +60,7 @@ const breadcrumbs = [
 
 let status = ref('')
 
-const canEdit = usePage().props.auth.user.admin ? true : usePage().props.auth.user.role?.permissions?.['purchase_order'] >= 2;
-const today = new Date();
+const canEdit = $page.props.auth.user.admin ? true : $page.props.auth.user.role?.permissions?.['purchase_order'] >= 2;
 
 const submit = () => {
     form.post(route('purchase_order.store'), {
@@ -68,7 +79,7 @@ const addDetail = (event) =>
 {
     event.preventDefault();
     var cnt = form.details.length+1;
-    form.details.push({id: (cnt * -1), qty: 1, item_description: '', amount: 0.00, date_required: today.toISOString().split('T')[0], priority_id: low.id, account: '', status_id: approval.id});
+    form.details.push({id: (cnt * -1), qty: 1, item_description: '', amount: 0.00, xero_account_id: 0, status_id: approval.id});
     
 }
 
@@ -97,8 +108,6 @@ const removeDetail = (detail_id, event) =>
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8">
-
-
                         <form @submit.prevent="submit" class="grid gap-4">
 
                             <div>
@@ -126,9 +135,9 @@ const removeDetail = (detail_id, event) =>
                                     <InputLabel for="date" value="Date" />
                                     <input type="date"
                                         class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                        :value="date" @input="$emit('update:date', ($event.target).value)" />
+                                        name="date" id="date" v-model="form.date" readonly />
                                     <InputError class="mt-2" :message="form.errors.date" />
-                                </div>
+                                </div>                                
                                 <div class="flex-1">
                                     <InputLabel for="supplier" value="Supplier" />
 
@@ -137,16 +146,47 @@ const removeDetail = (detail_id, event) =>
 
                                     <InputError class="mt-2" :message="form.errors.supplier" />
                                 </div>
-                            </div>                            
+                            </div>   
+                            <div class="flex flex-col md:flex-row gap-4">
+                                <div class="flex-1">
+                                    <InputLabel for="date_required" value="Date Required" />
+                                    <input type="date"
+                                        class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                        name="date_required" id="date_required" v-model="form.date_required" />
+                                    <InputError class="mt-2" :message="form.errors.date_required" />
+                                </div>
+                                <div class="flex-1">
+                                    <InputLabel for="priority_id" value="Priority" />
+                                    <select
+                                        class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                        :id="'priority_id'" :name="'priority_id'" v-model.number="form.priority_id">
+                                        <option value="0">- Select -</option>
+                                        <option :value="priority.id" v-for="priority in priorities">{{
+                                            priority.name }}
+                                        </option>
+                                    </select>
+                                    <InputError class="mt-2" :message="form.errors.priority_id" />
+                                </div>
+                                <div class="flex-1">
+                                    <InputLabel for="status_id" value="Overall Status" />
+                                    <select disabled="true"
+                                        class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                        :id="'status_id'" :name="'status_id'" v-model.number="form.status_id">
+                                        <option value="0">- Select -</option>
+                                        <option :value="status.id" v-for="status in statuses">{{
+                                            status.name }}
+                                        </option>
+                                    </select>
+                                    <InputError class="mt-2" :message="form.errors.status_id" />
+                                </div>
+                            </div>
                             
-                            <Table  :loading="loading" :columns="8" :items_length="form.details.length">
+                            <Table  :loading="loading" :columns="6" :items_length="form.details.length">
                                 <template v-slot:head>
                                     <tr class="border-b-2 border-gray-800">
                                         <TH heading="" width="w-4">Qty</TH>
                                         <TH heading="" width="w-16">Item Description</TH>
                                         <TH heading="" width="w-6">Amount</TH>
-                                        <TH heading="" width="w-8">Date Required</TH>
-                                        <TH heading="" width="w-8">Priority</TH>
                                         <TH heading="" width="w-14">Account</TH>
                                         <TH heading="" width="w-10">Order Status</TH>
                                         <TH heading="" width="w-4" class="text-right">
@@ -174,32 +214,22 @@ const removeDetail = (detail_id, event) =>
                                             v-model="order_detail.amount" required />
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>
-                                    <td class="p-2 text-left">                                    
-                                        <input :id="order_detail.id + '_date_required'" :name="order_detail.id + '_date_required'" type="date" class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                            v-model="order_detail.date_required" required />
-                                        <InputError class="mt-2" :message="form.errors.details" />
-                                    </td>
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-left"> 
                                         <select
                                             class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                            :id="order_detail.id + '_priority'" :name="order_detail.id + '_priority'" v-model.number="order_detail.priority_id">
-                                            <option value="">- Select -</option>
-                                            <option :value="priority.id" v-for="priority in priorities">{{
-                                                priority.name }}
+                                            :id="order_detail.id + '_xero_account'" :name="order_detail.id + '_xero_account_id'" v-model.number="order_detail.xero_account_id">
+                                            <option value="0">- Select -</option>
+                                            <option :value="account.id" v-for="account in accounts">{{
+                                                account.name }}
                                             </option>
                                         </select>
-                                        <InputError class="mt-2" :message="form.errors.details" />
-                                    </td>
-                                    <td class="p-2 text-left"> 
-                                        <TextInput :id="order_detail.id + '_account'" :name="order_detail.id + '_account'" type="text" class="mt-1 block w-full"
-                                            v-model="order_detail.account" required />
 
                                         <InputError class="mt-2" :message="form.errors.details" /></td>
                                     <td class="p-2 text-left">
                                         <select disabled="true"
                                             class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                            :id="order_detail.id + '_status'" :name="order_detail.id + '_status'" v-model.number="order_detail.status_id">
-                                            <option value="">- Select -</option>
+                                            :id="order_detail.id + '_status'" :name="order_detail.id + '_status_id'" v-model.number="order_detail.status_id">
+                                            <option value="0">- Select -</option>
                                             <option :value="status.id" v-for="status in statuses">{{
                                                 status.name }}
                                             </option>

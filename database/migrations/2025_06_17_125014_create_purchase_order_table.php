@@ -34,9 +34,9 @@ return new class extends Migration
             $table->string('description');
             $table->timestamp('date')->useCurrent();
             $table->timestamp('date_required')->useCurrent();
-            $table->string('supplier');
-            $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->string('supplier');            
             $table->foreignIdFor(Category::class, 'priority_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
             $table->timestamps();
         });
 
@@ -68,10 +68,10 @@ return new class extends Migration
      * Reverse the migrations.
      */
     public function down(): void
-    {        
-        Schema::dropIfExists('purchase_orders');
+    {   
         Schema::dropIfExists('purchase_order_details');
         Schema::dropIfExists('purchase_order_comments');
+        Schema::dropIfExists('purchase_orders');
         Schema::dropIfExists('xero_accounts');
     }
 };

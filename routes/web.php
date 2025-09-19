@@ -131,6 +131,8 @@ Route::delete('/admin/departments/{department}', [DepartmentController::class, '
 Route::get('/admin/purchase_orders', [PurchaseOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('purchase_order.index');
 Route::get('/admin/purchase_orders/create', [PurchaseOrderController::class, 'create'])->middleware(['auth', 'verified'])->name('purchase_order.create');
 Route::get('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'show'])->middleware(['auth', 'verified'])->name('purchase_order.show');
+Route::get('/admin/purchase_orders/{purchase_order}/edit', [PurchaseOrderController::class, 'edit'])->middleware(['auth', 'verified'])->name('purchase_order.edit');
+Route::put('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'update'])->middleware(['auth', 'verified'])->name('purchase_order.update');
 Route::post('/admin/purchase_orders', [PurchaseOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('purchase_order.store');
 Route::delete('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'destroy'])->middleware(['auth', 'verified'])->name('purchase_order.destroy');
 

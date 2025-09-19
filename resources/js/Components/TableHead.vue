@@ -45,7 +45,7 @@ import TableAppliedFiltersRow from '@/Components/TableAppliedFiltersRow.vue'
 
             </TH>
         </template>     
-        <TH heading="" width="w-44"></TH>
+        <TH heading="" width="w-24"></TH>
     </tr>
     <tr class="bg-gray-200">
         <template v-for="column in table.filter_columns">

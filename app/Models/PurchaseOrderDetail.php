@@ -12,29 +12,22 @@ class PurchaseOrderDetail extends Model
 
     protected $guarded = [];
 
-    public function priority(): BelongsTo
-    {
-        return $this->belongsTo(Category::class);
-    }
-
     public function status(): BelongsTo
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Category::class, 'status_id', 'id');
+    }
+
+    public function xero_account(): BelongsTo
+    {
+        return $this->belongsTo(XeroAccount::class, 'xero_account_id', 'id');
     }
 
     protected $fillable = [
+        'purchase_order_id',
         'qty',
         'item_description',
         'amount',
-        'date_required',
-        'priority_id',
-        'account',
+        'xero_account_id',
         'status_id',
     ];
-
-    protected $casts = [
-        'date' => 'datetime:m/d/Y',
-    ];
-
-    protected $table = 'staff';
 }
