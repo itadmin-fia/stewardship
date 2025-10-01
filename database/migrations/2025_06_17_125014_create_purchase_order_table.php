@@ -5,6 +5,7 @@ use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
 use App\Models\Staff;
+use Database\Seeders\PriorityStatusSeeder;
 use Database\Seeders\XeroAccountSeeder;
 use Illuminate\Cache\DatabaseStore;
 use Illuminate\Database\Migrations\Migration;
@@ -61,7 +62,10 @@ return new class extends Migration
         });
 
         $account_seeder = new XeroAccountSeeder();
-        $account_seeder->run();        
+        $account_seeder->run();      
+        
+        $status_seeder = new PriorityStatusSeeder();
+        $status_seeder->run();
     }
 
     /**
