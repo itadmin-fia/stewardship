@@ -33,11 +33,6 @@ class PurchaseOrder extends Model
         return $this->hasMany(PurchaseOrderDetail::class, 'purchase_order_id', 'id');
     }
 
-    public function comments(): HasMany
-    {
-        return $this->hasMany(PurchaseOrderComment::class, 'purchase_order_id', 'id');
-    }
-
     protected $fillable = [
         'department_id',
         'description',

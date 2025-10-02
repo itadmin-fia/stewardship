@@ -9,9 +9,10 @@ import { TrashIcon } from '@heroicons/vue/24/outline';
         href: String,
         permission: Number,
         admin: Boolean,
+        block: Boolean = false,
     });
 
-    const canDelete = props.admin ? true : props.permission >= 4
+    const canDelete = props.block ? false : props.admin ? true : props.permission >= 4
 
     const modal = ref(null)
 

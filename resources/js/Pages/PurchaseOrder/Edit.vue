@@ -90,9 +90,14 @@ const removeDetail = (detail_id, event) =>
 {
     event.preventDefault();
     form.details = form.details.filter(p => p.id !== detail_id);
+    $cnt = 0;
     for(let i = 0; i < form.details.length; i++)
     {
-        form.details[i].id = (i+1) * -1;
+        if(form.details[i].id < 0)
+        {
+            form.details[i].id = ($cnt+1) * -1;
+            $cnt++;
+        }            
     }
 }
 

@@ -21,7 +21,7 @@ const breadcrumbs = [
         href: route('purchase_order.index', {'page': props.currentPage})
     },
     {
-        label: props.purchase_order.name,
+        label: props.purchase_order.description,
         href: ''
     }
 ]
@@ -36,7 +36,7 @@ const breadcrumbs = [
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 {{ purchase_order.description }}
-                <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order.edit', purchase_order.id)" />
+                <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="props.purchase_order.status.name === 'Complete'" :href="route('purchase_order.edit', purchase_order.id)" />
             </h2>
         </template>
         <div>

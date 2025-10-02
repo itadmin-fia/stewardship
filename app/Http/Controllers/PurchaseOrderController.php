@@ -6,7 +6,6 @@ use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
-use App\Models\PurchaseOrderComment;
 use App\Models\XeroAccount;
 use Barryvdh\Debugbar\Facades\Debugbar;
 use Illuminate\Http\Request;
@@ -132,9 +131,7 @@ class PurchaseOrderController extends Controller
         $page = session('currentPage');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
             'details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
-            'details.xero_account:id,name', 'details.status:id,name',
-            'comments:id,purchase_order_id,staff_id,comment,status_id', 
-            'comments.staff:id,first_name,last_name', 'comments.status:id,name');
+            'details.xero_account:id,name', 'details.status:id,name');
         Debugbar::info($purchase_order);
         return Inertia::render('PurchaseOrder/Show', [
             'purchase_order' => $purchase_order,
@@ -150,9 +147,7 @@ class PurchaseOrderController extends Controller
         $page = session('currentPage');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
             'details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
-            'details.xero_account:id,name', 'details.status:id,name',
-            'comments:id,purchase_order_id,staff_id,comment,status_id', 
-            'comments.staff:id,first_name,last_name', 'comments.status:id,name');
+            'details.xero_account:id,name', 'details.status:id,name');
         Debugbar::info($purchase_order);
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,
@@ -185,7 +180,7 @@ class PurchaseOrderController extends Controller
             'details.*.status_id' => 'required|int'
         ]);
 
-        $old_detail_ids = PurchaseOrderDetail::pluck('id')->where('purchase_order_id', $purchase_order->id);
+        $old_detail_ids = PurchaseOrderDetail::where('purchase_order_id', $purchase_order->id)->pluck('id')->toArray();
         Debugbar::info($old_detail_ids);
         
         $purchase_order->update([            
@@ -205,7 +200,8 @@ class PurchaseOrderController extends Controller
                     unset($old_detail_ids[$key]);
                 }
 
-                $det->update([
+                $upd = PurchaseOrderDetail::where('id', $det['id']);
+                $upd->update([
                     'qty' => $det['qty'],
                     'item_description' => $det['item_description'],
                     'amount' => $det['amount'],

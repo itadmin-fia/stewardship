@@ -43,7 +43,7 @@ return new class extends Migration
 
         Schema::create('purchase_order_details', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(PurchaseOrder::class, 'purchase_order_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(PurchaseOrder::class, 'purchase_order_id')->constrained('purchase_orders')->cascadeOnDelete();
             $table->integer('qty');
             $table->string('item_description');
             $table->integer('amount');           
@@ -52,20 +52,32 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('purchase_order_comments', function (Blueprint $table) {
+        Schema::create('purchase_order_approvals', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(PurchaseOrder::class, 'purchase_order_id')->constrained()->cascadeOnDelete();
-            $table->foreignIdFor(Staff::class, 'staff_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(PurchaseOrder::class, 'purchase_order_id')->constrained('purchase_orders')->cascadeOnDelete();
+            $table->foreignIdFor(Category::class, 'head_status_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->foreignIdFor(Category::class, 'acting_head_status_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->timestamps();
+        });
+
+        Schema::create('object_comments', function (Blueprint $table) {
+            $table->id();
+            $table->string('object_type');
+            $table->integer('object_id');
             $table->string('comment');
-            $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->foreignIdFor(Staff::class, 'staff_id')->nullable()->constrained('staff')->nullOnDelete();
             $table->timestamps();
         });
 
         $account_seeder = new XeroAccountSeeder();
         $account_seeder->run();      
         
-        $status_seeder = new PriorityStatusSeeder();
-        $status_seeder->run();
+        $exists = count(Category::where('name', 'Complete')->pluck('id')->toArray()) > 0;
+        if($exists === false)
+        {
+            $status_seeder = new PriorityStatusSeeder();
+            $status_seeder->run();
+        }
     }
 
     /**
@@ -73,8 +85,9 @@ return new class extends Migration
      */
     public function down(): void
     {   
+        Schema::dropIfExists('object_comments');
         Schema::dropIfExists('purchase_order_details');
-        Schema::dropIfExists('purchase_order_comments');
+        Schema::dropIfExists('purchase_order_approvals');
         Schema::dropIfExists('purchase_orders');
         Schema::dropIfExists('xero_accounts');
     }
