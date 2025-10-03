@@ -4,14 +4,12 @@ use App\Models\XeroAccount;
 use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
-use App\Models\Staff;
+use App\Models\User;
 use Database\Seeders\PriorityStatusSeeder;
 use Database\Seeders\XeroAccountSeeder;
-use Illuminate\Cache\DatabaseStore;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Seeder;
 
 return new class extends Migration
 {
@@ -65,7 +63,7 @@ return new class extends Migration
             $table->string('object_type');
             $table->integer('object_id');
             $table->string('comment');
-            $table->foreignIdFor(Staff::class, 'staff_id')->nullable()->constrained('staff')->nullOnDelete();
+            $table->foreignIdFor(User::class, 'user_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
         });
 

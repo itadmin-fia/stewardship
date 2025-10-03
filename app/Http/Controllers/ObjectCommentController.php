@@ -21,16 +21,35 @@ class ObjectCommentController extends Controller
      */
     public function index(Request $request)
     {      
-        $comments = ObjectComment::join('staff', 'object_comments.staff_id', 'staff.id')
+        $comments = ObjectComment::join('users', 'object_comments.user_id', 'users.id')
             ->when($request->filled('object_type'), fn($q) => $q->where('object_type', '=', $request->object_type))
             ->when($request->filled('object_id'), fn($q) => $q->where('object_id', '=', $request->object_id))
-            ->select('object_comments.id', 'object_type', 'object_id', 'comment', 'staff_id', 'object_comments.updated_at')
-            ->with('staff:id,first_name,last_name')
+            ->select('object_comments.id', 'object_type', 'object_id', 'comment', 'user_id', 'object_comments.updated_at')
+            ->with('users:id,first_name,last_name')
             ->orderBy('updated_at', 'desc')
             ->paginate(30)->withQueryString();
 
-        return Inertia::render('ObjectComments/Index', [
+        return [
             'comments' => $comments,
+        ];
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'object_type' => 'required|string|max:255',   
+            'object_id' => 'required|int',                     
+            'user_id' => 'required|int',
+            'comment' => 'required|string|max:255',            
         ]);
+        
+        $new = ObjectComment::create([            
+            'object_type' => $request->object_type,
+            'object_id' => $request->object_id,
+            'user_id' => $request->user_id,
+            'comment' => $request->comment,
+        ]);
+
+        return $new;
     }
 }

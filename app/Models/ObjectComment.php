@@ -13,16 +13,17 @@ class ObjectComment extends Model
 
     protected $guarded = [];
 
-    public function staff(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(Staff::class, 'staff_id', 'id');
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
 
     protected $fillable = [
         'object_type',
         'object_id',
-        'staff_id',
+        'user_id',
         'comment',
+        'updated_at'
     ];
 
     protected $casts = [
