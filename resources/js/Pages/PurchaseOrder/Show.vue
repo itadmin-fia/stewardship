@@ -5,6 +5,7 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 import EditButton from '@/Components/EditButton.vue';
+import CommentBox from '@/Components/CommentBox.vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -36,6 +37,7 @@ const breadcrumbs = [
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 {{ purchase_order.description }}
+                <CommentBox :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['comments'] ?? 0" :object_id="props.purchase_order.id" :object_type="'purchase_order'"></CommentBox>
                 <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="props.purchase_order.status.name === 'Complete'" :href="route('purchase_order.edit', purchase_order.id)" />
             </h2>
         </template>

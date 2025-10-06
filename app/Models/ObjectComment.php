@@ -27,6 +27,6 @@ class ObjectComment extends Model
     ];
 
     protected $casts = [
-        'date' => 'datetime:m/d/Y',
+        'updated_at' => 'datetime:m/d/Y H:i',
     ];
 }

@@ -21,17 +21,19 @@ class ObjectCommentController extends Controller
      */
     public function index(Request $request)
     {      
-        $comments = ObjectComment::join('users', 'object_comments.user_id', 'users.id')
+        $comments = ObjectComment::join('users as user', 'object_comments.user_id', 'user.id')
             ->when($request->filled('object_type'), fn($q) => $q->where('object_type', '=', $request->object_type))
             ->when($request->filled('object_id'), fn($q) => $q->where('object_id', '=', $request->object_id))
             ->select('object_comments.id', 'object_type', 'object_id', 'comment', 'user_id', 'object_comments.updated_at')
-            ->with('users:id,first_name,last_name')
-            ->orderBy('updated_at', 'desc')
-            ->paginate(30)->withQueryString();
+            ->with('user:id,first_name,last_name')
+            ->orderBy('updated_at', 'asc')
+            ->paginate(50)->withQueryString();
 
-        return [
-            'comments' => $comments,
-        ];
+        return response()->json([
+            'success' => true,
+            'message' => 'Returning comments for object',
+            'comments' => $comments
+            ], 200);
     }
 
     public function store(Request $request)
@@ -43,13 +45,16 @@ class ObjectCommentController extends Controller
             'comment' => 'required|string|max:255',            
         ]);
         
-        $new = ObjectComment::create([            
+        ObjectComment::create([            
             'object_type' => $request->object_type,
             'object_id' => $request->object_id,
             'user_id' => $request->user_id,
             'comment' => $request->comment,
         ]);
 
-        return $new;
+        response()->json([
+            'success' => true,
+            'message' => 'Created new comment'
+            ], 200);
     }
 }

@@ -38,6 +38,9 @@ class Role extends Model
         ],
         'purchase_orders' => [
             'purchase_order'
+        ],
+        'general' => [
+            'comments'
         ]
     ];
 

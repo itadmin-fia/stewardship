@@ -27,6 +27,7 @@ use App\Http\Controllers\MenuOrderController;
 use App\Http\Controllers\MenuPdfController;
 use App\Http\Controllers\MenuReportController;
 use App\Http\Controllers\MenuStaffCreditsController;
+use App\Http\Controllers\ObjectCommentController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SelectedMenuItemFinalizeController;
@@ -180,6 +181,8 @@ Route::post('/admin/menus/{menu}/families/notification', MenuFamilyNotificationC
 Route::post('/admin/menus/{menu}/caterer/notification', MenuCatererNotificationController::class)->middleware(['auth', 'verified'])->name('menu.caterer.notification');
 Route::post('/admin/menus/{menu}/staff/credits', MenuStaffCreditsController::class)->middleware(['auth', 'verified'])->name('menu.staff.credits.store');
 
+Route::get('/admin/comments', [ObjectCommentController::class, 'index'])->middleware(['auth', 'verified'])->name('comments.index');
+Route::post('/admin/comments/store', [ObjectCommentController::class, 'store'])->middleware(['auth', 'verified'])->name('comments.store');
 
 Route::post('/admin/menus/{menu}/order', [MealOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('meal_order.store');
 
