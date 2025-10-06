@@ -34,8 +34,10 @@ import axios from 'axios';
     const refreshComments = () => {
         loading.value = true;
         axios.get(route('comments.index'), { 
-            object_type: props.object_type, 
-            object_id: props.object_id, 
+            params: {
+                object_type: props.object_type, 
+                object_id: props.object_id
+            }
         }, {
             preserveState: true
         }).then(res => {
@@ -60,6 +62,7 @@ import axios from 'axios';
     
     let status = ref('')
     const submit = () => {
+        loading.value = true;
         form.post(route('comments.store'), {
             preserveScroll: true,
             onSuccess: () => {
@@ -68,9 +71,14 @@ import axios from 'axios';
             },
             onError: () => {
                 status.value = `Please correct the errors and try again`
+                loading.value = false
             }
         });
     };
+
+    function noComments(){
+        return props.comments === undefined;
+    }
 </script>
 
 <template>
@@ -93,57 +101,56 @@ import axios from 'axios';
                 </div>
             </div>
         </header>
-        <div style="max-height: 500px; overflow-y: scroll;">
-            <div v-for="comment in comments?.data" :key="comment.id" v-if="loading === false">
-                <div class="px-4 py-2 flex flex-col md:flex-row gap-4">   
-                    <div class="flex" v-if="comment.user_id === page.props.auth.user?.id" style="width:20px;">   </div>                           
-                    <div class="flex-1"> 
-                        <h3 class="uppercase text-xs font-bold text-primary-500">{{ comment.user.first_name }} {{ comment.user.last_name }} {{ comment.updated_at }}</h3>
-                        <p>
-                            {{ comment.comment }}
-                        </p>
+        <div class="container">
+            <div style="max-height: 250px; overflow-y: scroll;">
+                <div v-for="comment in comments?.data" :key="comment.id">
+                    <div class="px-4 py-2 flex flex-col md:flex-row gap-4">   
+                        <div class="flex" v-if="comment.user_id === page.props.auth.user?.id" style="width:20px;">   </div>                           
+                        <div class="flex-1"> 
+                            <h3 class="uppercase text-xs font-bold text-primary-500">{{ comment.user.first_name }} {{ comment.user.last_name }} {{ comment.updated_at }}</h3>
+                            <p>
+                                {{ comment.comment }}
+                            </p>
+                        </div>
+                        <div class="flex" v-if="comment.user_id !== page.props.auth.user?.id"  style="width:20px;">   </div>                                           
                     </div>
-                    <div class="flex" v-if="comment.user_id !== page.props.auth.user?.id"  style="width:20px;">   </div>                                           
                 </div>
+                <div class="px-8 py-4" v-if="loading && noComments()">Loading...</div>                
             </div>
-            <div v-else>
-                <div>
-                    <p>
-                        Loading...
-                    </p>
-                </div>
+            <form @submit.prevent="submit">
+                <main class="bg-white px-8 py-4 grid gap-4">
+                    <div class="grid gap-4">
+                        <div class="flex-1">
+                            <InputLabel for="comment" value="Comment" />
+
+                            <TextArea
+                                id="comment"
+                                name="comment"
+                                type="text"
+                                rows="3"
+                                class="mt-1 block w-full"
+                                v-model="form.comment"
+                                :readonly="loading"
+                            />                        
+                        </div>   
+                        <div class="flex flex-col md:flex-row gap-4">  
+                            <div class="flex-1"> 
+                                <InputError class="mt-2" :message="form.errors.comment" />
+                            </div>
+                            <div class="flex justify-end">
+                                <button class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                                :class="{ 'opacity-25': form.processing }" :disabled="form.processing"
+                                >Comment</button>       
+                            </div>
+                        </div> 
+
+                    </div>
+                </main>
+            </form>
+            <div id="loader-wrapper" v-if="loading">
+                <div id="loader"></div>
             </div>
         </div>
-        <form @submit.prevent="submit">
-            <main class="bg-white px-8 py-4 grid gap-4">
-                <div class="grid gap-4">
-                    <div class="flex-1">
-                        <InputLabel for="comment" value="Comment" />
-
-                        <TextArea
-                            id="comment"
-                            name="comment"
-                            type="text"
-                            rows="3"
-                            class="mt-1 block w-full"
-                            v-model="form.comment"
-                            :readonly="loading"
-                        />                        
-                    </div>   
-                    <div class="flex flex-col md:flex-row gap-4">  
-                        <div class="flex-1"> 
-                            <InputError class="mt-2" :message="form.errors.comment" />
-                        </div>
-                        <div class="flex justify-end">
-                            <button class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                            :class="{ 'opacity-25': form.processing }" :disabled="form.processing"
-                            >Comment</button>       
-                        </div>
-                    </div> 
-
-                </div>
-            </main>
-        </form>
     </dialog>
 </template>
 <style>

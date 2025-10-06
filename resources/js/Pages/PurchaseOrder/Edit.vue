@@ -11,6 +11,7 @@ import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 import { PlusIcon } from '@heroicons/vue/24/outline';
 import { TrashIcon } from '@heroicons/vue/24/outline';
+import CommentBox from '@/Components/CommentBox.vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -109,7 +110,10 @@ const removeDetail = (detail_id, event) =>
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit Purchase Order</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
+                Edit Purchase Order
+                <CommentBox :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['comments'] ?? 0" :object_id="props.purchase_order.id" :object_type="'purchase_order'"></CommentBox>
+            </h2>            
         </template>
         <div>
             <Breadcrumbs :breadcrumbs="breadcrumbs" />

@@ -8,6 +8,7 @@ import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import CommentBox from '@/Components/CommentBox.vue';
 
 
 const props = defineProps({
@@ -66,7 +67,10 @@ const submit = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit a Role</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
+                Edit Role
+                <CommentBox :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['role'] ?? 0" :object_id="props.role.id" :object_type="'role'"></CommentBox>
+            </h2>
         </template>
         <div>
             <Breadcrumbs :breadcrumbs="breadcrumbs" />
