@@ -47,7 +47,7 @@ const breadcrumbs = [
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">
                         <div>
-                            <h3 class="uppercase text-xs font-bold text-primary-500">Project Description</h3>
+                            <h3 class="uppercase text-xs font-bold text-primary-500">Order Description</h3>
                             <p>
                                 {{ purchase_order.description }}
                             </p>

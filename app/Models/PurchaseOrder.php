@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PurchaseOrder extends Model
 {
@@ -13,14 +14,14 @@ class PurchaseOrder extends Model
 
     protected $guarded = [];
 
-    public function priority(): BelongsTo
+    public function priority(): HasOne
     {
-        return $this->belongsTo(Category::class, 'priority_id', 'id');
+        return $this->hasOne(Category::class, 'id', 'priority_id');
     }
 
-    public function status(): BelongsTo
+    public function status(): HasOne
     {
-        return $this->belongsTo(Category::class, 'status_id', 'id');
+        return $this->hasOne(Category::class, 'id', 'status_id');
     }
     
     public function department(): BelongsTo
@@ -33,6 +34,11 @@ class PurchaseOrder extends Model
         return $this->hasMany(PurchaseOrderDetail::class, 'purchase_order_id', 'id');
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
+    }
+
     protected $fillable = [
         'department_id',
         'description',
@@ -41,6 +47,7 @@ class PurchaseOrder extends Model
         'supplier',
         'priority_id',
         'status_id',
+        'user_id'
     ];
 
     protected $casts = [

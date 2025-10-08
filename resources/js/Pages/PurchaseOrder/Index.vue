@@ -26,19 +26,21 @@ const table = ref({
             width: 'w-40'
         },
         {
-            label: 'Description',
+            label: 'Order Description',
             sortable: true,
             sort_label: 'description',
             width: 'w-56'
         },
         {
             label: 'Date',
-            sortable: false,
+            sortable: true,
+            sort_label: 'date',
             width: 'w-16'
         },
         {
             label: 'Date Required',
-            sortable: false,
+            sortable: true,
+            sort_label: 'date_required',
             width: 'w-16'
         },
         {
@@ -73,11 +75,11 @@ const table = ref({
             filter_name: 'description'
         },
         {
-            filter_type: 'hidden',
+            filter_type: 'date_input',
             filter_name: 'date'
         },
         {
-            filter_type: 'hidden',
+            filter_type: 'date_input',
             filter_name: 'date_required'
         },
         {

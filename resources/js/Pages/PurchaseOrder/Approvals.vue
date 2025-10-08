@@ -26,7 +26,7 @@ const table = ref({
             width: 'w-40'
         },
         {
-            label: 'Description',
+            label: 'Order Description',
             sortable: true,
             sort_label: 'description',
             width: 'w-56'

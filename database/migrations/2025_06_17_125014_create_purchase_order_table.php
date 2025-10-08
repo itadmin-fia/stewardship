@@ -29,13 +29,14 @@ return new class extends Migration
 
         Schema::create('purchase_orders', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Department::class, 'department_id')->nullable()->constrained('departments')->nullOnDelete();
+            $table->foreignIdFor(Department::class, 'department_id')->constrained('departments')->cascadeOnDelete();
             $table->string('description');
             $table->timestamp('date')->useCurrent();
             $table->timestamp('date_required')->useCurrent();
             $table->string('supplier');            
             $table->foreignIdFor(Category::class, 'priority_id')->nullable()->constrained('categories')->nullOnDelete();
             $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->foreignIdFor(User::class, 'user_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });
 
@@ -52,9 +53,15 @@ return new class extends Migration
 
         Schema::create('purchase_order_approvals', function (Blueprint $table) {
             $table->id();
+            $table->foreignIdFor(Department::class, 'department_id')->constrained('departments')->cascadeOnDelete();
             $table->foreignIdFor(PurchaseOrder::class, 'purchase_order_id')->constrained('purchase_orders')->cascadeOnDelete();
-            $table->foreignIdFor(Category::class, 'head_status_id')->nullable()->constrained('categories')->nullOnDelete();
-            $table->foreignIdFor(Category::class, 'acting_head_status_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->foreignIdFor(User::class, 'department_user_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(Category::class, 'department_status_id')->constrained('categories')->nullOnDelete();
+            $table->timestamp('date_department_approved')->nullable();
+            $table->foreignIdFor(User::class, 'business_user_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(Category::class, 'business_status_id')->constrained('categories')->nullOnDelete();
+            $table->timestamp('date_business_approved')->nullable();
+            $table->boolean('approved');
             $table->timestamps();
         });
 

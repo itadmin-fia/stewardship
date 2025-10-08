@@ -8,8 +8,9 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
 use App\Models\XeroAccount;
 use Barryvdh\Debugbar\Facades\Debugbar;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 
 class PurchaseOrderController extends Controller
@@ -24,6 +25,8 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request)
     {
+        $user = Auth::user();
+        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] > 2;
         $sort = $request->input('sort', 'description');
         $sort_direction = $request->input('sort_direction', 'asc');
         $page = $request->query('page', 1);
@@ -35,6 +38,23 @@ class PurchaseOrderController extends Controller
             $sort = 'status.name';
         if($sort == 'priority')
             $sort = 'priority.name';    
+
+        $days90 = Carbon::now()->subDays(90);
+        $date = $days90;
+        $date_required = $days90;
+        try{
+            $date = Carbon::createFromFormat('Y-m-d', $request->date);
+        }
+        catch(\Exception $e){
+            //echo $e;
+        }
+        try{
+            $date_required = Carbon::createFromFormat('Y-m-d', $request->date_required);
+        }
+        catch(\Exception $e){
+            //echo $e;
+        }
+        
         
         $purchase_orders = PurchaseOrder::join('departments', 'purchase_orders.department_id', 'departments.id')
             ->join('categories as status', 'purchase_orders.status_id', 'status.id')
@@ -43,7 +63,10 @@ class PurchaseOrderController extends Controller
             ->when($request->filled('description'), fn($q) => $q->where('description', 'LIKE', '%' . $request->description . '%'))
             ->when($request->filled('status'), fn($q) => $q->where('status_id', '=', $request->status))
             ->when($request->filled('priority'), fn($q) => $q->where('priority_id', '=', $request->priority))
-            ->select('purchase_orders.id', 'description', 'date', 'date_required', 'supplier', 'department_id', 'status_id', 'priority_id')
+            ->whereDate('date', '>=', $date)
+            ->when($request->filled('date_required'), fn($q) => $q->whereDate('date_required', '>=', $date_required))
+            ->when($view_all === false, fn($q) => $q->where('user_id', '=', $user->id))
+            ->select('purchase_orders.id', 'description', 'date', 'date_required', 'supplier', 'department_id', 'status_id', 'priority_id', 'user_id')
             ->with('department:id,name')
             ->with('status:id,name')
             ->with('priority:id,name')
@@ -81,6 +104,7 @@ class PurchaseOrderController extends Controller
      */
     public function store(Request $request)
     {   
+        $user = Auth::user();
         $page = session('currentPage');
         $request->validate([
             'department_id' => 'required|int',
@@ -104,7 +128,8 @@ class PurchaseOrderController extends Controller
             'date_required' => $request->date_required,
             'supplier' => $request->supplier,
             'priority_id' => $request->priority_id,
-            'status_id' => $request->status_id
+            'status_id' => $request->status_id,
+            'user_id'=> $user->id
         ]);
 
         foreach($request->details as $det)
@@ -233,7 +258,7 @@ class PurchaseOrderController extends Controller
         $page = session('currentPage');
         $purchase_order->delete();
 
-        session()->flash('success', "Purchase was deleted");
+        session()->flash('success', "Purchase Order was deleted");
 
         return to_route('purchase_order.index', ['page' => $page]);
     }

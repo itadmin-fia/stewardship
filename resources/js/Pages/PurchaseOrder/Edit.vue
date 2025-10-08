@@ -122,7 +122,7 @@ const removeDetail = (detail_id, event) =>
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8">
                         <form @submit.prevent="submit" class="grid gap-4">
                             <div>
-                                <InputLabel for="description" value="Project Description" />
+                                <InputLabel for="description" value="Order Description" />
 
                                 <TextInput id="description" name="description" type="text" class="mt-1 block w-full"
                                     v-model="form.description" required autofocus />

@@ -76,6 +76,14 @@ import TableAppliedFiltersRow from '@/Components/TableAppliedFiltersRow.vue'
                 <option :value="item" v-for="item in column.items">{{ item }}</option>
                 </select>
             </td>
+            <td class="px-2 py-1" v-else-if="column.filter_type == 'date_input'">
+                <input
+                    type="date"
+                    class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                    v-model="table.filters[column.filter_name]"
+                    
+                />
+            </td>
             <td v-else></td>
         </template>
         <td></td>
