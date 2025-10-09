@@ -194,7 +194,7 @@ const removeDetail = (detail_id, event) =>
                                 </div>
                             </div>
                             
-                            <Table  :loading="loading" :columns="6" :items_length="form.details.length">
+                            <Table  :loading="loading" :columns="6" :items_length="form.details.length" :min_width="1000">
                                 <template v-slot:head>
                                     <tr class="border-b-2 border-gray-800">
                                         <TH heading="" width="w-4">Qty</TH>

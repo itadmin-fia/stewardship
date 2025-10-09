@@ -6,7 +6,9 @@ use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
+use App\Models\PurchaseOrderApproval;
 use App\Models\XeroAccount;
+use App\Models\User;
 use Barryvdh\Debugbar\Facades\Debugbar;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
@@ -53,23 +55,22 @@ class PurchaseOrderController extends Controller
         }
         catch(\Exception $e){
             //echo $e;
-        }
+        }        
         
-        
-        $purchase_orders = PurchaseOrder::join('departments', 'purchase_orders.department_id', 'departments.id')
-            ->join('categories as status', 'purchase_orders.status_id', 'status.id')
+        $purchase_orders = PurchaseOrder::whereDate('date', '>=', $date)
+            ->join('departments as department', 'purchase_orders.department_id', 'department.id')
             ->join('categories as priority', 'purchase_orders.priority_id', 'priority.id')
+            ->join('categories as status', 'purchase_orders.status_id', 'status.id')
             ->when($request->filled('department'), fn($q) => $q->where('department_id', '=', $request->department))
             ->when($request->filled('description'), fn($q) => $q->where('description', 'LIKE', '%' . $request->description . '%'))
             ->when($request->filled('status'), fn($q) => $q->where('status_id', '=', $request->status))
             ->when($request->filled('priority'), fn($q) => $q->where('priority_id', '=', $request->priority))
-            ->whereDate('date', '>=', $date)
             ->when($request->filled('date_required'), fn($q) => $q->whereDate('date_required', '>=', $date_required))
             ->when($view_all === false, fn($q) => $q->where('user_id', '=', $user->id))
-            ->select('purchase_orders.id', 'description', 'date', 'date_required', 'supplier', 'department_id', 'status_id', 'priority_id', 'user_id')
+            ->select('purchase_orders.*')
             ->with('department:id,name')
-            ->with('status:id,name')
             ->with('priority:id,name')
+            ->with('status:id,name')
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
 
@@ -97,6 +98,53 @@ class PurchaseOrderController extends Controller
             'details' => $details,
             'currentPage' => $page,
         ]);
+    }
+
+    /**
+     * 
+     */
+    private function create_approval(PurchaseOrder $purchase_order)
+    {
+        $awaiting_id = Category::where('name', '=', 'Awaiting Approval')->first()->id;
+        if($purchase_order->status_id === $awaiting_id)
+        {
+            //Create Approval
+            $upd = PurchaseOrderApproval::where('purchase_order_id', '=', $purchase_order->id);            
+            $department = Department::where('id', '=', $purchase_order->department_id)
+                ->with('headOfDepartment.user:id')
+                ->with('actingHeadOfDepartment.user:id')
+                ->first();
+            $dept_user_id = $department->actingHeadOfDepartment?->user?->id ?? $department->headOfDepartment?->user?->id;
+            $busi_user_id = User::where('email', '=', 'business.mgr@fia.edu.ph')->first()->id;
+            if($upd === null)
+            {
+                PurchaseOrderApproval::create([
+                    'department_id' => $purchase_order->department_id,
+                    'purchase_order_id' => $purchase_order->id,
+                    'department_user_id' => $dept_user_id,
+                    'department_status_id' => $awaiting_id,
+                    'date_department_approved' => null,
+                    'business_user_id' => $busi_user_id,
+                    'business_status_id' => $awaiting_id,
+                    'date_business_approved' => null,
+                    'approved' => false
+                ]);
+            }
+            else
+            {
+                $upd->update([
+                    'department_id' => $purchase_order->department_id,
+                    'purchase_order_id' => $purchase_order->id,
+                    'department_user_id' => $dept_user_id,
+                    'department_status_id' => $awaiting_id,
+                    'date_department_approved' => null,
+                    'business_user_id' => $busi_user_id,
+                    'business_status_id' => $awaiting_id,
+                    'date_business_approved' => null,
+                    'approved' => false
+                ]);
+            }
+        }
     }
 
     /**
@@ -144,6 +192,8 @@ class PurchaseOrderController extends Controller
                 'status_id' => $det['status_id']
             ]);
         }
+
+        $this->create_approval($new);
         
         return to_route('purchase_order.index', ['page' => $page]);
     }
@@ -248,6 +298,10 @@ class PurchaseOrderController extends Controller
         }
 
         PurchaseOrderDetail::destroy($old_detail_ids);
+
+        $this->create_approval($purchase_order);
+
+        return to_route('purchase_order.index', ['page' => $page]);
     }
 
     /**

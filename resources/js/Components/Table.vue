@@ -1,14 +1,22 @@
 <script setup>
-defineProps({
+const props = defineProps({
     loading: Boolean,
     columns: Number,
     items_length: Number,
+    min_width: Number,
 });
+
+const minWidth = props.min_width > 0 ? (props.min_width + 'px') : 'none';
 </script>
+<style scoped>
+table.force-min-width{
+    min-width: v-bind(minWidth);
+}
+</style>
 
 <template>
     <div class="overflow-x-auto">
-        <table class="table-fixed border-collapse w-full">
+        <table class="table-fixed border-collapse w-full force-min-width">
             <thead>
                 <slot name="head"></slot>
             </thead>

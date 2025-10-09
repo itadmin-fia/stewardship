@@ -35,13 +35,13 @@ const table = ref({
             label: 'Date',
             sortable: true,
             sort_label: 'date',
-            width: 'w-16'
+            width: 'w-20'
         },
         {
             label: 'Date Required',
             sortable: true,
             sort_label: 'date_required',
-            width: 'w-16'
+            width: 'w-20'
         },
         {
             label: 'Supplier',
@@ -183,7 +183,7 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="table.columns.length" :items_length="props.purchase_orders.data.length">
+                        <Table  :loading="loading" :columns="table.columns.length" :items_length="props.purchase_orders.data.length" :min_width="1500">
                             <template v-slot:head>
                                 <TableHead 
                                 :table="table" 

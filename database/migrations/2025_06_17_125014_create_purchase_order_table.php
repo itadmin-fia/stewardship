@@ -18,6 +18,12 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::dropIfExists('object_comments');
+        Schema::dropIfExists('purchase_order_details');
+        Schema::dropIfExists('purchase_order_approvals');
+        Schema::dropIfExists('purchase_orders');
+        Schema::dropIfExists('xero_accounts');
+
         Schema::create('xero_accounts', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('code');
@@ -55,11 +61,11 @@ return new class extends Migration
             $table->id();
             $table->foreignIdFor(Department::class, 'department_id')->constrained('departments')->cascadeOnDelete();
             $table->foreignIdFor(PurchaseOrder::class, 'purchase_order_id')->constrained('purchase_orders')->cascadeOnDelete();
-            $table->foreignIdFor(User::class, 'department_user_id')->constrained()->cascadeOnDelete();
-            $table->foreignIdFor(Category::class, 'department_status_id')->constrained('categories')->nullOnDelete();
+            $table->foreignIdFor(User::class, 'department_user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignIdFor(Category::class, 'department_status_id')->constrained('categories')->cascadeOnDelete();
             $table->timestamp('date_department_approved')->nullable();
             $table->foreignIdFor(User::class, 'business_user_id')->constrained()->cascadeOnDelete();
-            $table->foreignIdFor(Category::class, 'business_status_id')->constrained('categories')->nullOnDelete();
+            $table->foreignIdFor(Category::class, 'business_status_id')->constrained('categories')->cascadeOnDelete();
             $table->timestamp('date_business_approved')->nullable();
             $table->boolean('approved');
             $table->timestamps();
