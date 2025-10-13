@@ -109,12 +109,11 @@ class PurchaseOrderController extends Controller
         if($purchase_order->status_id === $awaiting_id)
         {
             //Create Approval
-            $upd = PurchaseOrderApproval::where('purchase_order_id', '=', $purchase_order->id);            
+            $upd = PurchaseOrderApproval::where('purchase_order_id', '=', $purchase_order->id)->first();            
             $department = Department::where('id', '=', $purchase_order->department_id)
-                ->with('headOfDepartment.user:id')
-                ->with('actingHeadOfDepartment.user:id')
                 ->first();
-            $dept_user_id = $department->actingHeadOfDepartment?->user?->id ?? $department->headOfDepartment?->user?->id;
+            $dept_staff_id = $department?->acting_head_id ?? $department->head_id;
+            $dept_user_id = User::where('staff_id', '=', $dept_staff_id)->first()->id;
             $busi_user_id = User::where('email', '=', 'business.mgr@fia.edu.ph')->first()->id;
             if($upd === null)
             {

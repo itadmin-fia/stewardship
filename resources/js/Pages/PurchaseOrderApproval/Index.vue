@@ -1,9 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
-import CreateButton from '@/Components/CreateButton.vue';
 import EditButton from '@/Components/EditButton.vue';
-import DeleteButton from '@/Components/DeleteButton.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
@@ -11,10 +9,10 @@ import Table from '@/Components/Table.vue';
 import TableHead from '@/Components/TableHead.vue';
 
 const props = defineProps({
-    purchase_orders: Object,
+    purchase_order_approvals: Object,
     departments: Array,
-    priorities: Array,
     statuses: Array,
+    users: Array,
 });
 
 const table = ref({
@@ -22,7 +20,7 @@ const table = ref({
         {
             label: 'Department',
             sortable: true,
-            sort_label: 'department.name',
+            sort_label: 'department',
             width: 'w-40'
         },
         {
@@ -32,33 +30,35 @@ const table = ref({
             width: 'w-56'
         },
         {
-            label: 'Date',
-            sortable: false,
-            width: 'w-16'
-        },
-        {
             label: 'Date Required',
-            sortable: false,
-            width: 'w-16'
+            sortable: true,
+            sort_label: 'date_required',
+            width: 'w-36'
         },
         {
-            label: 'Supplier',
+            label: 'Head of Dept',
             sortable: true,
-            sort_label: 'supplier',
-            width: 'w-56'
-        },
-        {
-            label: 'Priority',
-            sortable: true,
-            sort_label: 'priority.name',
-            width: 'w-24'
-        },   
-        {
-            label: 'Status',
-            sortable: true,
-            sort_label: 'status.name',
+            sort_label: 'department_user',
             width: 'w-40'
         },
+        {
+            label: 'Dept Status',
+            sortable: true,
+            sort_label: 'department_status',
+            width: 'w-40'
+        },   
+        {
+            label: 'Business Mgr',
+            sortable: true,
+            sort_label: 'business_user',
+            width: 'w-40'
+        },
+        {
+            label: 'Business Status',
+            sortable: true,
+            sort_label: 'business_status',
+            width: 'w-40'
+        },   
     ],
     filter_columns: [
         {
@@ -73,27 +73,33 @@ const table = ref({
             filter_name: 'description'
         },
         {
-            filter_type: 'hidden',
-            filter_name: 'date'
-        },
-        {
-            filter_type: 'hidden',
+            filter_type: 'date_input',
             filter_name: 'date_required'
         },
         {
-            filter_type: 'text_input',
-            filter_name: 'supplier'
+            filter_type: 'object_select',
+            filter_name: 'department_user',
+            items: props.users,
+            item_value: 'id',
+            item_label: 'full_name',
         },
         {
             filter_type: 'object_select',
-            filter_name: 'priority',
-            items: props.priorities,
+            filter_name: 'department_status',
+            items: props.statuses,
             item_value: 'id',
             item_label: 'name',
         },
         {
             filter_type: 'object_select',
-            filter_name: 'status',
+            filter_name: 'business_user',
+            items: props.users,
+            item_value: 'id',
+            item_label: 'full_name',
+        },
+        {
+            filter_type: 'object_select',
+            filter_name: 'business_status',
             items: props.statuses,
             item_value: 'id',
             item_label: 'name',
@@ -102,11 +108,11 @@ const table = ref({
     filters: {
         department: route().params.department ?? '',
         description: route().params.description ?? '',
-        date: route().params.date ?? '',
         date_required: route().params.date_required ?? '',
-        supplier: route().params.supplier ?? '',
-        priority: route().params.priority ?? '',
-        status: route().params.status ?? '',
+        department_user: route().params.department_user ?? '',
+        department_status: route().params.department_status ?? '',
+        business_user: route().params.business_user ?? '',
+        business_status: route().params.business_status ?? '',
     },
     sort: route().params.sort ?? 'description',
     sort_direction: route().params.sort_direction ?? 'asc',
@@ -115,12 +121,14 @@ const table = ref({
             case 'department':
                 return props.departments.find(cs => cs.id == table.value.filters[key])?.name
             case 'description':
-            case 'supplier':
-            case 'date':
             case 'date_required':
-            case 'priority':
-                return props.priorities.find(cs => cs.id == table.value.filters[key])?.name
-            case 'status':
+            case 'department_user':
+                return props.users.find(cs => cs.id == table.value.filters[key])?.full_name
+            case 'department_status':
+                return props.statuses.find(cs => cs.id == table.value.filters[key])?.name
+            case 'business_user':
+                return props.users.find(cs => cs.id == table.value.filters[key])?.full_name
+            case 'business_status':
                 return props.statuses.find(cs => cs.id == table.value.filters[key])?.name
             default:
                 return '';
@@ -131,15 +139,15 @@ const table = ref({
 const loading = ref(false)
 const refreshList = () => {
     loading.value = true
-    router.get(route('purchase_order.approvals'), { 
-        only: ['purchase_orders'],
+    router.get(route('purchase_order_approval.index'), { 
+        only: ['purchase_order_approvals'],
         department: table.value.filters.department, 
         description: table.value.filters.description, 
-        date: table.value.filters.date,
         date_required: table.value.filters.date_required,
-        supplier: table.value.filters.supplier, 
-        priority: table.value.filters.priority, 
-        status: table.value.filters.status,
+        department_user: table.value.filters.department_user, 
+        department_status: table.value.filters.department_status, 
+        business_user: table.value.filters.business_user,
+        business_status: table.value.filters.business_status,
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
     }, {
@@ -167,13 +175,12 @@ const breadcrumbs = [
 </script>
 
 <template>
-    <Head title="Purchase Orders" />
+    <Head title="Purchase Order Approvals" />
 
     <AuthenticatedLayout>
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
-                Purchase Orders
-                <CreateButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order.create')" />
+                Purchase Order Approvals
             </h2>
         </template>
         <div>
@@ -181,7 +188,7 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <Table  :loading="loading" :columns="table.columns.length" :items_length="props.purchase_orders.data.length">
+                        <Table  :loading="loading" :columns="table.columns.length" :items_length="props.purchase_order_approvals.data.length" :min_width="1500">
                             <template v-slot:head>
                                 <TableHead 
                                 :table="table" 
@@ -189,31 +196,30 @@ const breadcrumbs = [
                                 />
                             </template>
 
-                                <tr class="border-b border-gray-200" v-for="purchase_order in purchase_orders.data" :key="purchase_order.id">
+                                <tr class="border-b border-gray-200" v-for="approval in purchase_order_approvals.data" :key="approval.id">
                                     <td class="p-2 text-left">
-                                        <Link :href="route('department.show', purchase_order.department.id)"v-if="purchase_order.department">
-                                            {{ purchase_order.department.name }}
+                                        <Link :href="route('department.show', approval.department.id)"v-if="approval.department">
+                                            {{ approval.department.name }}
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left">
-                                        <Link :href="route('purchase_order.show', purchase_order.id)">
-                                            {{ purchase_order.description }}
+                                        <Link :href="route('purchase_order.show', approval.purchase_order.id)">
+                                            {{ approval.purchase_order.description }}
                                         </Link>
                                     </td>                                    
-                                    <td class="p-2 text-left">{{ purchase_order.date }}</td>
-                                    <td class="p-2 text-left">{{ purchase_order.date_required }}</td>
-                                    <td class="p-2 text-left">{{ purchase_order.supplier }}</td>
-                                    <td class="p-2 text-left">{{ purchase_order.priority.name }}</td>
-                                    <td class="p-2 text-left">{{ purchase_order.status.name }}</td>
+                                    <td class="p-2 text-left">{{ approval.purchase_order.date_required }}</td>
+                                    <td class="p-2 text-left">{{ approval.department_user.full_name }}</td>
+                                    <td class="p-2 text-left">{{ approval.department_status.name }}</td>
+                                    <td class="p-2 text-left">{{ approval.business_user.full_name }}</td>
+                                    <td class="p-2 text-left">{{ approval.business_status.name }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name === 'Complete'" :href="route('purchase_order.edit', purchase_order.id)" />
-                                            <DeleteButton :heading="`Delete ${purchase_order.description}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name === 'Complete'" :href="route('purchase_order.destroy', purchase_order.id)" />    
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order_approval.show', approval.id)" />  
                                         </span>
                                     </td>
                                 </tr>
                         </Table>
-                        <PaginationLinks :pagination="purchase_orders" />
+                        <PaginationLinks :pagination="purchase_order_approvals" />
                     </div>
                 </div>
             </div>

@@ -51,6 +51,7 @@ class User extends Authenticatable
      */
     protected $appends = [
         'profile_photo_url',
+        'full_name'
     ];
 
     /**
@@ -97,6 +98,11 @@ class User extends Authenticatable
         $this->update([
             'role_id' => $role_id
         ]);
+    }
+
+    public function getFullNameAttribute()
+    {
+        return "{$this->first_name} {$this->last_name}";
     }
 
     public function notifications(): BelongsToMany

@@ -35,13 +35,13 @@ const table = ref({
             label: 'Date',
             sortable: true,
             sort_label: 'date',
-            width: 'w-20'
+            width: 'w-36'
         },
         {
             label: 'Date Required',
             sortable: true,
             sort_label: 'date_required',
-            width: 'w-20'
+            width: 'w-36'
         },
         {
             label: 'Supplier',

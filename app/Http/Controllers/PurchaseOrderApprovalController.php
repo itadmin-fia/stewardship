@@ -8,18 +8,20 @@ use App\Models\ObjectComment;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
 use App\Models\PurchaseOrderApproval;
+use App\Models\User;
 use App\Models\XeroAccount;
 use Barryvdh\Debugbar\Facades\Debugbar;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class PurchaseOrderApprovalController extends Controller
 {
     public function __construct()
     {
-        $this->authorizeResource(PurchaseOrderApproval::class, 'purchase_order');
+        $this->authorizeResource(PurchaseOrderApproval::class, 'purchase_order_approval');
     }
     
     /**
@@ -33,7 +35,10 @@ class PurchaseOrderApprovalController extends Controller
         $sort_direction = $request->input('sort_direction', 'asc');
         $page = $request->query('page', 1);
         session()->put('currentPage', $page);
-
+        if($sort == 'description')
+            $sort = 'purchase_orders.description';
+        if($sort == 'date_required')
+            $sort = 'purchase_orders.date_required';
         if($sort == 'department')
             $sort = 'department.name';
         if($sort == 'department_status')
@@ -79,10 +84,13 @@ class PurchaseOrderApprovalController extends Controller
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
 
+        $users = DB::select("CALL sp_get_dept_heads();");
+
         return Inertia::render('PurchaseOrderApproval/Index', [
             'purchase_order_approvals' => $purchase_order_approvals,
             'departments' => fn() => Department::select('id', 'name')->get(),
             'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
+            'users' => $users
         ]);
     }
 
@@ -97,7 +105,7 @@ class PurchaseOrderApprovalController extends Controller
             'purchase_order.details.xero_account:id,name', 'purchase_order.details.status:id,name',
             'department_status:id,name', 'business_status:id,name', 'department_user:id,first_name,last_name', 'business_user:id,first_name,last_name');
         Debugbar::info($purchase_order_approval);
-        return Inertia::render('PurchaseOrder/Show', [
+        return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
             'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
             'currentPage' => $page,
@@ -167,5 +175,7 @@ class PurchaseOrderApprovalController extends Controller
                 ]); 
             }
         }
+
+        return to_route('purchase_order_approval.index', ['page' => $page]);
     }
 }

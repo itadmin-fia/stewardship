@@ -117,7 +117,8 @@ class DepartmentController extends Controller
             'submit_route' => route('department.update', $department->id),
             'cancel_route' => route('department.index'),
             'form_data' => [
-                'staff' => Staff::select('id', 'first_name', 'last_name')->orderBy('last_name')->orderBy('first_name')->get()
+                'staff' => Staff::select('staff.id', 'staff.first_name', 'staff.last_name')
+                    ->join('users', 'users.staff_id', 'staff.id')->orderBy('staff.last_name')->orderBy('staff.first_name')->get()
             ],
             'breadcrumbs' => [
                 [

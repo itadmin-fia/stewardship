@@ -29,6 +29,7 @@ use App\Http\Controllers\MenuReportController;
 use App\Http\Controllers\MenuStaffCreditsController;
 use App\Http\Controllers\ObjectCommentController;
 use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\PurchaseOrderApprovalController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SelectedMenuItemFinalizeController;
 use App\Http\Controllers\SelectedMenuItemReportController;
@@ -136,6 +137,10 @@ Route::get('/admin/purchase_orders/{purchase_order}/edit', [PurchaseOrderControl
 Route::put('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'update'])->middleware(['auth', 'verified'])->name('purchase_order.update');
 Route::post('/admin/purchase_orders', [PurchaseOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('purchase_order.store');
 Route::delete('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'destroy'])->middleware(['auth', 'verified'])->name('purchase_order.destroy');
+
+Route::get('/admin/purchase_order_approvals', [PurchaseOrderApprovalController::class, 'index'])->middleware(['auth', 'verified'])->name('purchase_order_approval.index');
+Route::get('/admin/purchase_order_approvals/{purchase_order}', [PurchaseOrderApprovalController::class, 'show'])->middleware(['auth', 'verified'])->name('purchase_order_approval.show');
+Route::put('/admin/purchase_order_approvals/{purchase_order}', [PurchaseOrderApprovalController::class, 'update'])->middleware(['auth', 'verified'])->name('purchase_order_approval.update');
 
 Route::get('/admin/families', [FamilyController::class, 'index'])->middleware(['auth', 'verified'])->name('family.index');
 Route::get('/admin/families/create', [FamilyController::class, 'create'])->middleware(['auth', 'verified'])->name('family.create');

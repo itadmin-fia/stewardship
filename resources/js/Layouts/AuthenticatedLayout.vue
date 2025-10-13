@@ -126,7 +126,7 @@ const adminNavigation = [
     {
         type: 'expandable',
         heading: 'Purchase Orders',
-        active: route().current('purchase_order.*'),
+        active: route().current('purchase_order.*') || route().current('purchase_order_approval.*'),
         show: canView(permissions.value?.purchase_order),
         children: [
             {
@@ -134,6 +134,13 @@ const adminNavigation = [
                 heading: 'View Orders',
                 href: route('purchase_order.index'),
                 active: route().current('purchase_order.*'),
+                show: canView(permissions.value?.purchase_order),
+            },
+            {
+                type: 'link',
+                heading: 'Approvals',
+                href: route('purchase_order_approval.index'),
+                active: route().current('purchase_order_approval.*'),
                 show: canView(permissions.value?.purchase_order),
             },
         ]

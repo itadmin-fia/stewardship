@@ -8,7 +8,7 @@ import EditButton from '@/Components/EditButton.vue';
 import CommentBox from '@/Components/CommentBox.vue';
 
 const props = defineProps({
-    purchase_order: Object,
+    purchase_order_approval: Object,
     currentPage: String,
 });
 

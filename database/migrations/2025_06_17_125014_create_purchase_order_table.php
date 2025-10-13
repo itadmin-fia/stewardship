@@ -5,8 +5,10 @@ use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
 use App\Models\User;
+use App\Models\Staff;
 use Database\Seeders\PriorityStatusSeeder;
 use Database\Seeders\XeroAccountSeeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -22,7 +24,7 @@ return new class extends Migration
         Schema::dropIfExists('purchase_order_details');
         Schema::dropIfExists('purchase_order_approvals');
         Schema::dropIfExists('purchase_orders');
-        Schema::dropIfExists('xero_accounts');
+        Schema::dropIfExists('xero_accounts');        
 
         Schema::create('xero_accounts', function (Blueprint $table) {
             $table->id();
@@ -89,6 +91,19 @@ return new class extends Migration
             $status_seeder = new PriorityStatusSeeder();
             $status_seeder->run();
         }
+
+        //Create the sproc to get department heads
+        DB::statement("DROP PROCEDURE IF EXISTS sp_get_dept_heads;
+            DELIMITER $$
+            CREATE PROCEDURE sp_get_dept_heads()
+            BEGIN
+                SELECT u.id, CONCAT(u.first_name, ' ', u.last_name) as full_name
+                FROM users u 
+                WHERE EXISTS(SELECT 1 from departments d WHERE COALESCE(d.acting_head_id, d.head_id) = u.staff_id)
+                OR u.email = 'business.mgr@fia.edu.ph';
+            END $$");
+        //Removes known production duplicates
+        Staff::destroy([31,75,61,73,8]);
     }
 
     /**
