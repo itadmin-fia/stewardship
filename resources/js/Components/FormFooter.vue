@@ -7,7 +7,8 @@ defineProps({
     status: String,
     errors: Object,
     cancel_href: String,
-    primary_label: String
+    primary_label: String,
+    show_cancel: Boolean = true,
 });
 
 
@@ -21,7 +22,7 @@ defineProps({
     </div>
 
 <div>
-    <Link :href="cancel_href ?? route('dashboard')" class="ml-4" :class="{ 'opacity-25': processing }" :disabled="processing">
+    <Link :href="cancel_href ?? route('dashboard')" class="ml-4" :class="{ 'opacity-25': processing }" :disabled="processing" v-if="show_cancel">
         Cancel
     </Link>
 

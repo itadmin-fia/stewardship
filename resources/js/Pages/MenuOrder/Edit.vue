@@ -1,17 +1,10 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import FormFooter from '@/Components/FormFooter.vue';
-import NameInputs from '@/Components/NameInputs.vue';
-import NotificationsSelectionList from '@/Components/NotificationsSelectionList.vue'
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
 import Checkbox from '@/Components/Checkbox.vue'
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch, onMounted } from 'vue';
-import { formatDateRange } from '@/helpers/dates'
 import {formatCentsToPesos} from '@/helpers/currency'
 import MenuOrderSummary from '@/Components/MenuOrderSummary.vue'
 import dayjs from 'dayjs'

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Symfony\Component\Console\Output\ConsoleOutput;
 
 return new class extends Migration
 {
@@ -20,12 +21,16 @@ return new class extends Migration
      */
     public function up(): void
     {
+        $output = new ConsoleOutput();
+        $output->writeln('
+          Droppping tables if they exist...');
         Schema::dropIfExists('object_comments');
         Schema::dropIfExists('purchase_order_details');
         Schema::dropIfExists('purchase_order_approvals');
         Schema::dropIfExists('purchase_orders');
         Schema::dropIfExists('xero_accounts');        
 
+        $output->writeln('  Creating Tables with Schema...');
         Schema::create('xero_accounts', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('code');
@@ -82,28 +87,36 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        $output->writeln('  Seeding Xero Accounts...');
+
         $account_seeder = new XeroAccountSeeder();
         $account_seeder->run();      
         
         $exists = count(Category::where('name', 'Complete')->pluck('id')->toArray()) > 0;
         if($exists === false)
         {
+            $output->writeln('  Seeding Priority Statuses...');
+
             $status_seeder = new PriorityStatusSeeder();
             $status_seeder->run();
         }
 
+        $output->writeln('  Removing known duplicate Staff Accounts...');
+        //Removes known production duplicates
+        Staff::destroy([31,75,61,73,8]);
+
+        $output->writeln('  Drop/Create sp_get_dept_heads');
         //Create the sproc to get department heads
-        DB::statement("DROP PROCEDURE IF EXISTS sp_get_dept_heads;
-            DELIMITER $$
+        DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_heads");
+        DB::unprepared("
             CREATE PROCEDURE sp_get_dept_heads()
             BEGIN
                 SELECT u.id, CONCAT(u.first_name, ' ', u.last_name) as full_name
                 FROM users u 
                 WHERE EXISTS(SELECT 1 from departments d WHERE COALESCE(d.acting_head_id, d.head_id) = u.staff_id)
                 OR u.email = 'business.mgr@fia.edu.ph';
-            END $$");
-        //Removes known production duplicates
-        Staff::destroy([31,75,61,73,8]);
+            END
+        ");
     }
 
     /**
@@ -116,5 +129,6 @@ return new class extends Migration
         Schema::dropIfExists('purchase_order_approvals');
         Schema::dropIfExists('purchase_orders');
         Schema::dropIfExists('xero_accounts');
+        DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_heads;");
     }
 };

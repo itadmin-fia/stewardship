@@ -100,11 +100,10 @@ class PurchaseOrderApprovalController extends Controller
     public function show(PurchaseOrderApproval $purchase_order_approval)
     {
         $page = session('currentPage');
-        $purchase_order_approval->loadMissing('purchase_order.*', 'department:id,name', 'purchase_order.status:id,name', 'purchase_order.priority:id,name',
+        $purchase_order_approval->loadMissing('purchase_order', 'department:id,name', 'purchase_order.status:id,name', 'purchase_order.priority:id,name',
             'purchase_order.details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
             'purchase_order.details.xero_account:id,name', 'purchase_order.details.status:id,name',
             'department_status:id,name', 'business_status:id,name', 'department_user:id,first_name,last_name', 'business_user:id,first_name,last_name');
-        Debugbar::info($purchase_order_approval);
         return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
             'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
@@ -119,36 +118,41 @@ class PurchaseOrderApprovalController extends Controller
     {
         $page = session('currentPage');
         $request->validate([
+            'purchase_order_id' => 'required|int',   
+            'update_type' => 'required|int',   
             'comment' => 'required|string|max:255',            
-            'department_status_id' => 'required|int',
-            'business_status_id' => 'required|int',            
+            'status_id' => 'required|int',       
         ]);
         $now = Carbon::now();
         $approved_id = Category::where('name', '=', 'Approved')->first()->id;
+        $updDept = $request->update_type === 0;
+        $user = Auth::user();
        
-        if($purchase_order_approval->department_status_id !== $request->department_status_id)
+        if($updDept && $purchase_order_approval->department_status_id !== $request->status_id)
         {            
             $purchase_order_approval->update([            
-                'department_status_id' => $request->department_status_id,
-                'date_department_approved' => ($request->department_status_id === $approved_id ? $now : null),
+                'department_user_id' => $user->id,
+                'department_status_id' => $request->status_id,
+                'date_department_approved' => ($request->status_id === $approved_id ? $now : null),
             ]);
             ObjectComment::create([            
                 'object_type' => 'purchase_order',
                 'object_id' => $purchase_order_approval->purchase_order_id,
-                'user_id' => $purchase_order_approval->department_user_id,
+                'user_id' => $user->id,
                 'comment' => $request->comment,
             ]);
         }
-        elseif($purchase_order_approval->business_status_id !== $request->business_status_id)
+        elseif(!$updDept && $purchase_order_approval->business_status_id !== $request->status_id)
         {
-            $purchase_order_approval->update([            
-                'business_status_id' => $request->business_status_id,
-                'date_business_approved' => ($request->business_status_id === $approved_id ? $now : null),
+            $purchase_order_approval->update([         
+                'business_user_id' => $user->id,   
+                'business_status_id' => $request->status_id,
+                'date_business_approved' => ($request->status_id === $approved_id ? $now : null),
             ]);
             ObjectComment::create([            
                 'object_type' => 'purchase_order',
                 'object_id' => $purchase_order_approval->purchase_order_id,
-                'user_id' => $purchase_order_approval->business_user_id,
+                'user_id' => $user->id,
                 'comment' => $request->comment,
             ]);
         }
@@ -161,12 +165,12 @@ class PurchaseOrderApprovalController extends Controller
             ]);
 
             //Update the purchase order status
-            $purchase_order = PurchaseOrder::where('id', '=', $purchase_order_approval->purchase_order_id);
+            $purchase_order = PurchaseOrder::where('id', '=', $purchase_order_approval->purchase_order_id)->first();
             $purchase_order->update([
                 'status_id' => $approved_id
             ]);
 
-            $details = PurchaseOrderDetail::where('purchase_order_id', $purchase_order->id);
+            $details = PurchaseOrderDetail::where('purchase_order_id', $purchase_order->id)->get();
 
             foreach($details as $det)
             {
@@ -174,8 +178,12 @@ class PurchaseOrderApprovalController extends Controller
                     'status_id' => $approved_id
                 ]); 
             }
+            return to_route('purchase_order_approval.index', ['page' => $page]);
         }
-
-        return to_route('purchase_order_approval.index', ['page' => $page]);
+        else
+        {
+            return to_route('purchase_order_approval.show', ['page' => $page, 'purchase_order_approval' => $purchase_order_approval]);
+        }
+        
     }
 }

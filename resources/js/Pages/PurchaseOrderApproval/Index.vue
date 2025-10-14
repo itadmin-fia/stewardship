@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
-import EditButton from '@/Components/EditButton.vue';
+import ClipboardButton from '@/Components/ClipboardButton.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
@@ -214,7 +214,7 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">{{ approval.business_status.name }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order_approval.show', approval.id)" />  
+                                            <ClipboardButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order_approval.show', approval.id)" />  
                                         </span>
                                     </td>
                                 </tr>

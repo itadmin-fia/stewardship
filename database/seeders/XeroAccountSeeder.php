@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\XeroAccount;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Symfony\Component\Console\Output\ConsoleOutput;
 
 class XeroAccountSeeder extends Seeder
 {
@@ -13,6 +14,8 @@ class XeroAccountSeeder extends Seeder
      */
     public function run(): void
     {
+        $output = new ConsoleOutput();
+        $output->writeln('  >>1-20');
 XeroAccount::create([
             'code' => '1500000000',
             'name' => 'Inventory',
@@ -133,6 +136,7 @@ XeroAccount::create([
             'type' => 'Expense',
             'tax_code' => 'Tax Exempt (0%)',
         ]);
+        $output->writeln('  >>21-40');
 XeroAccount::create([
             'code' => '6000400000',
             'name' => 'Gen.Program Exp Transfer - Overhead Alloc.',
@@ -253,6 +257,7 @@ XeroAccount::create([
             'type' => 'Expense',
             'tax_code' => 'Tax Exempt (0%)',
         ]);
+        $output->writeln('  >>41-60');
 XeroAccount::create([
             'code' => '6105400000',
             'name' => 'Art Program',
@@ -373,6 +378,7 @@ XeroAccount::create([
             'type' => 'Expense',
             'tax_code' => 'Tax Exempt (0%)',
         ]);
+        $output->writeln('  >>61-80');
 XeroAccount::create([
             'code' => '6202500001',
             'name' => 'SSS/PHIC/HDMF ER Premium Share',
@@ -493,6 +499,7 @@ XeroAccount::create([
             'type' => 'Expense',
             'tax_code' => 'Tax Exempt (0%)',
         ]);
+        $output->writeln('  >>81-100');
 XeroAccount::create([
             'code' => '6222500000',
             'name' => 'Salaried Staff Functions & Hospitality Expense',
@@ -613,6 +620,7 @@ XeroAccount::create([
             'type' => 'Expense',
             'tax_code' => 'Tax Exempt (0%)',
         ]);
+        $output->writeln('  >>101-115');
 XeroAccount::create([
             'code' => '6320600000',
             'name' => 'Utilities - Water Expense',
