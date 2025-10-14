@@ -19,8 +19,8 @@ const props = defineProps({
 
 const page = usePage();
 
-const deptApproval = props.purchase_order_approval.date_department_approved === null ? page.props.auth.user.admin ? true : props.purchase_order_approval.department_user_id === page.props.auth.user.id : false;
-const businessApproval = (props.purchase_order_approval.date_department_approved !== null && props.purchase_order_approval.date_business_approved === null) ? page.props.auth.user.admin ? true : props.purchase_order_approval.business_user_id === page.props.auth.user.id : false;
+var deptApproval = false;
+var businessApproval = false;
 
 var form = useForm({
     id: props.purchase_order_approval.id,
@@ -30,14 +30,25 @@ var form = useForm({
     status_id: businessApproval ? props.purchase_order_approval.business_status_id : props.purchase_order_approval.department_status_id
 });
 
+function updForm() {
+    deptApproval = props.purchase_order_approval.date_department_approved === null ? page.props.auth.user.admin ? true : props.purchase_order_approval.department_user_id === page.props.auth.user.id : false;
+    businessApproval = (props.purchase_order_approval.date_department_approved !== null && props.purchase_order_approval.date_business_approved === null) ? page.props.auth.user.admin ? true : props.purchase_order_approval.business_user_id === page.props.auth.user.id : false;
+    form.update_type = businessApproval ? 1 : 0;
+    form.comment = '';
+    form.status_id = businessApproval ? props.purchase_order_approval.business_status_id : props.purchase_order_approval.department_status_id;
+};
+
+updForm();
+
 let status = ref('')
 const submit = () => {
     var updStatus = props.statuses.find(st => st.id === form.status_id);
     form.comment = '[' + updStatus.name + ' for ' + (businessApproval ? props.purchase_order_approval.business_user.full_name : props.purchase_order_approval.department_user.full_name) +  ']: ' + form.comment;
     form.put(route('purchase_order_approval.update', form.id), {
         onSuccess: () => {
-            status.value = `${page.props.auth.user.full_name} ${updStatus.name} for ${businessApproval ? 'Business' : 'Department'} Purchase Order ${props.purchase_order_approval.purchase_order.description}`            
-            setTimeout(() => location.reload(), 2000)
+            updForm();
+            status.value = `${page.props.auth.user.full_name} ${updStatus.name} for ${businessApproval ? props.purchase_order_approval.business_user.full_name : props.purchase_order_approval.department_user.full_name} Purchase Order ${props.purchase_order_approval.purchase_order.description}`            
+            setTimeout(() => status.value = '', 2000)
         },
         onError: () => {
             status.value = `Please correct the errors and try again`
@@ -228,7 +239,41 @@ const breadcrumbs = [
                                 Business Approval
                             </p>
                         </div>
-                        <div class="flex flex-col md:flex-row gap-4 py-4" > 
+                        <form @submit.prevent="submit" v-if="businessApproval">
+                            <div class="flex flex-col md:flex-row gap-4" >                             
+                                <div class="flex-1">
+                                    <InputLabel for="status_id" value="Approval Status" />
+                                    <select
+                                        class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                        :id="'status_id'" :name="'status_id'" v-model.number="form.status_id">
+                                        <option value="0">- Select -</option>
+                                        <template v-for="status in statuses">
+                                            <option :value="status.id" v-if="status.name != 'Complete' || canComplete">{{
+                                                status.name }}
+                                            </option>
+                                        </template>
+                                    </select>
+                                    <InputError class="mt-2" :message="form.errors.status_id" />
+                                </div>                            
+                            </div>
+                            <div class="flex flex-col md:flex-row gap-4 py-2" >    
+                                <div class="flex-1">
+                                    <InputLabel for="comment" value="Comment" />
+                                    <TextArea
+                                        id="comment"
+                                        name="comment"
+                                        type="text"
+                                        rows="3"
+                                        class="mt-1 block w-full"
+                                        v-model="form.comment"
+                                        :readonly="form.processing"
+                                    />  
+                                    <InputError class="mt-2" :message="form.errors.comment" />
+                                </div>     
+                            </div>
+                            <FormFooter :processing="form.processing" primary_label="Submit" :errors="form.errors" :status="status" :show_cancel="false" />
+                        </form>
+                        <div class="flex flex-col md:flex-row gap-4 py-4" v-else> 
                             <div class="flex-1"> 
                                 <h3 class="uppercase text-xs font-bold text-primary-500">Approver</h3>
                                 <p>

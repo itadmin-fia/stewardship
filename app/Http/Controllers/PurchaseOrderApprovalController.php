@@ -106,7 +106,7 @@ class PurchaseOrderApprovalController extends Controller
             'department_status:id,name', 'business_status:id,name', 'department_user:id,first_name,last_name', 'business_user:id,first_name,last_name');
         return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
-            'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
+            'statuses' => fn() => Category::whereIn('name', ['Approved', 'Denied', 'Awaiting Approval'])->select('id', 'name')->get(),
             'currentPage' => $page,
         ]);
     }
@@ -182,7 +182,7 @@ class PurchaseOrderApprovalController extends Controller
         }
         else
         {
-            return to_route('purchase_order_approval.show', ['page' => $page, 'purchase_order_approval' => $purchase_order_approval]);
+            return redirect()->route('purchase_order_approval.show', ['page' => $page, 'purchase_order_approval' => $purchase_order_approval]);
         }
         
     }
