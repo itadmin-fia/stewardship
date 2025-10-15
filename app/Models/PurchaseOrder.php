@@ -39,6 +39,11 @@ class PurchaseOrder extends Model
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
 
+    public function approval(): HasOne
+    {
+        return $this->hasOne(PurchaseOrderApproval::class, 'id', 'approval_id');
+    }
+
     protected $fillable = [
         'department_id',
         'description',
@@ -47,7 +52,8 @@ class PurchaseOrder extends Model
         'supplier',
         'priority_id',
         'status_id',
-        'user_id'
+        'user_id',
+        'approval_id'
     ];
 
     protected $casts = [

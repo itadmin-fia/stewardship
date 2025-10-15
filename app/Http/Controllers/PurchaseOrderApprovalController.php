@@ -30,7 +30,7 @@ class PurchaseOrderApprovalController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] = 5;
+        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] === 5;
         $sort = $request->input('sort', 'description');
         $sort_direction = $request->input('sort_direction', 'asc');
         $page = $request->query('page', 1);

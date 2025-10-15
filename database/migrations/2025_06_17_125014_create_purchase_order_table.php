@@ -4,6 +4,7 @@ use App\Models\XeroAccount;
 use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderApproval;
 use App\Models\User;
 use App\Models\Staff;
 use Database\Seeders\PriorityStatusSeeder;
@@ -86,6 +87,10 @@ return new class extends Migration
             $table->foreignIdFor(User::class, 'user_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
         });
+
+        Schema::table('purchase_orders', function($table) {
+            $table->foreignIdFor(PurchaseOrderApproval::class, 'approval_id')->nullable()->constrained('purchase_order_approvals');
+        });        
 
         $output->writeln('  Seeding Xero Accounts...');
 

@@ -117,7 +117,7 @@ class PurchaseOrderController extends Controller
             $busi_user_id = User::where('email', '=', 'business.mgr@fia.edu.ph')->first()->id;
             if($upd === null)
             {
-                PurchaseOrderApproval::create([
+                $upd = PurchaseOrderApproval::create([
                     'department_id' => $purchase_order->department_id,
                     'purchase_order_id' => $purchase_order->id,
                     'department_user_id' => $dept_user_id,
@@ -143,6 +143,7 @@ class PurchaseOrderController extends Controller
                     'approved' => false
                 ]);
             }
+            return $upd;
         }
     }
 
@@ -176,7 +177,8 @@ class PurchaseOrderController extends Controller
             'supplier' => $request->supplier,
             'priority_id' => $request->priority_id,
             'status_id' => $request->status_id,
-            'user_id'=> $user->id
+            'user_id'=> $user->id,
+            'approval_id' => null,
         ]);
 
         foreach($request->details as $det)
@@ -192,7 +194,10 @@ class PurchaseOrderController extends Controller
             ]);
         }
 
-        $this->create_approval($new);
+        $app = $this->create_approval($new);
+        $new->update([
+            'approval_id' => $app->id
+        ]);
         
         return to_route('purchase_order.index', ['page' => $page]);
     }
@@ -205,7 +210,9 @@ class PurchaseOrderController extends Controller
         $page = session('currentPage');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
             'details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
-            'details.xero_account:id,name', 'details.status:id,name');
+            'details.xero_account:id,name', 'details.status:id,name', 'approval',
+            'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
+            'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name' );
         Debugbar::info($purchase_order);
         return Inertia::render('PurchaseOrder/Show', [
             'purchase_order' => $purchase_order,
@@ -221,7 +228,9 @@ class PurchaseOrderController extends Controller
         $page = session('currentPage');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
             'details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
-            'details.xero_account:id,name', 'details.status:id,name');
+            'details.xero_account:id,name', 'details.status:id,name', 'approval',
+            'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
+            'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name' );
         Debugbar::info($purchase_order);
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,
