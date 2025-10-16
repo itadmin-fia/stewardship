@@ -7,16 +7,26 @@ use App\Models\Department;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
 use App\Models\PurchaseOrderApproval;
-use App\Models\XeroAccount;
 use App\Models\User;
 use Barryvdh\Debugbar\Facades\Debugbar;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 class PurchaseOrderController extends Controller
 {
+    public static function awaitingID()
+    {
+        $awaiting_id = Cache::get('awaiting_id');
+        if($awaiting_id === null)
+        {
+            $awaiting_id = self::CacheFind('statuses', 'name', 'Awaiting Approval')['id'];
+            Cache::put($awaiting_id);
+        }
+        return $awaiting_id;
+    } 
+
     public function __construct()
     {
         $this->authorizeResource(PurchaseOrder::class, 'purchase_order');
@@ -27,7 +37,7 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request)
     {
-        $user = Auth::user();
+        $user = $this->User();
         $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] > 2;
         $sort = $request->input('sort', 'description');
         $sort_direction = $request->input('sort_direction', 'asc');
@@ -76,9 +86,9 @@ class PurchaseOrderController extends Controller
 
         return Inertia::render('PurchaseOrder/Index', [
             'purchase_orders' => $purchase_orders,
-            'departments' => fn() => Department::select('id', 'name')->get(),
-            'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
-            'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
+            'departments' => $this->Cache('departments'),
+            'priorities' => $this->Cache('priorities'),
+            'statuses' => $this->Cache('statuses'),
         ]);
     }
 
@@ -91,113 +101,23 @@ class PurchaseOrderController extends Controller
         $details = [];
 
         return Inertia::render('PurchaseOrder/Create', [
-            'departments' => fn() => Department::select('id', 'name')->get(),
-            'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
-            'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
-            'accounts' => fn() => XeroAccount::select('id', 'name')->get(),
+            'departments' => $this->Cache('departments'),
+            'priorities' => $this->Cache('priorities'),
+            'statuses' => $this->Cache('statuses'),
+            'accounts' => $this->Cache('xeroAccounts'),
             'details' => $details,
             'currentPage' => $page,
         ]);
-    }
-
-    /**
-     * 
-     */
-    private function create_approval(PurchaseOrder $purchase_order)
-    {
-        $awaiting_id = Category::where('name', '=', 'Awaiting Approval')->first()->id;
-        if($purchase_order->status_id === $awaiting_id)
-        {
-            //Create Approval
-            $upd = PurchaseOrderApproval::where('purchase_order_id', '=', $purchase_order->id)->first();            
-            $department = Department::where('id', '=', $purchase_order->department_id)
-                ->first();
-            $dept_staff_id = $department?->acting_head_id ?? $department->head_id;
-            $dept_user_id = User::where('staff_id', '=', $dept_staff_id)->first()->id;
-            $busi_user_id = User::where('email', '=', 'business.mgr@fia.edu.ph')->first()->id;
-            if($upd === null)
-            {
-                $upd = PurchaseOrderApproval::create([
-                    'department_id' => $purchase_order->department_id,
-                    'purchase_order_id' => $purchase_order->id,
-                    'department_user_id' => $dept_user_id,
-                    'department_status_id' => $awaiting_id,
-                    'date_department_approved' => null,
-                    'business_user_id' => $busi_user_id,
-                    'business_status_id' => $awaiting_id,
-                    'date_business_approved' => null,
-                    'approved' => false
-                ]);
-            }
-            else
-            {
-                $upd->update([
-                    'department_id' => $purchase_order->department_id,
-                    'purchase_order_id' => $purchase_order->id,
-                    'department_user_id' => $dept_user_id,
-                    'department_status_id' => $awaiting_id,
-                    'date_department_approved' => null,
-                    'business_user_id' => $busi_user_id,
-                    'business_status_id' => $awaiting_id,
-                    'date_business_approved' => null,
-                    'approved' => false
-                ]);
-            }
-            return $upd;
-        }
-    }
+    }    
 
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
     {   
-        $user = Auth::user();
         $page = session('currentPage');
-        $request->validate([
-            'department_id' => 'required|int',
-            'description' => 'required|string|max:255',            
-            'date' => 'required|date',
-            'date_required' => 'required|date',            
-            'supplier' => 'required|string|max:255',
-            'priority_id' => 'required|int',
-            'status_id' => 'required|int',
-            'details.*.qty' => 'required|int|gt:0',
-            'details.*.item_description' => 'required|string|max:255',
-            'details.*.amount' => 'required|numeric|gt:0',
-            'details.*.xero_account_id' => 'required|int',
-            'details.*.status_id' => 'required|int'
-        ]);
-        
-        $new = PurchaseOrder::create([            
-            'department_id' => $request->department_id,
-            'description' => $request->description,
-            'date' => $request->date,
-            'date_required' => $request->date_required,
-            'supplier' => $request->supplier,
-            'priority_id' => $request->priority_id,
-            'status_id' => $request->status_id,
-            'user_id'=> $user->id,
-            'approval_id' => null,
-        ]);
 
-        foreach($request->details as $det)
-        {
-            Debugbar::info($det);
-            PurchaseOrderDetail::create([
-                'purchase_order_id' => $new->id,
-                'qty' => $det['qty'],
-                'item_description' => $det['item_description'],
-                'amount' => $det['amount'],
-                'xero_account_id' => $det['xero_account_id'],
-                'status_id' => $det['status_id']
-            ]);
-        }
-
-        $app = $this->create_approval($new);
-        $new->update([
-            'approval_id' => $app->id
-        ]);
+        $this->upsert_purchase_order($request, null);
         
         return to_route('purchase_order.index', ['page' => $page]);
     }
@@ -234,10 +154,10 @@ class PurchaseOrderController extends Controller
         Debugbar::info($purchase_order);
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,
-            'departments' => fn() => Department::select('id', 'name')->get(),
-            'priorities' => fn() => Category::where('type', 'priority')->select('id', 'name')->get(),
-            'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
-            'accounts' => fn() => XeroAccount::select('id', 'name')->get(),
+            'departments' => $this->Cache('departments'),
+            'priorities' => $this->Cache('priorities'),
+            'statuses' => $this->Cache('statuses'),
+            'accounts' => $this->Cache('xeroAccounts'),
             'currentPage' => $page,
         ]);
     }
@@ -248,6 +168,30 @@ class PurchaseOrderController extends Controller
     public function update(Request $request, PurchaseOrder $purchase_order)
     {
         $page = session('currentPage');
+        
+        $this->upsert_purchase_order($request, $purchase_order);
+
+        return to_route('purchase_order.index', ['page' => $page]);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Request $request, PurchaseOrder $purchase_order)
+    {       
+        $page = session('currentPage');
+        $purchase_order->delete();
+
+        session()->flash('success', "Purchase Order was deleted");
+
+        return to_route('purchase_order.index', ['page' => $page]);
+    }
+
+    /**
+     * Upsert a purchase order object from the $request, create if $purchase_order is null and assign else update if $purchase_order is passed.
+     */
+    private function upsert_purchase_order(Request $request, ?PurchaseOrder $purchase_order)
+    {
         $request->validate([
             'department_id' => 'required|int',
             'description' => 'required|string|max:255',            
@@ -256,6 +200,7 @@ class PurchaseOrderController extends Controller
             'supplier' => 'required|string|max:255',
             'priority_id' => 'required|int',
             'status_id' => 'required|int',
+            'details' => 'required|array|min:1',
             'details.*.qty' => 'required|int|gt:0',
             'details.*.item_description' => 'required|string|max:255',
             'details.*.amount' => 'required|numeric|gt:0',
@@ -263,17 +208,43 @@ class PurchaseOrderController extends Controller
             'details.*.status_id' => 'required|int'
         ]);
 
-        $old_detail_ids = PurchaseOrderDetail::where('purchase_order_id', $purchase_order->id)->pluck('id')->toArray();
+        $old_detail_ids = [];
+        if($purchase_order !== null)
+            $old_detail_ids = PurchaseOrderDetail::where('purchase_order_id', $purchase_order->id)->pluck('id')->toArray();
         Debugbar::info($old_detail_ids);
-        
-        $purchase_order->update([            
-            'department_id' => $request->department_id,
-            'description' => $request->description,
-            'date_required' => $request->date_required,
-            'supplier' => $request->supplier,
-            'priority_id' => $request->priority_id,
-            'status_id' => $request->status_id
-        ]);
+        $app = null;
+
+        if($purchase_order === null)
+        {
+            $user = $this->User();
+            $purchase_order = PurchaseOrder::create([            
+                'department_id' => $request->department_id,
+                'description' => $request->description,
+                'date' => $request->date,
+                'date_required' => $request->date_required,
+                'supplier' => $request->supplier,
+                'priority_id' => $request->priority_id,
+                'status_id' => $request->status_id,
+                'user_id'=> $user->id,
+                'approval_id' => null,
+            ]);
+
+            $app = $this->create_approval($purchase_order);
+            $purchase_order->update([
+                'approval_id' => $app->id
+            ]);
+        }
+        else
+        {        
+            $purchase_order->update([            
+                'department_id' => $request->department_id,
+                'description' => $request->description,
+                'date_required' => $request->date_required,
+                'supplier' => $request->supplier,
+                'priority_id' => $request->priority_id,
+                'status_id' => $request->status_id
+            ]);
+        }
 
         foreach($request->details as $det)
         {
@@ -307,21 +278,55 @@ class PurchaseOrderController extends Controller
 
         PurchaseOrderDetail::destroy($old_detail_ids);
 
-        $this->create_approval($purchase_order);
+        if($app === null)
+            $this->create_approval($purchase_order);
 
-        return to_route('purchase_order.index', ['page' => $page]);
+        return $purchase_order;
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Creates and returns an approval for the passed $purchase_order
      */
-    public function destroy(Request $request, PurchaseOrder $purchase_order)
-    {       
-        $page = session('currentPage');
-        $purchase_order->delete();
-
-        session()->flash('success', "Purchase Order was deleted");
-
-        return to_route('purchase_order.index', ['page' => $page]);
+    private function create_approval(PurchaseOrder $purchase_order)
+    {      
+        $await_id = $this->awaitingID();
+        if($purchase_order->status_id === $await_id)
+        {
+            //Create Approval
+            $upd = PurchaseOrderApproval::where('purchase_order_id', '=', $purchase_order->id)->first();            
+            $department = Department::where('id', '=', $purchase_order->department_id)->first();
+            $dept_staff_id = $department?->acting_head_id ?? $department->head_id;
+            $dept_user_id = User::where('staff_id', '=', $dept_staff_id)->first()->id;
+            $busi_user_id = User::where('email', '=', 'business.mgr@fia.edu.ph')->first()->id;
+            if($upd === null)
+            {
+                $upd = PurchaseOrderApproval::create([
+                    'department_id' => $purchase_order->department_id,
+                    'purchase_order_id' => $purchase_order->id,
+                    'department_user_id' => $dept_user_id,
+                    'department_status_id' => $await_id,
+                    'date_department_approved' => null,
+                    'business_user_id' => $busi_user_id,
+                    'business_status_id' => $await_id,
+                    'date_business_approved' => null,
+                    'approved' => false
+                ]);
+            }
+            else
+            {
+                $upd->update([
+                    'department_id' => $purchase_order->department_id,
+                    'purchase_order_id' => $purchase_order->id,
+                    'department_user_id' => $dept_user_id,
+                    'department_status_id' => $await_id,
+                    'date_department_approved' => null,
+                    'business_user_id' => $busi_user_id,
+                    'business_status_id' => $await_id,
+                    'date_business_approved' => null,
+                    'approved' => false
+                ]);
+            }
+            return $upd;
+        }
     }
 }

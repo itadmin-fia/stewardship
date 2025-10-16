@@ -88,8 +88,8 @@ class PurchaseOrderApprovalController extends Controller
 
         return Inertia::render('PurchaseOrderApproval/Index', [
             'purchase_order_approvals' => $purchase_order_approvals,
-            'departments' => fn() => Department::select('id', 'name')->get(),
-            'statuses' => fn() => Category::where('type', 'status')->select('id', 'name')->get(),
+            'departments' => $this->Cache('departments'),
+            'statuses' => $this->Cache('statuses'),
             'users' => $users
         ]);
     }
@@ -106,7 +106,7 @@ class PurchaseOrderApprovalController extends Controller
             'department_status:id,name', 'business_status:id,name', 'department_user:id,first_name,last_name', 'business_user:id,first_name,last_name');
         return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
-            'statuses' => fn() => Category::whereIn('name', ['Approved', 'Denied', 'Awaiting Approval'])->select('id', 'name')->get(),
+            'statuses' => fn() => Category::whereIn('name', ['Approved', 'Denied'])->select('id', 'name')->get(),
             'currentPage' => $page,
         ]);
     }
