@@ -145,10 +145,10 @@ const removeDetail = (detail_id, event) =>
                                     <InputError class="mt-2" :message="form.errors.date" />
                                 </div>                                
                                 <div class="flex-1">
-                                    <InputLabel for="supplier" value="Supplier" />
+                                    <InputLabel for="supplier" value="Supplier (Leave blank if unknown)" />
 
                                     <TextInput id="supplier" name="supplier" type="text" class="mt-1 block w-full"
-                                        v-model="form.supplier" required autofocus />
+                                        v-model="form.supplier" autofocus />
 
                                     <InputError class="mt-2" :message="form.errors.supplier" />
                                 </div>

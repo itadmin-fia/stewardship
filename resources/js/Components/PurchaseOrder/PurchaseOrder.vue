@@ -1,0 +1,102 @@
+<script setup>
+import Table from '@/Components/Table.vue';
+import TH from '@/Components/TH.vue';
+import { Link } from '@inertiajs/vue3';
+
+defineProps({
+    purchase_order: Object,
+});
+</script>
+
+<template>
+    <div>
+        <h3 class="uppercase text-xs font-bold text-primary-500">Order Description</h3>
+        <p>
+            {{ purchase_order.description }}
+        </p>
+    </div>
+    <div class="flex flex-col md:flex-row gap-4">                              
+        <div class="flex-1"> 
+            <h3 class="uppercase text-xs font-bold text-primary-500">Department</h3>
+            <p>
+                <Link :href="route('department.show', purchase_order.department?.id)" v-if="purchase_order.department">
+                    {{ purchase_order.department.name }}
+                </Link>
+                <span class="text-red-600" v-else>None</span>
+            </p>
+        </div>                                         
+        <div class="flex-1"> 
+            <h3 class="uppercase text-xs font-bold text-primary-500">Date</h3>
+            <p>
+                {{ purchase_order.date }}
+            </p>
+        </div>
+        <div class="flex-1"> 
+            <h3 class="uppercase text-xs font-bold text-primary-500">Supplier</h3>
+            <p>
+                {{ purchase_order.supplier }}
+            </p>
+        </div>
+    </div>
+    <div class="flex flex-col md:flex-row gap-4"> 
+        <div class="flex-1"> 
+            <h3 class="uppercase text-xs font-bold text-primary-500">Date Required</h3>
+            <p>
+                {{ purchase_order.date_required }}
+            </p>
+        </div>                        
+        <div class="flex-1"> 
+            <h3 class="uppercase text-xs font-bold text-primary-500">Priority</h3>
+            <p>
+                {{ purchase_order.priority.name }}
+            </p>
+        </div>
+        <div class="flex-1"> 
+            <h3 class="uppercase text-xs font-bold text-primary-500">Status</h3>
+            <p>
+                {{ purchase_order.status.name }}
+            </p>
+        </div>
+    </div>
+    <div>
+        <Table  :loading="loading" :columns="5" :items_length="purchase_order.details.length">
+            <template v-slot:head>
+                <tr class="border-b-2 border-gray-800">
+                    <TH heading="" width="w-4" gap="">Qty</TH>
+                    <TH heading="" width="w-16" gap="">Item Description</TH>
+                    <TH heading="" width="w-6" gap="">Amount</TH>
+                    <TH heading="" width="w-14" gap="">Xero Account</TH>
+                    <TH heading="" width="w-10" gap="">Order Status</TH>
+                </tr>
+            </template>
+
+            <tr class="border-b border-gray-200" v-for="order_detail in purchase_order.details" :key="order_detail.id">
+                <td class="p-2 text-left">
+                    <p>
+                        {{ order_detail.qty }}
+                    </p>
+                </td>
+                <td class="p-2 text-left">
+                    <p>
+                        {{ order_detail.item_description }}
+                    </p>
+                </td>                              
+                <td class="p-2 text-left">
+                    <p>
+                        {{ order_detail.amount }}
+                    </p>
+                </td>
+                <td class="p-2 text-left">                                    
+                    <p>
+                        {{ order_detail.xero_account.name }}
+                    </p>
+                </td>
+                <td class="p-2 text-left">
+                    <p>
+                        {{ order_detail.status.name }}
+                    </p>
+                </td>
+            </tr>
+        </Table>
+    </div>
+</template>

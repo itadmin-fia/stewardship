@@ -82,11 +82,13 @@ class DepartmentController extends Controller
             'name' => 'required|string|max:255',
         ]);
         
-        Department::create([
+        $department = Department::create([
             'name' => $request->name,
             'head_id' => $request->head_id,
             'acting_head_id' => $request->acting_head_id,
         ]);
+
+        $this->Cache('departments', false, $department);
         
         return to_route('department.create');
     }
@@ -122,6 +124,10 @@ class DepartmentController extends Controller
             ],
             'breadcrumbs' => [
                 [
+                    'label' => 'Administration',
+                    'href' => ''
+                ],
+                [
                     'label' => 'Deparments',
                     'href' => route('department.index')
                 ],
@@ -147,6 +153,8 @@ class DepartmentController extends Controller
             'head_id' => $request->head_id,
             'acting_head_id' => $request->acting_head_id,
         ]);
+
+        $this->Cache('departments', false, $department);
 
         return to_route('department.index');
     }

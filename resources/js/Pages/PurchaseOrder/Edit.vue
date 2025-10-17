@@ -12,6 +12,7 @@ import TH from '@/Components/TH.vue';
 import { PlusIcon } from '@heroicons/vue/24/outline';
 import { TrashIcon } from '@heroicons/vue/24/outline';
 import CommentBox from '@/Components/CommentBox.vue';
+import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderApproval.vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -150,10 +151,10 @@ const removeDetail = (detail_id, event) =>
                                     <InputError class="mt-2" :message="form.errors.date" />
                                 </div>                                
                                 <div class="flex-1">
-                                    <InputLabel for="supplier" value="Supplier" />
+                                    <InputLabel for="supplier" value="Supplier (Leave blank if unknown)" />
 
                                     <TextInput id="supplier" name="supplier" type="text" class="mt-1 block w-full"
-                                        v-model="form.supplier" required autofocus />
+                                        v-model="form.supplier" autofocus />
 
                                     <InputError class="mt-2" :message="form.errors.supplier" />
                                 </div>
@@ -262,6 +263,7 @@ const removeDetail = (detail_id, event) =>
                             <FormFooter :cancel_href="route('purchase_order.index', {'page': props.currentPage})" :processing="form.processing"
                                 primary_label="Update" :errors="form.errors" :status="status" />
                         </form>
+                        <PurchaseOrderApproval :purchase_order_approval="props.purchase_order.approval" :statuses="props.statuses"></PurchaseOrderApproval>
                     </div>
                 </div>
             </div>

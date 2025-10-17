@@ -21,8 +21,8 @@ class PurchaseOrderController extends Controller
         $awaiting_id = Cache::get('awaiting_id');
         if($awaiting_id === null)
         {
-            $awaiting_id = self::CacheFind('statuses', 'name', 'Awaiting Approval')['id'];
-            Cache::put($awaiting_id);
+            $awaiting_id = self::CacheFindObj('statuses', 'name', 'Awaiting Approval')['id'];
+            Cache::put('awaiting_id', $awaiting_id);
         }
         return $awaiting_id;
     } 
@@ -103,7 +103,7 @@ class PurchaseOrderController extends Controller
         return Inertia::render('PurchaseOrder/Create', [
             'departments' => $this->Cache('departments'),
             'priorities' => $this->Cache('priorities'),
-            'statuses' => $this->Cache('statuses'),
+            'statuses' => $this->CacheFind('statuses', 'name', ['Awaiting Approval']),
             'accounts' => $this->Cache('xeroAccounts'),
             'details' => $details,
             'currentPage' => $page,
@@ -117,9 +117,9 @@ class PurchaseOrderController extends Controller
     {   
         $page = session('currentPage');
 
-        $this->upsert_purchase_order($request, null);
+        $purchase_order = $this->upsert_purchase_order($request, null);
         
-        return to_route('purchase_order.index', ['page' => $page]);
+        return to_route('purchase_order.show', ['page' => $page, 'purchase_order' => $purchase_order->id]);
     }
 
     /**
@@ -128,14 +128,15 @@ class PurchaseOrderController extends Controller
     public function show(PurchaseOrder $purchase_order)
     {
         $page = session('currentPage');
-        $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
+        $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',        
             'details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
             'details.xero_account:id,name', 'details.status:id,name', 'approval',
             'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
-            'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name' );
+            'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name', 'approval.purchase_order:id,description' );
         Debugbar::info($purchase_order);
         return Inertia::render('PurchaseOrder/Show', [
             'purchase_order' => $purchase_order,
+            'statuses' => $this->CacheFind('statuses', 'name', ['Approved', 'Denied']),
             'currentPage' => $page,
         ]);
     }
@@ -171,7 +172,7 @@ class PurchaseOrderController extends Controller
         
         $this->upsert_purchase_order($request, $purchase_order);
 
-        return to_route('purchase_order.index', ['page' => $page]);
+        return to_route('purchase_order.show', ['page' => $page, 'purchase_order' => $purchase_order->id]);
     }
 
     /**
@@ -197,7 +198,6 @@ class PurchaseOrderController extends Controller
             'description' => 'required|string|max:255',            
             'date' => 'required|date',
             'date_required' => 'required|date',            
-            'supplier' => 'required|string|max:255',
             'priority_id' => 'required|int',
             'status_id' => 'required|int',
             'details' => 'required|array|min:1',
@@ -222,7 +222,7 @@ class PurchaseOrderController extends Controller
                 'description' => $request->description,
                 'date' => $request->date,
                 'date_required' => $request->date_required,
-                'supplier' => $request->supplier,
+                'supplier' => $request->supplier ?? '',
                 'priority_id' => $request->priority_id,
                 'status_id' => $request->status_id,
                 'user_id'=> $user->id,
@@ -240,7 +240,7 @@ class PurchaseOrderController extends Controller
                 'department_id' => $request->department_id,
                 'description' => $request->description,
                 'date_required' => $request->date_required,
-                'supplier' => $request->supplier,
+                'supplier' => $request->supplier ?? '',
                 'priority_id' => $request->priority_id,
                 'status_id' => $request->status_id
             ]);
@@ -279,7 +279,15 @@ class PurchaseOrderController extends Controller
         PurchaseOrderDetail::destroy($old_detail_ids);
 
         if($app === null)
-            $this->create_approval($purchase_order);
+        {
+            $app = $this->create_approval($purchase_order);
+            if($purchase_order->approval_id === null)
+            {
+                $purchase_order->update([
+                    'approval_id' => $app->id
+                ]);
+            }
+        }
 
         return $purchase_order;
     }

@@ -3,18 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Models\Department;
 use App\Models\ObjectComment;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
 use App\Models\PurchaseOrderApproval;
-use App\Models\User;
-use App\Models\XeroAccount;
-use Barryvdh\Debugbar\Facades\Debugbar;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class PurchaseOrderApprovalController extends Controller
@@ -35,20 +30,16 @@ class PurchaseOrderApprovalController extends Controller
         $sort_direction = $request->input('sort_direction', 'asc');
         $page = $request->query('page', 1);
         session()->put('currentPage', $page);
-        if($sort == 'description')
-            $sort = 'purchase_orders.description';
-        if($sort == 'date_required')
-            $sort = 'purchase_orders.date_required';
-        if($sort == 'department')
-            $sort = 'department.name';
-        if($sort == 'department_status')
-            $sort = 'department_status.name';
-        if($sort == 'business_status')
-            $sort = 'business_status.name';    
-        if($sort == 'department_user')
-            $sort = 'department_user.first_name';
-        if($sort == 'business_user')
-            $sort = 'business_user.first_name';   
+        switch($sort)
+        {
+            case 'description': $sort = 'purchase_orders.description'; break;
+            case 'date_required': $sort = 'purchase_orders.date_required'; break;
+            case 'department': $sort = 'department.name'; break;
+            case 'department_status': $sort = 'department_status.name'; break;
+            case 'business_status': $sort = 'business_status.name';    break;
+            case 'department_user': $sort = 'department_user.first_name'; break;
+            case 'business_user': $sort = 'business_user.first_name'; break;
+        }             
 
         $days90 = Carbon::now()->subDays(90);
         $date_required = $days90;
@@ -84,13 +75,11 @@ class PurchaseOrderApprovalController extends Controller
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
 
-        $users = DB::select("CALL sp_get_dept_heads();");
-
         return Inertia::render('PurchaseOrderApproval/Index', [
             'purchase_order_approvals' => $purchase_order_approvals,
             'departments' => $this->Cache('departments'),
-            'statuses' => $this->Cache('statuses'),
-            'users' => $users
+            'statuses' => $this->CacheFind('statuses', 'name', ['Awaiting Approval', 'Approved', 'Denied']),
+            'users' => $this->Cache('deptHeads'),
         ]);
     }
 
@@ -102,11 +91,11 @@ class PurchaseOrderApprovalController extends Controller
         $page = session('currentPage');
         $purchase_order_approval->loadMissing('purchase_order', 'department:id,name', 'purchase_order.status:id,name', 'purchase_order.priority:id,name',
             'purchase_order.details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
-            'purchase_order.details.xero_account:id,name', 'purchase_order.details.status:id,name',
+            'purchase_order.details.xero_account:id,name', 'purchase_order.details.status:id,name', 'purchase_order.department:id,name',
             'department_status:id,name', 'business_status:id,name', 'department_user:id,first_name,last_name', 'business_user:id,first_name,last_name');
         return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
-            'statuses' => fn() => Category::whereIn('name', ['Approved', 'Denied'])->select('id', 'name')->get(),
+            'statuses' => $this->CacheFind('statuses', 'name', ['Approved', 'Denied']),
             'currentPage' => $page,
         ]);
     }
@@ -182,7 +171,7 @@ class PurchaseOrderApprovalController extends Controller
         }
         else
         {
-            return redirect()->route('purchase_order_approval.show', ['page' => $page, 'purchase_order_approval' => $purchase_order_approval]);
+            return redirect()->route('purchase_order_approval.show', ['page' => $page, 'purchase_order_approval' => $purchase_order_approval->id]);
         }
         
     }

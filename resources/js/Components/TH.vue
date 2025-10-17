@@ -7,6 +7,12 @@
           default() {
             return 'justify-start'
           }
+        },   
+        gap: {
+          type: String,
+          default() {
+            return 'gap-4'
+          }
         }   
     });
 
@@ -14,7 +20,7 @@
 
 <template>
     <th :class="`p-2 text-left ${width}`">
-        <div :class="`flex items-center ${justify} gap-4`">
+        <div :class="`flex items-center ${justify} ${gap}`">
             <span>{{ heading }}</span>
             <slot></slot>
         </div>
