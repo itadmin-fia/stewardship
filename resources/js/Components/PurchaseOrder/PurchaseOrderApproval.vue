@@ -13,7 +13,6 @@ const props = defineProps({
     allowEdit: Boolean = false,
 });
 
-debugger;
 const page = usePage();
 const statuses = [];
 for(let i = 1; i <= Object.entries(props.statuses).length; i++)
@@ -45,7 +44,6 @@ updForm();
 
 let status = ref('')
 const submit = () => {
-    debugger;
     var updStatus = props.statuses.find(st => st.id === form.status_id);
     form.comment = '[' + updStatus.name + ' for ' + (businessApproval ? props.purchase_order_approval.business_user.full_name : props.purchase_order_approval.department_user.full_name) +  ']: ' + form.comment;
     form.put(route('purchase_order_approval.update', form.id), {

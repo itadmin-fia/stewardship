@@ -3,7 +3,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextArea from '@/Components/TextArea.vue';
 import NotificationsSelectionList from '@/Components/NotificationsSelectionList.vue'
-import { ref } from 'vue';
+import { ref, nextTick } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { ChatBubbleBottomCenterIcon } from '@heroicons/vue/24/outline';
 import axios from 'axios';
@@ -43,6 +43,8 @@ import axios from 'axios';
         }).then(res => {
             loading.value = false
             props.comments = res.data.comments
+            scrollToBottom();
+
         }).catch(error => {
             loading.value = false
         });
@@ -79,6 +81,14 @@ import axios from 'axios';
     function noComments(){
         return props.comments === undefined;
     }
+
+    const scrollToBottom = async () => {
+        await nextTick(); // Ensure DOM is updated before scrolling
+        const div = document.getElementById('commentsDiv');
+        if (div) {
+        div.scrollTop = div.scrollHeight;
+        }
+    };
 </script>
 
 <template>
@@ -102,7 +112,7 @@ import axios from 'axios';
             </div>
         </header>
         <div class="container">
-            <div style="max-height: 250px; overflow-y: scroll;">
+            <div style="max-height: 250px; overflow-y: scroll;" id="commentsDiv">
                 <div v-for="comment in comments?.data" :key="comment.id">
                     <div class="px-4 py-2 flex flex-col md:flex-row gap-4">   
                         <div class="flex" v-if="comment.user_id === page.props.auth.user?.id" style="width:20px;">   </div>                           

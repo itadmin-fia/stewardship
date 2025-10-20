@@ -7,6 +7,7 @@ import { ref, watch } from 'vue';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import TableHead from '@/Components/TableHead.vue';
+import Checkbox from '@/Components/Checkbox.vue';
 
 const props = defineProps({
     purchase_order_approvals: Object,
@@ -103,7 +104,7 @@ const table = ref({
             items: props.statuses,
             item_value: 'id',
             item_label: 'name',
-        },
+        }
     ],
     filters: {
         department: route().params.department ?? '',
@@ -113,6 +114,7 @@ const table = ref({
         department_status: route().params.department_status ?? '',
         business_user: route().params.business_user ?? '',
         business_status: route().params.business_status ?? '',
+        approved: route().params.approved ?? 'false',
     },
     sort: route().params.sort ?? 'description',
     sort_direction: route().params.sort_direction ?? 'asc',
@@ -148,6 +150,7 @@ const refreshList = () => {
         department_status: table.value.filters.department_status, 
         business_user: table.value.filters.business_user,
         business_status: table.value.filters.business_status,
+        approved: table.value.filters.approved,
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
     }, {
@@ -184,8 +187,15 @@ const breadcrumbs = [
             </h2>
         </template>
         <div>
-            <Breadcrumbs :breadcrumbs="breadcrumbs" />
-            <div class="py-4">
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1 justify-content-start">
+                    <Breadcrumbs :breadcrumbs="breadcrumbs" />
+                </div>
+                <div class="flex justify-end pt-4 px-8">
+                    <Checkbox v-model:checked="table.filters.approved" label="Approved?" />
+                </div>
+            </div>
+            <div class="py-4">                
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
                         <Table  :loading="loading" :columns="table.columns.length" :items_length="props.purchase_order_approvals.data.length" :min_width="1500">
