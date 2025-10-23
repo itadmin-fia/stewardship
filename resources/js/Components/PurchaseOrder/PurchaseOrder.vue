@@ -58,45 +58,56 @@ defineProps({
             </p>
         </div>
     </div>
-    <div>
-        <Table  :loading="loading" :columns="5" :items_length="purchase_order.details.length">
-            <template v-slot:head>
-                <tr class="border-b-2 border-gray-800">
-                    <TH heading="" width="w-4" gap="">Qty</TH>
-                    <TH heading="" width="w-16" gap="">Item Description</TH>
-                    <TH heading="" width="w-6" gap="">Amount</TH>
-                    <TH heading="" width="w-14" gap="">Xero Account</TH>
-                    <TH heading="" width="w-10" gap="">Order Status</TH>
-                </tr>
-            </template>
-
-            <tr class="border-b border-gray-200" v-for="order_detail in purchase_order.details" :key="order_detail.id">
-                <td class="p-2 text-left">
-                    <p>
-                        {{ order_detail.qty }}
-                    </p>
-                </td>
-                <td class="p-2 text-left">
-                    <p>
-                        {{ order_detail.item_description }}
-                    </p>
-                </td>                              
-                <td class="p-2 text-left">
-                    <p>
-                        {{ order_detail.amount }}
-                    </p>
-                </td>
-                <td class="p-2 text-left">                                    
-                    <p>
-                        {{ order_detail.xero_account.name }}
-                    </p>
-                </td>
-                <td class="p-2 text-left">
-                    <p>
-                        {{ order_detail.status.name }}
-                    </p>
-                </td>
+    <Table  :loading="loading" :columns="5" :items_length="purchase_order.details.length" :min_width="1200">
+        <template v-slot:head>
+            <tr class="border-b-2 border-gray-800">
+                <TH heading="" width="w-16" gap="">Item Description</TH>
+                <TH heading="" width="w-4" gap="">Qty</TH>                    
+                <TH heading="" width="w-6" gap="">Unit Price</TH>
+                <TH heading="" width="w-14" gap="">Xero Account</TH>
+                <TH heading="" width="w-10" gap="">Order Status</TH>
+                <TH heading="" width="w-6" gap="">Amount</TH>
             </tr>
-        </Table>
+        </template>
+
+        <tr class="border-b border-gray-200" v-for="order_detail in purchase_order.details" :key="order_detail.id">
+            <td class="p-2 text-left">
+                <p>
+                    {{ order_detail.item_description }}
+                </p>
+            </td>   
+            <td class="p-2 text-left">
+                <p>
+                    {{ order_detail.qty }}
+                </p>
+            </td>                                           
+            <td class="p-2 text-left">
+                <p>
+                    {{ order_detail.price }} ₱
+                </p>
+            </td>
+            <td class="p-2 text-left">                                    
+                <p>
+                    {{ order_detail.xero_account.name }}
+                </p>
+            </td>
+            <td class="p-2 text-left">
+                <p>
+                    {{ order_detail.status.name }}
+                </p>
+            </td>
+            <td class="p-2 text-left">
+                <p>
+                    {{ order_detail.amount }} ₱
+                </p>
+            </td>
+        </tr>
+    </Table>
+    <div class="flex flex-col gap-4"> 
+        <div class="flex justify-end py-2 px-8">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                {{ purchase_order.total }} ₱
+            </h2>
+        </div>
     </div>
 </template>

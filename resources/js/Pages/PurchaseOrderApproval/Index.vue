@@ -59,7 +59,13 @@ const table = ref({
             sortable: true,
             sort_label: 'business_status',
             width: 'w-40'
-        },   
+        },  
+        {
+            label: 'Total',
+            sortable: true,
+            sort_label: 'total',
+            width: 'w-36'
+        },  
     ],
     filter_columns: [
         {
@@ -104,7 +110,11 @@ const table = ref({
             items: props.statuses,
             item_value: 'id',
             item_label: 'name',
-        }
+        },
+        {
+            filter_type: 'number_input',
+            filter_name: 'total'
+        },
     ],
     filters: {
         department: route().params.department ?? '',
@@ -114,6 +124,7 @@ const table = ref({
         department_status: route().params.department_status ?? '',
         business_user: route().params.business_user ?? '',
         business_status: route().params.business_status ?? '',
+        total: route().params.total ?? '',
         approved: route().params.approved ?? 'false',
     },
     sort: route().params.sort ?? 'description',
@@ -122,8 +133,6 @@ const table = ref({
         switch (key) {
             case 'department':
                 return props.departments.find(cs => cs.id == table.value.filters[key])?.name
-            case 'description':
-            case 'date_required':
             case 'department_user':
                 return props.users.find(cs => cs.id == table.value.filters[key])?.full_name
             case 'department_status':
@@ -150,6 +159,7 @@ const refreshList = () => {
         department_status: table.value.filters.department_status, 
         business_user: table.value.filters.business_user,
         business_status: table.value.filters.business_status,
+        total: table.value.filters.total,
         approved: table.value.filters.approved,
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
@@ -222,6 +232,7 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">{{ approval.department_status.name }}</td>
                                     <td class="p-2 text-left">{{ approval.business_user.full_name }}</td>
                                     <td class="p-2 text-left">{{ approval.business_status.name }}</td>
+                                    <td class="p-2 text-left">{{ approval.purchase_order.total }} ₱</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
                                             <ClipboardButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order_approval.show', approval.id)" />  

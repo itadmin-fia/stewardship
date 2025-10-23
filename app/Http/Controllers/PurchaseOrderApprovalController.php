@@ -39,6 +39,7 @@ class PurchaseOrderApprovalController extends Controller
             case 'business_status': $sort = 'business_status.name';    break;
             case 'department_user': $sort = 'department_user.first_name'; break;
             case 'business_user': $sort = 'business_user.first_name'; break;
+            case 'total': $sort = 'purchase_orders.total'; break;
         }             
 
         $days90 = Carbon::now()->subDays(90);
@@ -50,7 +51,7 @@ class PurchaseOrderApprovalController extends Controller
             //echo $e;
         }        
         
-        $purchase_order_approvals = PurchaseOrderApproval::where('purchase_order_approvals.approved', '=', ($request->approved ? 1 : 0))
+        $purchase_order_approvals = PurchaseOrderApproval::where('purchase_order_approvals.approved', '=', ($request->approved === 'true' ? 1 : 0))
             ->join('purchase_orders', 'purchase_order_approvals.purchase_order_id', 'purchase_orders.id')
             ->join('departments as department', 'purchase_order_approvals.department_id', 'department.id')
             ->join('categories as department_status', 'purchase_order_approvals.department_status_id', 'department_status.id')
@@ -63,10 +64,11 @@ class PurchaseOrderApprovalController extends Controller
             ->when($request->filled('business_status'), fn($q) => $q->where('business_status_id', '=', $request->business_status))
             ->when($request->filled('department_user'), fn($q) => $q->where('department_user_id', '=', $request->department_user))
             ->when($request->filled('business_user'), fn($q) => $q->where('business_user_id', '=', $request->business_user))
+            ->when($request->filled('total'), fn($q) => $q->where('purchase_orders.total', '>=', $request->total))
             ->whereDate('purchase_orders.date_required', '>=', $date_required)
             ->when($view_all === false, fn($q) => $q->where('purchase_order_approvals.department_user_id', '=', $user->id))
             ->select('purchase_order_approvals.*')
-            ->with('purchase_order:id,description,date_required')
+            ->with('purchase_order:id,description,date_required,total')
             ->with('department:id,name')
             ->with('department_status:id,name')
             ->with('business_status:id,name')
@@ -90,7 +92,7 @@ class PurchaseOrderApprovalController extends Controller
     {
         $page = session('currentPage');
         $purchase_order_approval->loadMissing('purchase_order', 'department:id,name', 'purchase_order.status:id,name', 'purchase_order.priority:id,name',
-            'purchase_order.details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
+            'purchase_order.details:id,purchase_order_id,qty,price,item_description,xero_account_id,status_id,amount', 
             'purchase_order.details.xero_account:id,name', 'purchase_order.details.status:id,name', 'purchase_order.department:id,name',
             'department_status:id,name', 'business_status:id,name', 'department_user:id,first_name,last_name', 'business_user:id,first_name,last_name');
         return Inertia::render('PurchaseOrderApproval/Show', [

@@ -61,6 +61,12 @@ const table = ref({
             sort_label: 'status.name',
             width: 'w-40'
         },
+        {
+            label: 'Total',
+            sortable: true,
+            sort_label: 'total',
+            width: 'w-36'
+        }, 
     ],
     filter_columns: [
         {
@@ -100,6 +106,10 @@ const table = ref({
             item_value: 'id',
             item_label: 'name',
         },
+        {
+            filter_type: 'number_input',
+            filter_name: 'total'
+        },
     ],
     filters: {
         department: route().params.department ?? '',
@@ -109,6 +119,7 @@ const table = ref({
         supplier: route().params.supplier ?? '',
         priority: route().params.priority ?? '',
         status: route().params.status ?? '',
+        total: route().params.total ?? '',
     },
     sort: route().params.sort ?? 'description',
     sort_direction: route().params.sort_direction ?? 'asc',
@@ -116,10 +127,6 @@ const table = ref({
         switch (key) {
             case 'department':
                 return props.departments.find(cs => cs.id == table.value.filters[key])?.name
-            case 'description':
-            case 'supplier':
-            case 'date':
-            case 'date_required':
             case 'priority':
                 return props.priorities.find(cs => cs.id == table.value.filters[key])?.name
             case 'status':
@@ -142,6 +149,7 @@ const refreshList = () => {
         supplier: table.value.filters.supplier, 
         priority: table.value.filters.priority, 
         status: table.value.filters.status,
+        total: table.value.filters.total,
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
     }, {
@@ -207,6 +215,7 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">{{ purchase_order.supplier }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.priority.name }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.status.name }}</td>
+                                    <td class="p-2 text-left">{{ purchase_order.total }} ₱</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
                                             <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name === 'Complete'" :href="route('purchase_order.edit', purchase_order.id)" />

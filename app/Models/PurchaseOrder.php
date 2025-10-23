@@ -53,7 +53,8 @@ class PurchaseOrder extends Model
         'priority_id',
         'status_id',
         'user_id',
-        'approval_id'
+        'approval_id',
+        'total'
     ];
 
     protected $casts = [

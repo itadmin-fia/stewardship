@@ -51,17 +51,19 @@ return new class extends Migration
             $table->foreignIdFor(Category::class, 'priority_id')->nullable()->constrained('categories')->nullOnDelete();
             $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
             $table->foreignIdFor(User::class, 'user_id')->constrained('users')->cascadeOnDelete();
+            $table->decimal('total', 10,2);    
             $table->timestamps();
         });
 
         Schema::create('purchase_order_details', function (Blueprint $table) {
             $table->id();
             $table->foreignIdFor(PurchaseOrder::class, 'purchase_order_id')->constrained('purchase_orders')->cascadeOnDelete();
-            $table->integer('qty');
             $table->string('item_description');
-            $table->integer('amount');           
+            $table->integer('qty');            
+            $table->decimal('price', 9,2);           
             $table->foreignIdFor(XeroAccount::class, 'xero_account_id')->nullable()->constrained('xero_accounts')->nullOnDelete();
             $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->decimal('amount', 9,2);    
             $table->timestamps();
         });
 
@@ -129,6 +131,10 @@ return new class extends Migration
      */
     public function down(): void
     {   
+        Schema::table('purchase_orders', function(Blueprint $table) {
+            $table->dropForeign(['approval_id']);
+            $table->dropColumn('approval_id');
+        });  
         Schema::dropIfExists('object_comments');
         Schema::dropIfExists('purchase_order_details');
         Schema::dropIfExists('purchase_order_approvals');

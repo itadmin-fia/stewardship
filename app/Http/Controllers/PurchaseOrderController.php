@@ -44,12 +44,12 @@ class PurchaseOrderController extends Controller
         $page = $request->query('page', 1);
         session()->put('currentPage', $page);
 
-        if($sort == 'department')
-            $sort = 'departments.name';
-        if($sort == 'status')
-            $sort = 'status.name';
-        if($sort == 'priority')
-            $sort = 'priority.name';    
+        switch($sort)
+        {
+            case 'department': $sort = 'departments.name'; break;
+            case 'status': $sort = 'status.name'; break;
+            case 'priority': $sort = 'priority.name'; break;
+        } 
 
         $days90 = Carbon::now()->subDays(90);
         $date = $days90;
@@ -75,6 +75,7 @@ class PurchaseOrderController extends Controller
             ->when($request->filled('description'), fn($q) => $q->where('description', 'LIKE', '%' . $request->description . '%'))
             ->when($request->filled('status'), fn($q) => $q->where('status_id', '=', $request->status))
             ->when($request->filled('priority'), fn($q) => $q->where('priority_id', '=', $request->priority))
+            ->when($request->filled('total'), fn($q) => $q->where('total', '>=', $request->total))
             ->when($request->filled('date_required'), fn($q) => $q->whereDate('date_required', '>=', $date_required))
             ->when($view_all === false, fn($q) => $q->where('user_id', '=', $user->id))
             ->select('purchase_orders.*')
@@ -129,7 +130,7 @@ class PurchaseOrderController extends Controller
     {
         $page = session('currentPage');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',        
-            'details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
+            'details:id,purchase_order_id,item_description,qty,price,xero_account_id,status_id,amount', 
             'details.xero_account:id,name', 'details.status:id,name', 'approval',
             'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
             'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name', 'approval.purchase_order:id,description' );
@@ -148,7 +149,7 @@ class PurchaseOrderController extends Controller
     {   
         $page = session('currentPage');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
-            'details:id,purchase_order_id,qty,item_description,amount,xero_account_id,status_id', 
+            'details:id,purchase_order_id,item_description,qty,price,xero_account_id,status_id,amount', 
             'details.xero_account:id,name', 'details.status:id,name', 'approval',
             'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
             'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name' );
@@ -181,6 +182,12 @@ class PurchaseOrderController extends Controller
     public function destroy(Request $request, PurchaseOrder $purchase_order)
     {       
         $page = session('currentPage');
+        if($purchase_order->approval_id != null)
+        {
+            $purchase_order->update([
+                'approval_id' => null
+            ]);
+        }
         $purchase_order->delete();
 
         session()->flash('success', "Purchase Order was deleted");
@@ -193,20 +200,30 @@ class PurchaseOrderController extends Controller
      */
     private function upsert_purchase_order(Request $request, ?PurchaseOrder $purchase_order)
     {
+        $messages = [
+            'priority_id.gt' => 'Please select a priority for the Purchase Order.',
+            'status_id.gt' => 'Please select a status for the Purchase Order.',
+            'total.gt' => 'The Purchase Order Total must be more than 0.',
+            'details.*.xero_account_id.gt' => 'Please select an account for each Item to post to.',
+            'details.*.status_id.gt' => 'Please select a Status for each Item to update to.'
+        ];
+
         $request->validate([
             'department_id' => 'required|int',
             'description' => 'required|string|max:255',            
             'date' => 'required|date',
             'date_required' => 'required|date',            
-            'priority_id' => 'required|int',
-            'status_id' => 'required|int',
+            'priority_id' => 'required|int|gt:0',
+            'status_id' => 'required|int|gt:0',
+            'total' => 'required|numeric|gt:0',
             'details' => 'required|array|min:1',
-            'details.*.qty' => 'required|int|gt:0',
             'details.*.item_description' => 'required|string|max:255',
+            'details.*.qty' => 'required|int|gt:0',            
+            'details.*.price' => 'required|numeric|gt:0',
+            'details.*.xero_account_id' => 'required|int|gt:0',
+            'details.*.status_id' => 'required|int|gt:0',
             'details.*.amount' => 'required|numeric|gt:0',
-            'details.*.xero_account_id' => 'required|int',
-            'details.*.status_id' => 'required|int'
-        ]);
+        ], $messages);
 
         $old_detail_ids = [];
         if($purchase_order !== null)
@@ -227,6 +244,7 @@ class PurchaseOrderController extends Controller
                 'status_id' => $request->status_id,
                 'user_id'=> $user->id,
                 'approval_id' => null,
+                'total' => $request->total,
             ]);
 
             $app = $this->create_approval($purchase_order);
@@ -242,7 +260,8 @@ class PurchaseOrderController extends Controller
                 'date_required' => $request->date_required,
                 'supplier' => $request->supplier ?? '',
                 'priority_id' => $request->priority_id,
-                'status_id' => $request->status_id
+                'status_id' => $request->status_id,
+                'total' => $request->total,
             ]);
         }
 
@@ -256,22 +275,24 @@ class PurchaseOrderController extends Controller
 
                 $upd = PurchaseOrderDetail::where('id', $det['id']);
                 $upd->update([
-                    'qty' => $det['qty'],
                     'item_description' => $det['item_description'],
-                    'amount' => $det['amount'],
+                    'qty' => $det['qty'],                    
+                    'price' => $det['price'],
                     'xero_account_id' => $det['xero_account_id'],
-                    'status_id' => $det['status_id']
+                    'status_id' => $det['status_id'],
+                    'amount' => $det['amount'],
                 ]);
             }
             else
             {
                 PurchaseOrderDetail::create([
                     'purchase_order_id' => $purchase_order->id,
-                    'qty' => $det['qty'],
                     'item_description' => $det['item_description'],
-                    'amount' => $det['amount'],
+                    'qty' => $det['qty'],                    
+                    'price' => $det['price'],
                     'xero_account_id' => $det['xero_account_id'],
-                    'status_id' => $det['status_id']
+                    'status_id' => $det['status_id'],
+                    'amount' => $det['amount'],
                 ]);
             }      
         }

@@ -49,9 +49,9 @@ import TableAppliedFiltersRow from '@/Components/TableAppliedFiltersRow.vue'
     </tr>
     <tr class="bg-gray-200">
         <template v-for="column in table.filter_columns">
-            <td class="px-2 py-1" v-if="column.filter_type == 'text_input'">
+            <td class="px-2 py-1" v-if="column.filter_type == 'text_input' || column.filter_type == 'number_input'">
                 <input
-                    type="text"
+                    :type="(column.filter_type == 'text_input' ? 'text' : 'number')"
                     class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
                     v-model="table.filters[column.filter_name]"
                     placeholder="Search"

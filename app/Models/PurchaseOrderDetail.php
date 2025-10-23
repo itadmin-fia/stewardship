@@ -24,10 +24,11 @@ class PurchaseOrderDetail extends Model
 
     protected $fillable = [
         'purchase_order_id',
+        'item_description',   
         'qty',
-        'item_description',
-        'amount',
+        'price',             
         'xero_account_id',
         'status_id',
+        'amount',
     ];
 }

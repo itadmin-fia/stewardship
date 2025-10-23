@@ -45,6 +45,7 @@ var form = useForm({
     supplier: '',
     priority_id: low.id,
     status_id: approval.id,
+    total: 0,
     details: []
 });
 
@@ -80,7 +81,7 @@ const addDetail = (event) =>
 {
     event.preventDefault();
     var cnt = form.details.length+1;
-    form.details.push({id: (cnt * -1), qty: 1, item_description: '', amount: 0.00, xero_account_id: 0, status_id: approval.id});
+    form.details.push({id: (cnt * -1), item_description: '', qty: 1, price: 0.00, xero_account_id: 0, status_id: approval.id, amount: 0.00});
     
 }
 
@@ -96,6 +97,19 @@ const removeDetail = (detail_id, event) =>
             form.details[i].id = ($cnt+1) * -1;
             $cnt++;
         }            
+    }
+}
+
+const updateDetail = (detail, label, event) =>
+{
+    if(event.target.value == 0)
+        event.target.setCustomValidity(label + ' must be greater than 0.');
+    else
+    {
+            event.target.setCustomValidity('');
+        var $total = form.total - detail.amount;
+        detail.amount = detail.qty * detail.price;
+        form.total = $total + detail.amount;
     }
 }
 
@@ -187,14 +201,15 @@ const removeDetail = (detail_id, event) =>
                                 </div>
                             </div>
                             
-                            <Table  :loading="loading" :columns="6" :items_length="form.details.length" :min_width="1000">
+                            <Table  :loading="loading" :columns="6" :items_length="form.details.length" :min_width="1200">
                                 <template v-slot:head>
                                     <tr class="border-b-2 border-gray-800">
-                                        <TH heading="" width="w-4">Qty</TH>
                                         <TH heading="" width="w-16">Item Description</TH>
-                                        <TH heading="" width="w-6">Amount</TH>
+                                        <TH heading="" width="w-4">Qty</TH>                                        
+                                        <TH heading="" width="w-6">Unit Price</TH>
                                         <TH heading="" width="w-14">Account</TH>
                                         <TH heading="" width="w-10">Order Status</TH>
+                                        <TH heading="" width="w-6">Amount</TH>
                                         <TH heading="" width="w-4" class="text-right">
                                             <button id="btn_add_detail" @click.prevent="addDetail($event)" class="inline-flex items-center px-4 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canEdit">
                                                 <PlusIcon class="h-5 w-5 text-white"/>
@@ -205,19 +220,19 @@ const removeDetail = (detail_id, event) =>
 
                                 <tr class="border-b border-gray-200" v-for="order_detail in form.details" :key="order_detail.id">
                                     <td class="p-2 text-left">
-                                        <TextInput :id="order_detail.id + '_qty'" :name="order_detail.id + '_qty'" type="number" step="1" class="mt-1 block w-full"
-                                            v-model="order_detail.qty" required />
-                                        <InputError class="mt-2" :message="form.errors.details" />
-                                    </td>
-                                    <td class="p-2 text-left">
                                         <TextInput :id="order_detail.id + '_item_description'" :name="order_detail.id + '_item_description'" type="text" class="mt-1 block w-full"
                                             v-model="order_detail.item_description" required />
 
                                         <InputError class="mt-2" :message="form.errors.details" />
-                                    </td>                              
+                                    </td>   
                                     <td class="p-2 text-left">
-                                        <TextInput :id="order_detail.id + '_amount'" :name="order_detail.id + '_amount'" type="number" step=".01" class="mt-1 block w-full"
-                                            v-model="order_detail.amount" required />
+                                        <TextInput :id="order_detail.id + '_qty'" :name="order_detail.id + '_qty'" type="number" step="1" class="mt-1 block w-full"
+                                            v-model="order_detail.qty" v-on:change="updateDetail(order_detail, 'Qty', $event)" required />
+                                        <InputError class="mt-2" :message="form.errors.details" />
+                                    </td>                                                               
+                                    <td class="p-2 text-left">
+                                        <TextInput :id="order_detail.id + '_price'" :name="order_detail.id + '_price'" type="number" step="1" class="mt-1 block w-full"
+                                            v-model="order_detail.price" v-on:change="updateDetail(order_detail, 'Unit Price', $event)" required />
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>
                                     <td class="p-2 text-left"> 
@@ -242,6 +257,11 @@ const removeDetail = (detail_id, event) =>
                                         </select>
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>
+                                    <td class="p-2 text-right">
+                                        <p>
+                                            {{ order_detail.amount }} ₱
+                                        </p>
+                                    </td>
                                     <td class="p-2 text-right ">
                                         <button :id="order_detail.id + '_btn_remove_detail'" :name="order_detail.id + '_btn_remove_detail'" @click.prevent="removeDetail(order_detail.id, $event)" class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canEdit">
                                             <TrashIcon class="h-4 w-4 text-white"/>
@@ -249,6 +269,13 @@ const removeDetail = (detail_id, event) =>
                                     </td>
                                 </tr>
                             </Table>
+                            <div class="flex flex-col gap-4"> 
+                                <div class="flex justify-end py-2 px-8">
+                                    <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                                        {{ form.total }} ₱
+                                    </h2>
+                                </div>
+                            </div>
 
                             <FormFooter :cancel_href="route('purchase_order.index', {'page': props.currentPage})" :processing="form.processing"
                                 primary_label="Create" :errors="form.errors" :status="status" />
