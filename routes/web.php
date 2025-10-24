@@ -7,6 +7,7 @@ use App\Http\Controllers\CustomUserProfileController;
 use App\Http\Controllers\DailyMealOrderController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DepartmentStaffController;
+use App\Http\Controllers\EmailHtmlNotificationController;
 use App\Http\Controllers\FailedJobController;
 use App\Http\Controllers\FamilyBlockController;
 use App\Http\Controllers\FamilyController;
@@ -275,6 +276,9 @@ Route::get('/admin/users/{user}/edit', [UserController::class, 'edit'])->middlew
 Route::put('/admin/users/{user}', [UserController::class, 'update'])->middleware(['auth', 'verified'])->name('user.update');
 Route::post('/admin/users', [UserController::class, 'store'])->middleware(['auth', 'verified'])->name('user.store');
 Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->middleware(['auth', 'verified'])->name('user.destroy');
+
+Route::post('/admin/email/notification/{notification}', EmailHtmlNotificationController::class)->middleware(['auth', 'verified'])->name('email.notification');
+
 // Lists
 
 Route::post('admin/lists/staff', function(Request $request) {

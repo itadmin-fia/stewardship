@@ -13,7 +13,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 
-class SendMenuNotificationToFamilies implements ShouldQueue
+class SendHtmlNotificationToUsers implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
     
@@ -30,17 +30,18 @@ class SendMenuNotificationToFamilies implements ShouldQueue
      */
     public function handle(): void
     {
-        $notification = Notification::where('name', 'PurchaseOrder')->first();
-        
-        foreach (User::whereHas('notifications', fn($q) => $q->where('name', 'PurchaseOrder'))->whereDoesntHave('sentNotifications', fn($q) => $q->where('menu_id', $this->menu->id))->get() as $user) 
+        foreach (User::whereHas('notifications', fn($q) => $q->where('name', $this->notification->name))->whereDoesntHave('sentNotifications', fn($q) => $q->where('notification_id', $this->notification->id))->get() as $user) 
         {
-            Mail::to($user->email)
-            ->queue(new MenuNotification($this->menu, $user, $notification->id));
+            $isProd = app()->environment('production');
+            Mail::to(($isProd ? $user->email : 'it.admin@fia.edu.ph'))
+            ->cc($this->notification->cc)
+            ->bcc($this->notification->bcc)
+            ->queue(new EmailHtmlNotification($this->notification, $user, $this->notification->id));
 
             SentNotification::create([
                 'user_id' => $user->id,
-                'notification_id' =>$notification->id,
-                'menu_id' => $this->menu->id,
+                'notification_id' =>$this->notification->id,
+                'menu_id' => null,
             ]);
         }
     }

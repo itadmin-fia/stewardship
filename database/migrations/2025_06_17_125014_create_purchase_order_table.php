@@ -92,7 +92,7 @@ return new class extends Migration
 
         Schema::table('purchase_orders', function($table) {
             $table->foreignIdFor(PurchaseOrderApproval::class, 'approval_id')->nullable()->constrained('purchase_order_approvals');
-        });        
+        });    
 
         $output->writeln('  Seeding Xero Accounts...');
 

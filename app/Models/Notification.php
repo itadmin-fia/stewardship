@@ -42,6 +42,4 @@ class Notification extends Model
     {
         return $this->belongsToMany(User::class, 'user_notifications', 'notification_id', 'user_id' );
     }
-
-
 }

@@ -37,7 +37,7 @@ class EmailHtmlNotification extends Mailable
         $isProd = app()->environment('production');
         return new Envelope(
             from: $this->notification->from,
-            to: ($isProd ? $this->notification->to : 'it.admin@fia.edu.ph'),
+            to: ($isProd ? $this->user->email : 'it.admin@fia.edu.ph'),
             cc: ($isProd ? $this->notification->cc : ''),
             bcc: ($isProd ? $this->notification->bcc : ''),
             subject: $this->notification->subject,

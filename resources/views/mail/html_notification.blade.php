@@ -1,5 +1,5 @@
 <x-mail::message>
-{{ notification->html }}
+{{ $notification->html }}
 
 Thanks,<br>
 

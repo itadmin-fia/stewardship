@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendHtmlNotificationToUsers;
+use App\Models\Notification;
 use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
@@ -13,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
+
 
 class PurchaseOrderController extends Controller
 {
@@ -325,17 +328,17 @@ class PurchaseOrderController extends Controller
             $upd = PurchaseOrderApproval::where('purchase_order_id', '=', $purchase_order->id)->first();            
             $department = Department::where('id', '=', $purchase_order->department_id)->first();
             $dept_staff_id = $department?->acting_head_id ?? $department->head_id;
-            $dept_user_id = User::where('staff_id', '=', $dept_staff_id)->first()->id;
-            $busi_user_id = User::where('email', '=', 'business.mgr@fia.edu.ph')->first()->id;
+            $dept_user = User::where('staff_id', '=', $dept_staff_id)->first();
+            $busi_user = User::where('email', '=', 'business.mgr@fia.edu.ph')->first();
             if($upd === null)
             {
                 $upd = PurchaseOrderApproval::create([
                     'department_id' => $purchase_order->department_id,
                     'purchase_order_id' => $purchase_order->id,
-                    'department_user_id' => $dept_user_id,
+                    'department_user_id' => $dept_user->id,
                     'department_status_id' => $await_id,
                     'date_department_approved' => null,
-                    'business_user_id' => $busi_user_id,
+                    'business_user_id' => $busi_user->id,
                     'business_status_id' => $await_id,
                     'date_business_approved' => null,
                     'approved' => false
@@ -346,10 +349,10 @@ class PurchaseOrderController extends Controller
                 $upd->update([
                     'department_id' => $purchase_order->department_id,
                     'purchase_order_id' => $purchase_order->id,
-                    'department_user_id' => $dept_user_id,
+                    'department_user_id' => $dept_user->id,
                     'department_status_id' => $await_id,
                     'date_department_approved' => null,
-                    'business_user_id' => $busi_user_id,
+                    'business_user_id' => $busi_user->id,
                     'business_status_id' => $await_id,
                     'date_business_approved' => null,
                     'approved' => false
@@ -357,5 +360,12 @@ class PurchaseOrderController extends Controller
             }
             return $upd;
         }
+
+        
+        $notification = Notification::create([
+            'name' => 'Approval'
+        ]);
+        User
+        SendHtmlNotificationToUsers::dispatch($notification);   
     }
 }
