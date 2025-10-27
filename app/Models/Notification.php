@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Ramsey\Uuid\Type\Integer;
 
 class Notification extends Model
 {
@@ -17,14 +18,14 @@ class Notification extends Model
     public $bcc = "";
     public $html = "";
 
-    public function setEmail(String $subj, String $from_addr, String $to_addr, String $cc_addr, String $bcc_addr, String $html_body)
+    public function setEmail(int $id, String $name, String $subj, String $cc_addr, String $bcc_addr, String $html_body)
     {
-        $subject = $subj;
-        $from = $from_addr;
-        $to = $to_addr;
-        $cc = $cc_addr;
-        $bcc = $bcc_addr;
-        $html = $html_body;
+        $this->id = $id;
+        $this->subject = $subj;
+        $this->name = $name;
+        $this->cc = $cc_addr;
+        $this->bcc = $bcc_addr;
+        $this->html = $html_body;
     }
 
     protected $guarded = [];

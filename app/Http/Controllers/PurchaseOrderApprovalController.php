@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
+use App\Helpers\CacheHelper;
 
 class PurchaseOrderApprovalController extends Controller
 {
@@ -79,9 +80,9 @@ class PurchaseOrderApprovalController extends Controller
 
         return Inertia::render('PurchaseOrderApproval/Index', [
             'purchase_order_approvals' => $purchase_order_approvals,
-            'departments' => $this->Cache('departments'),
-            'statuses' => $this->CacheFind('statuses', 'name', ['Awaiting Approval', 'Approved', 'Denied']),
-            'users' => $this->Cache('deptHeads'),
+            'departments' => CacheHelper::Cache('departments'),
+            'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Awaiting Approval', 'Approved', 'Denied']),
+            'users' => CacheHelper::Cache('deptHeads'),
         ]);
     }
 
@@ -97,7 +98,7 @@ class PurchaseOrderApprovalController extends Controller
             'department_status:id,name', 'business_status:id,name', 'department_user:id,first_name,last_name', 'business_user:id,first_name,last_name');
         return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
-            'statuses' => $this->CacheFind('statuses', 'name', ['Approved', 'Denied']),
+            'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
             'currentPage' => $page,
         ]);
     }

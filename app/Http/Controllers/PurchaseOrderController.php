@@ -15,6 +15,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
+use App\Helpers\CacheHelper;
+use App\Helpers\MailHelper;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 
 class PurchaseOrderController extends Controller
@@ -24,7 +28,7 @@ class PurchaseOrderController extends Controller
         $awaiting_id = Cache::get('awaiting_id');
         if($awaiting_id === null)
         {
-            $awaiting_id = self::CacheFindObj('statuses', 'name', 'Awaiting Approval')['id'];
+            $awaiting_id = CacheHelper::CacheFindObj('statuses', 'name', 'Awaiting Approval')['id'];
             Cache::put('awaiting_id', $awaiting_id);
         }
         return $awaiting_id;
@@ -40,7 +44,7 @@ class PurchaseOrderController extends Controller
      */
     public function index(Request $request)
     {
-        $user = $this->User();
+        $user = Auth::User();
         $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] > 2;
         $sort = $request->input('sort', 'description');
         $sort_direction = $request->input('sort_direction', 'asc');
@@ -90,9 +94,9 @@ class PurchaseOrderController extends Controller
 
         return Inertia::render('PurchaseOrder/Index', [
             'purchase_orders' => $purchase_orders,
-            'departments' => $this->Cache('departments'),
-            'priorities' => $this->Cache('priorities'),
-            'statuses' => $this->Cache('statuses'),
+            'departments' => CacheHelper::Cache('departments'),
+            'priorities' => CacheHelper::Cache('priorities'),
+            'statuses' => CacheHelper::Cache('statuses'),
         ]);
     }
 
@@ -105,10 +109,10 @@ class PurchaseOrderController extends Controller
         $details = [];
 
         return Inertia::render('PurchaseOrder/Create', [
-            'departments' => $this->Cache('departments'),
-            'priorities' => $this->Cache('priorities'),
-            'statuses' => $this->CacheFind('statuses', 'name', ['Awaiting Approval']),
-            'accounts' => $this->Cache('xeroAccounts'),
+            'departments' => CacheHelper::Cache('departments'),
+            'priorities' => CacheHelper::Cache('priorities'),
+            'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Awaiting Approval']),
+            'accounts' => CacheHelper::Cache('xeroAccounts'),
             'details' => $details,
             'currentPage' => $page,
         ]);
@@ -140,7 +144,7 @@ class PurchaseOrderController extends Controller
         Debugbar::info($purchase_order);
         return Inertia::render('PurchaseOrder/Show', [
             'purchase_order' => $purchase_order,
-            'statuses' => $this->CacheFind('statuses', 'name', ['Approved', 'Denied']),
+            'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
             'currentPage' => $page,
         ]);
     }
@@ -159,10 +163,10 @@ class PurchaseOrderController extends Controller
         Debugbar::info($purchase_order);
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,
-            'departments' => $this->Cache('departments'),
-            'priorities' => $this->Cache('priorities'),
-            'statuses' => $this->Cache('statuses'),
-            'accounts' => $this->Cache('xeroAccounts'),
+            'departments' => CacheHelper::Cache('departments'),
+            'priorities' => CacheHelper::Cache('priorities'),
+            'statuses' => CacheHelper::Cache('statuses'),
+            'accounts' => CacheHelper::Cache('xeroAccounts'),
             'currentPage' => $page,
         ]);
     }
@@ -236,7 +240,7 @@ class PurchaseOrderController extends Controller
 
         if($purchase_order === null)
         {
-            $user = $this->User();
+            $user = Auth::User();
             $purchase_order = PurchaseOrder::create([            
                 'department_id' => $request->department_id,
                 'description' => $request->description,
@@ -358,14 +362,23 @@ class PurchaseOrderController extends Controller
                     'approved' => false
                 ]);
             }
-            return $upd;
-        }
 
-        
-        $notification = Notification::create([
-            'name' => 'Approval'
-        ]);
-        User
-        SendHtmlNotificationToUsers::dispatch($notification);   
+            $approvals_id = Notification::where('name', '=', 'Approvals')->firstOrFail()->id;
+            $sql = 'insert into user_notifications (user_id, notification_id) select u.id, a.id FROM users u JOIN notifications a ON a.id = ? AND u.id = ? 
+                WHERE NOT EXISTS(SELECT 1 FROM user_notifications u2 WHERE u2.user_id = u.id AND u2.notification_id = a.id)';
+
+            DB::insert($sql, [$approvals_id, $dept_user->id]);
+            DB::insert($sql, [$approvals_id, $busi_user->id]);
+
+            CacheHelper::Cache('userNotifications', true);
+
+            $notification = new Notification();
+            $notification->setEmail($approvals_id, 'Approvals', 'Purchase Order Approval', '', '', 'TEST');
+
+            MailHelper::SendNotificationToUser($dept_user, $notification);
+            MailHelper::SendNotificationToUser($busi_user, $notification);
+
+            return $upd;
+        }        
     }
 }

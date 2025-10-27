@@ -3,6 +3,7 @@
 use App\Models\XeroAccount;
 use App\Models\Category;
 use App\Models\Department;
+use App\Models\Notification;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderApproval;
 use App\Models\User;
@@ -112,6 +113,12 @@ return new class extends Migration
         //Removes known production duplicates
         Staff::destroy([31,75,61,73,8]);
 
+        //Add Approval Record
+        Notification::create([
+            'name' => 'Approvals',
+            'staff' => 1
+        ]);
+
         $output->writeln('  Drop/Create sp_get_dept_heads');
         //Create the sproc to get department heads
         DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_heads");
@@ -140,6 +147,9 @@ return new class extends Migration
         Schema::dropIfExists('purchase_order_approvals');
         Schema::dropIfExists('purchase_orders');
         Schema::dropIfExists('xero_accounts');
+        $notify = Notification::where('name', '=', 'Approvals')->first();
+        if($notify != null)
+            $notify->destroy();
         DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_heads;");
     }
 };

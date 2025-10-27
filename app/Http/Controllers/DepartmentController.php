@@ -9,9 +9,11 @@ use App\Models\MealType;
 use App\Models\MenuItem;
 use App\Models\Notification;
 use App\Models\Staff;
+use App\Helpers\CacheHelper;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+
 
 class DepartmentController extends Controller
 {
@@ -88,7 +90,7 @@ class DepartmentController extends Controller
             'acting_head_id' => $request->acting_head_id,
         ]);
 
-        $this->Cache('departments', false, $department);
+        CacheHelper::Cache('departments', false, $department);        
         
         return to_route('department.create');
     }
@@ -154,7 +156,7 @@ class DepartmentController extends Controller
             'acting_head_id' => $request->acting_head_id,
         ]);
 
-        $this->Cache('departments', false, $department);
+        CacheHelper::Cache('departments', false, $department);
 
         return to_route('department.index');
     }
