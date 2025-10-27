@@ -4,6 +4,7 @@ namespace App\Helpers;
 
 use App\Mail\EmailHtmlNotification;
 use App\Models\Notification;
+use App\Models\PurchaseOrderApproval;
 use App\Models\SentNotification;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;

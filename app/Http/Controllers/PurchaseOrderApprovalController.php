@@ -12,6 +12,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
+use App\Models\Notification;
+use App\Models\User;
+use App\Helpers\MailHelper;
 
 class PurchaseOrderApprovalController extends Controller
 {
@@ -133,6 +136,15 @@ class PurchaseOrderApprovalController extends Controller
                 'user_id' => $user->id,
                 'comment' => $request->comment,
             ]);
+
+            $approvals_id = Notification::where('name', '=', 'Approvals')->firstOrFail()->id;
+            $busi_user = User::where('email', '=', 'business.mgr@fia.edu.ph')->first();
+
+            $notification = new Notification();
+            
+            $notification->setEmail($approvals_id, 'Approvals', 'Purchase Order Approval: ' . $purchase_order_approval->purchase_order->description, '', '', $purchase_order_approval->HTML());
+
+            MailHelper::SendNotificationToUser($busi_user, $notification);
         }
         elseif(!$updDept && $purchase_order_approval->business_status_id !== $request->status_id)
         {

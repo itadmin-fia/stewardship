@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\SendHtmlNotificationToUsers;
 use App\Models\Notification;
-use App\Models\Category;
 use App\Models\Department;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
@@ -373,10 +371,10 @@ class PurchaseOrderController extends Controller
             CacheHelper::Cache('userNotifications', true);
 
             $notification = new Notification();
-            $notification->setEmail($approvals_id, 'Approvals', 'Purchase Order Approval', '', '', 'TEST');
+            $upd->purchase_order = $purchase_order;
+            $notification->setEmail($approvals_id, 'Approvals', 'Purchase Order Approval: ' . $upd->purchase_order->description, '', '', $upd->HTML());
 
             MailHelper::SendNotificationToUser($dept_user, $notification);
-            MailHelper::SendNotificationToUser($busi_user, $notification);
 
             return $upd;
         }        

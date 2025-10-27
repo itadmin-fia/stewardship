@@ -44,6 +44,28 @@ class PurchaseOrderApproval extends Model
         return $this->hasOne(Category::class, 'id', 'business_status_id');
     }
 
+    public function HTML()
+    {
+        $strOut = "";
+        try
+        {
+            $strOut = <<<EOF
+            You have a Purchase Order waiting for you to review.
+
+            <x-mail::button :url="route('purchase_order_approval.show', $this->id)">
+            View Purchase Order
+            </x-mail::button>
+
+            EOF;
+        }
+        catch(\Throwable $e)
+        {
+            $strOut = $e->getMessage();
+        }
+
+        return $strOut;
+    }
+
     protected $fillable = [
         'department_id',
         'purchase_order_id',
