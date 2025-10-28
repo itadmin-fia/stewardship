@@ -7,11 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\URL;
 
 class PurchaseOrderApproval extends Model
 {
     use HasFactory;
-
+    
     protected $guarded = [];
     
     public function department(): BelongsTo
@@ -44,17 +45,19 @@ class PurchaseOrderApproval extends Model
         return $this->hasOne(Category::class, 'id', 'business_status_id');
     }
 
+    public function approval_link()
+    {
+        $strOut = URL::signedRoute('purchase_order_approval.show', ['purchase_order_approval' => $this->id]);
+        return $strOut;
+    }
+
     public function HTML()
     {
         $strOut = "";
         try
         {
             $strOut = <<<EOF
-            You have a Purchase Order waiting for you to review.
-
-            <x-mail::button :url="route('purchase_order_approval.show', $this->id)">
-            View Purchase Order
-            </x-mail::button>
+            Purchase Order #{$this->purchase_order->id}: {$this->purchase_order->description} is waiting for your review.
 
             EOF;
         }

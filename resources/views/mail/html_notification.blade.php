@@ -1,5 +1,5 @@
 <x-mail::message>
-{!! $notification->html !!}
+{!! html_entity_decode($notification->html) !!}
 
 Thanks,<br>
 

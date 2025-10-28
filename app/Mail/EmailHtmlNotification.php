@@ -47,7 +47,7 @@ class EmailHtmlNotification extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'mail.html_notification',
+            markdown: ($this->notification->markdown == '' ? 'mail.html_notification' : $this->notification->markdown),
         );
     }
 

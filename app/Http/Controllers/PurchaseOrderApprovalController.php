@@ -142,7 +142,7 @@ class PurchaseOrderApprovalController extends Controller
 
             $notification = new Notification();
             
-            $notification->setEmail($approvals_id, 'Approvals', 'Purchase Order Approval: ' . $purchase_order_approval->purchase_order->description, '', '', $purchase_order_approval->HTML());
+            $notification->setEmail($approvals_id, 'Approvals', 'Purchase Order Approval #' . $purchase_order_approval->purchase_order->id . ': ' . $purchase_order_approval->purchase_order->description, '', '', $purchase_order_approval->HTML(), 'mail.approval_notification', $purchase_order_approval);
 
             MailHelper::SendNotificationToUser($busi_user, $notification);
         }

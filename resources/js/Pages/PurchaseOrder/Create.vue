@@ -12,6 +12,7 @@ import TH from '@/Components/TH.vue';
 import { PlusIcon } from '@heroicons/vue/24/outline';
 import { TrashIcon } from '@heroicons/vue/24/outline';
 import { forEach } from 'lodash';
+import { unset } from 'lodash';
 
 const props = defineProps({
     departments: Array,
@@ -46,7 +47,11 @@ var form = useForm({
     priority_id: low.id,
     status_id: approval.id,
     total: 0,
-    details: []
+    details: [
+        {id: -1, item_description: '', qty: 1, price: 0.00, xero_account_id: 0, status_id: approval.id, amount: 0.00},
+        {id: -2, item_description: '', qty: 1, price: 0.00, xero_account_id: 0, status_id: approval.id, amount: 0.00},
+        {id: -3, item_description: '', qty: 1, price: 0.00, xero_account_id: 0, status_id: approval.id, amount: 0.00}
+    ]
 });
 
 const breadcrumbs = [
@@ -65,6 +70,14 @@ let status = ref('')
 const canEdit = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] >= 2;
 
 const submit = () => {
+    for(let i = 0; i < form.details.length; i++)
+    {
+        if(form.details[i].price == 0 || form.details[i].description == '')
+        {
+            unset(form.details[i]);
+            i--;
+        }
+    }
     form.post(route('purchase_order.store'), {
         onSuccess: () => {
             status.value = `Purchase Order ${form.description} for ${form.department.name} successfully created`
@@ -221,7 +234,7 @@ const updateDetail = (detail, label, event) =>
                                 <tr class="border-b border-gray-200" v-for="order_detail in form.details" :key="order_detail.id">
                                     <td class="p-2 text-left">
                                         <TextInput :id="order_detail.id + '_item_description'" :name="order_detail.id + '_item_description'" type="text" class="mt-1 block w-full"
-                                            v-model="order_detail.item_description" required />
+                                            v-model="order_detail.item_description" />
 
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>   
@@ -270,7 +283,7 @@ const updateDetail = (detail, label, event) =>
                                 </tr>
                             </Table>
                             <div class="flex flex-col gap-4"> 
-                                <div class="flex justify-end py-2 px-8">
+                                <div class="flex justify-end py-2" style="padding-right: 85px;">
                                     <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                                         {{ form.total }} ₱
                                     </h2>

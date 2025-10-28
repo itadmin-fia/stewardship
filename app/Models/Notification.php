@@ -12,13 +12,16 @@ class Notification extends Model
     use HasFactory;
 
     public $subject = "Replace Me!";
-    public $from = "";
-    public $to = "";
     public $cc = "";
     public $bcc = "";
     public $html = "";
+    public $markdown = "";
+    public $context;
 
-    public function setEmail(int $id, String $name, String $subj, String $cc_addr, String $bcc_addr, String $html_body)
+    /**
+     * Set up parameters to pass to do dynamic binding of the notification for use in an email.
+     */
+    public function setEmail(int $id, String $name, String $subj, String $cc_addr = "", String $bcc_addr = "", String $html_body = "", String $markDn = "mail.html_notification", $contxt = null)
     {
         $this->id = $id;
         $this->subject = $subj;
@@ -26,6 +29,8 @@ class Notification extends Model
         $this->cc = $cc_addr;
         $this->bcc = $bcc_addr;
         $this->html = $html_body;
+        $this->markdown = $markDn;
+        $this->context = $contxt;
     }
 
     protected $guarded = [];

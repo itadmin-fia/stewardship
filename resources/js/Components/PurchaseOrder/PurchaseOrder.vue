@@ -106,7 +106,7 @@ defineProps({
     <div class="flex flex-col gap-4"> 
         <div class="flex justify-end py-2 px-8">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ purchase_order.total }} ₱
+                Total: {{ purchase_order.total }} ₱
             </h2>
         </div>
     </div>
