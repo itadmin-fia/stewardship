@@ -17,12 +17,20 @@ createInertiaApp({
     title: (title) => `${title} - ${appName}`,
     resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
-        return createApp({ render: () => h(App, props) })
+        const app = createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)
             .component('VueDatePicker', VueDatePicker)
-            .component("VueSelect", VueSelect)
-            .mount(el);
+            .component("VueSelect", VueSelect)      
+        
+        app.config.globalProperties.$format = {
+            php(value) {
+                return new Intl.NumberFormat('en-PH', { style: "currency", currency: "PHP" }).format(value)
+            },
+            //More filters here if wanted.
+        }
+
+        app.mount(el);
     },
     progress: {
         color: '#012073',

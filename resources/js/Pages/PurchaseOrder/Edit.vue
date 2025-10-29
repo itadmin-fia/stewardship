@@ -6,7 +6,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, onBeforeMount } from 'vue';
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 import { PlusIcon } from '@heroicons/vue/24/outline';
@@ -70,20 +70,41 @@ const canEdit = page.props.auth.user.admin ? true : page.props.auth.user.role?.p
 const canComplete = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] >= 5;
 
 const submit = () => {
-    form.put(route('purchase_order.update', form.id), {
-        onSuccess: () => {
-            status.value = `Purchase Order ${form.description} for ${props.purchase_order.department.name} successfully updated`            
-            setTimeout(() => status.value = '', 2000)
-        },
-        onError: () => {
-            status.value = `Please correct the errors and try again`
+    var $submit = [];
+    var $total = 0.00;
+    for(let i = 0; i < form.details.length; i++)
+    {
+        if(form.details[i].price > 0 && form.details[i].item_description != '' && form.details[i].xero_account_id > 0 && form.details[i].qty > 0)
+        {
+            $submit.push(form.details[i]);
+            $total += form.details[i].amount;
         }
-    });
+    }
+    if($submit.length > 0)
+    {
+        form.details = $submit;
+        form.total = $total;
+        form.put(route('purchase_order.update', form.id), {
+            onSuccess: () => {
+                status.value = `Purchase Order ${form.description} for ${props.purchase_order.department.name} successfully updated`            
+                setTimeout(() => status.value = '', 2000)
+            },
+            onError: () => {
+                status.value = `Please correct the errors and try again`
+            }
+        });
+    }
+    else
+    {
+        form.errors.no_details = "At least 1 item must have a valid Price, Qty, Description and Xero Account to proceed."
+        status.value = `Please correct the errors and try again`
+    }
 };
 
 const addDetail = (event) =>
 {
-    event.preventDefault();
+    if(event)
+        event.preventDefault();
     var cnt = form.details.length+1;
     form.details.push({id: (cnt * -1), item_description: '', qty: 1, price: 0.00, xero_account_id: 0, status_id: approval.id, amount: 0.00}); 
 }
@@ -115,6 +136,17 @@ const updateDetail = (detail, label, event) =>
         form.total = $total + detail.amount;
     }
 }
+
+onBeforeMount(() => {
+    if(form.details.length < 3)
+    {
+        var cnt = 3 - form.details.length;
+        for(let i = 0; i < cnt; i++)
+        {
+            addDetail(null);
+        }
+    }
+});
 
 </script>
 
@@ -228,18 +260,18 @@ const updateDetail = (detail, label, event) =>
                                 <tr class="border-b border-gray-200" v-for="order_detail in form.details" :key="order_detail.id">
                                     <td class="p-2 text-left">
                                         <TextInput :id="order_detail.id + '_item_description'" :name="order_detail.id + '_item_description'" type="text" class="mt-1 block w-full"
-                                            v-model="order_detail.item_description" required />
+                                            v-model="order_detail.item_description" />
 
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td> 
                                     <td class="p-2 text-left">
                                         <TextInput :id="order_detail.id + '_qty'" :name="order_detail.id + '_qty'" type="number" step="1" class="mt-1 block w-full"
-                                            v-model="order_detail.qty" v-on:change="updateDetail(order_detail, 'Qty', $event)" required />
+                                            v-model="order_detail.qty" v-on:change="updateDetail(order_detail, 'Qty', $event)" />
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>                                                                 
                                     <td class="p-2 text-left">
                                         <TextInput :id="order_detail.id + '_price'" :name="order_detail.id + '_price'" type="number" step="1" class="mt-1 block w-full"
-                                            v-model="order_detail.price" v-on:change="updateDetail(order_detail, 'Unit Price', $event)" required />
+                                            v-model="order_detail.price" v-on:change="updateDetail(order_detail, 'Unit Price', $event)" />
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>
                                     <td class="p-2 text-left"> 
@@ -268,7 +300,7 @@ const updateDetail = (detail, label, event) =>
                                     </td>
                                     <td class="p-2 text-right">
                                         <p>
-                                            {{ order_detail.amount }} ₱
+                                            {{ $format.php(order_detail.amount) }}
                                         </p>
                                     </td>
                                     <td class="p-2 text-right ">
@@ -281,7 +313,7 @@ const updateDetail = (detail, label, event) =>
                             <div class="flex flex-col gap-4"> 
                                 <div class="flex justify-end py-2 px-8">
                                     <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                                        {{ form.total }} ₱
+                                        Total: {{ $format.php(form.total) }} 
                                     </h2>
                                 </div>
                             </div>

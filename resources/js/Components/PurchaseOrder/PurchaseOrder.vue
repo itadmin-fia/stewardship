@@ -83,7 +83,7 @@ defineProps({
             </td>                                           
             <td class="p-2 text-left">
                 <p>
-                    {{ order_detail.price }} ₱
+                    {{ $format.php(order_detail.price) }}
                 </p>
             </td>
             <td class="p-2 text-left">                                    
@@ -98,7 +98,7 @@ defineProps({
             </td>
             <td class="p-2 text-left">
                 <p>
-                    {{ order_detail.amount }} ₱
+                    {{ $format.php(order_detail.amount) }}
                 </p>
             </td>
         </tr>
@@ -106,7 +106,7 @@ defineProps({
     <div class="flex flex-col gap-4"> 
         <div class="flex justify-end py-2 px-8">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Total: {{ purchase_order.total }} ₱
+                Total: {{ $format.php(purchase_order.total) }}
             </h2>
         </div>
     </div>

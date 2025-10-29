@@ -70,24 +70,36 @@ let status = ref('')
 const canEdit = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] >= 2;
 
 const submit = () => {
+    var $submit = [];
+    var $total = 0.00;
     for(let i = 0; i < form.details.length; i++)
     {
-        if(form.details[i].price == 0 || form.details[i].description == '')
+        if(form.details[i].price > 0 && form.details[i].item_description != '' && form.details[i].xero_account_id > 0 && form.details[i].qty > 0)
         {
-            unset(form.details[i]);
-            i--;
+            $submit.push(form.details[i]);
+            $total += form.details[i].amount;
         }
     }
-    form.post(route('purchase_order.store'), {
-        onSuccess: () => {
-            status.value = `Purchase Order ${form.description} for ${form.department.name} successfully created`
-            form.reset()
-            setTimeout(() => status.value = '', 2000)
-        },
-        onError: () => {
-            status.value = `Please correct the errors and try again`
-        }
-    });
+    if($submit.length > 0)
+    {
+        form.details = $submit;
+        form.total = $total;
+        form.post(route('purchase_order.store'), {
+            onSuccess: () => {
+                status.value = `Purchase Order ${form.description} for ${form.department.name} successfully created`
+                form.reset()
+                setTimeout(() => status.value = '', 2000)
+            },
+            onError: () => {
+                status.value = `Please correct the errors and try again`
+            }
+        });
+    }
+    else
+    {
+        form.errors.no_details = "At least 1 item must have a valid Price, Qty, Description and Xero Account to proceed."
+        status.value = `Please correct the errors and try again`
+    }
 };
 
 const addDetail = (event) =>
@@ -272,7 +284,7 @@ const updateDetail = (detail, label, event) =>
                                     </td>
                                     <td class="p-2 text-right">
                                         <p>
-                                            {{ order_detail.amount }} ₱
+                                            {{ $format.php(order_detail.amount) }}
                                         </p>
                                     </td>
                                     <td class="p-2 text-right ">
@@ -285,7 +297,7 @@ const updateDetail = (detail, label, event) =>
                             <div class="flex flex-col gap-4"> 
                                 <div class="flex justify-end py-2" style="padding-right: 85px;">
                                     <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                                        {{ form.total }} ₱
+                                        Total: {{ $format.php(form.total) }} 
                                     </h2>
                                 </div>
                             </div>
