@@ -152,8 +152,7 @@ import axios from 'axios';
                                 :class="{ 'opacity-25': form.processing }" :disabled="form.processing"
                                 >Comment</button>       
                             </div>
-                        </div> 
-
+                        </div>
                     </div>
                 </main>
             </form>

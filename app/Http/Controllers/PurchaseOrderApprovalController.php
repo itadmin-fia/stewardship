@@ -119,7 +119,8 @@ class PurchaseOrderApprovalController extends Controller
             'status_id' => 'required|int',       
         ]);
         $now = Carbon::now();
-        $approved_id = Category::where('name', '=', 'Approved')->first()->id;
+        $approved_id = CacheHelper::CacheFindObj('statuses', 'name', 'Approved')['id'];
+        $denied_id = CacheHelper::CacheFindObj('statuses', 'name', 'Denied')['id'];
         $updDept = $request->update_type === 0;
         $user = Auth::user();
        
@@ -137,14 +138,18 @@ class PurchaseOrderApprovalController extends Controller
                 'comment' => $request->comment,
             ]);
 
-            $approvals_id = Notification::where('name', '=', 'Approvals')->firstOrFail()->id;
-            $busi_user = User::where('email', '=', 'business.mgr@fia.edu.ph')->first();
+            if($request->status_id == $approved_id)
+            {
+                $busi_user = User::where('email', '=', 'business.mgr@fia.edu.ph')->first();
+                $this->send_notification($purchase_order_approval, $busi_user);
+            }
+            else
+            {
+                $this->set_order_status($purchase_order_approval, $denied_id);
 
-            $notification = new Notification();
-            
-            $notification->setEmail($approvals_id, 'Approvals', 'Purchase Order Approval #' . $purchase_order_approval->purchase_order->id . ': ' . $purchase_order_approval->purchase_order->description, '', '', $purchase_order_approval->HTML(), 'mail.approval_notification', $purchase_order_approval);
-
-            MailHelper::SendNotificationToUser($busi_user, $notification);
+                $created_user = User::where('id', '=', $purchase_order_approval->purchase_order->user_id)->first();
+                $this->send_notification($purchase_order_approval, $created_user, 'mail.approved_notification', 'has been denied. Please review the comments and revise as needed.', 'Denied');
+            }
         }
         elseif(!$updDept && $purchase_order_approval->business_status_id !== $request->status_id)
         {
@@ -159,29 +164,30 @@ class PurchaseOrderApprovalController extends Controller
                 'user_id' => $user->id,
                 'comment' => $request->comment,
             ]);
+
+            if($request->status_id == $approved_id)
+            {
+                $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
+                $this->send_notification($purchase_order_approval, $order_user, 'mail.approved_notification', 'is now Approved and ready to be ordered.', 'Approved');
+            }
+            else
+            {
+                $this->set_order_status($purchase_order_approval, $denied_id);
+
+                $created_user = User::where('id', '=', $purchase_order_approval->purchase_order->user_id)->first();
+                $this->send_notification($purchase_order_approval, $created_user, 'mail.approved_notification', 'has been denied. Please review the comments and revise as needed.', 'Denied');
+            }
         }
         
         //If the approval is full approved, mark it approved, then approve the purchase order and it's details.
         if($purchase_order_approval->date_department_approved !== null && $purchase_order_approval->date_business_approved !== null)
-        {            
+        {      
             $purchase_order_approval->update([            
                 'approved' => true,
-            ]);
+            ]);      
 
-            //Update the purchase order status
-            $purchase_order = PurchaseOrder::where('id', '=', $purchase_order_approval->purchase_order_id)->first();
-            $purchase_order->update([
-                'status_id' => $approved_id
-            ]);
+            $this->set_order_status($purchase_order_approval, $approved_id);
 
-            $details = PurchaseOrderDetail::where('purchase_order_id', $purchase_order->id)->get();
-
-            foreach($details as $det)
-            {
-                $det->update([
-                    'status_id' => $approved_id
-                ]); 
-            }
             return to_route('purchase_order_approval.index', ['page' => $page]);
         }
         else
@@ -189,5 +195,34 @@ class PurchaseOrderApprovalController extends Controller
             return redirect()->route('purchase_order_approval.show', ['page' => $page, 'purchase_order_approval' => $purchase_order_approval->id]);
         }
         
+    }
+
+    private function set_order_status(PurchaseOrderApproval $purchase_order_approval, int $status_id)
+    {
+        //Update the purchase order status
+        $purchase_order = PurchaseOrder::where('id', '=', $purchase_order_approval->purchase_order_id)->first();
+        $purchase_order->update([
+            'status_id' => $status_id
+        ]);
+
+        $details = PurchaseOrderDetail::where('purchase_order_id', $purchase_order->id)->get();
+
+        foreach($details as $det)
+        {
+            $det->update([
+                'status_id' => $status_id
+            ]); 
+        }
+    }
+
+    private function send_notification(PurchaseOrderApproval $purchase_order_approval, User $user, String $markDown = 'mail.approval_notification', String $mod = 'is waiting for your review.', String $status = 'Approval')
+    {
+        $approvals_id = CacheHelper::CacheFindObj('notifications', 'name', 'Approvals')['id'];
+
+        $notification = new Notification();
+        
+        $notification->setEmail($approvals_id, 'Approvals', 'Purchase Order ' . $status . ' #' . $purchase_order_approval->purchase_order->id . ': ' . $purchase_order_approval->purchase_order->description, '', '', $purchase_order_approval->HTML($mod), $markDown, $purchase_order_approval);
+
+        MailHelper::SendNotificationToUser($user, $notification);
     }
 }

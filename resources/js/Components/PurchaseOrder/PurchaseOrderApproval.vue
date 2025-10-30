@@ -1,6 +1,6 @@
 <script setup>
 import { usePage, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, onBeforeMount } from 'vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import FormFooter from '@/Components/FormFooter.vue';
@@ -14,15 +14,11 @@ const props = defineProps({
 });
 
 const page = usePage();
-const statuses = [];
-for(let i = 1; i <= Object.entries(props.statuses).length; i++)
-{
-    statuses.push(props.statuses[i]);
-}
-props.statuses = statuses
 
 var deptApproval = false;
 var businessApproval = false;
+var approved_id = 0;
+var denied_id = 0;
 
 var form = useForm({
     id: props.purchase_order_approval.id,
@@ -51,12 +47,24 @@ const submit = () => {
             updForm();
             status.value = `${page.props.auth.user.full_name} ${updStatus.name} for ${businessApproval ? props.purchase_order_approval.business_user.full_name : props.purchase_order_approval.department_user.full_name} Purchase Order ${props.purchase_order_approval.purchase_order.description}`            
             setTimeout(() => status.value = '', 2000)
+            onBeforeMount();
         },
         onError: () => {
             status.value = `Please correct the errors and try again`
         }
     });
 };
+
+onBeforeMount(() => {
+    const statuses = [];
+    for(let i = 1; i <= Object.entries(props.statuses).length; i++)
+    {
+        statuses.push(props.statuses[i]);
+    }
+    props.statuses = statuses;
+    approved_id = props.statuses.find(st => st.name === "Approved").id;
+    denied_id = props.statuses.find(st => st.name === "Denied").id;
+});
 </script>
 
 <template>                
@@ -86,22 +94,6 @@ const submit = () => {
         </div>
     </div>  
     <form @submit.prevent="submit" v-if="deptApproval && allowEdit">
-        <div class="flex flex-col md:flex-row gap-4" >                             
-            <div class="flex-1">
-                <InputLabel for="status_id" value="Approval Status" />
-                <select
-                    class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                    :id="'status_id'" :name="'status_id'" v-model.number="form.status_id">
-                    <option value="0">- Select -</option>
-                    <template v-for="status in statuses">
-                        <option :value="status.id" v-if="status.name != 'Complete' || canComplete">{{
-                            status.name }}
-                        </option>
-                    </template>
-                </select>
-                <InputError class="mt-2" :message="form.errors.status_id" />
-            </div>                            
-        </div>
         <div class="flex flex-col md:flex-row gap-4 py-2" >    
             <div class="flex-1">
                 <InputLabel for="comment" value="Comment" />
@@ -117,7 +109,21 @@ const submit = () => {
                 <InputError class="mt-2" :message="form.errors.comment" />
             </div>     
         </div>
-        <FormFooter :processing="form.processing" primary_label="Submit" :errors="form.errors" :status="status" :show_cancel="false" />
+        <div class="flex flex-col md:flex-row gap-4">  
+            <div class="flex-1"> 
+                <InputError class="mt-2" :message="form.errors.comment" />
+            </div>
+            <div class="flex justify-end">
+                <button class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                :class="{ 'opacity-25': form.processing }" :disabled="form.processing" type="submit" @click="form.status_id = approved_id"
+                >Approve</button>       
+            </div>
+            <div class="flex justify-end">
+                <button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                :class="{ 'opacity-25': form.processing }" :disabled="form.processing" type="submit" @click="form.status_id = denied_id"
+                >Deny</button>       
+            </div>
+        </div>
     </form>                              
     <div class="px-4 py-4 bg-gray-100">
         <p>
@@ -145,22 +151,6 @@ const submit = () => {
         </div>
     </div>
     <form @submit.prevent="submit" v-if="businessApproval && allowEdit">
-        <div class="flex flex-col md:flex-row gap-4" >                             
-            <div class="flex-1">
-                <InputLabel for="status_id" value="Approval Status" />
-                <select
-                    class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                    :id="'status_id'" :name="'status_id'" v-model.number="form.status_id">
-                    <option value="0">- Select -</option>
-                    <template v-for="status in statuses">
-                        <option :value="status.id" v-if="status.name != 'Complete' || canComplete">{{
-                            status.name }}
-                        </option>
-                    </template>
-                </select>
-                <InputError class="mt-2" :message="form.errors.status_id" />
-            </div>                            
-        </div>
         <div class="flex flex-col md:flex-row gap-4 py-2" >    
             <div class="flex-1">
                 <InputLabel for="comment" value="Comment" />
@@ -173,9 +163,22 @@ const submit = () => {
                     v-model="form.comment"
                     :readonly="form.processing"
                 />  
-                <InputError class="mt-2" :message="form.errors.comment" />
             </div>     
         </div>
-        <FormFooter :processing="form.processing" primary_label="Submit" :errors="form.errors" :status="status" :show_cancel="false" />
+        <div class="flex flex-col md:flex-row gap-4">  
+            <div class="flex-1"> 
+                <InputError class="mt-2" :message="form.errors.comment" />
+            </div>
+            <div class="flex justify-end">
+                <button class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                :class="{ 'opacity-25': form.processing }" :disabled="form.processing" type="submit" @click="form.status_id = approved_id"
+                >Approve</button>       
+            </div>
+            <div class="flex justify-end">
+                <button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                :class="{ 'opacity-25': form.processing }" :disabled="form.processing" type="submit" @click="form.status_id = denied_id"
+                >Deny</button>       
+            </div>
+        </div>
     </form>        
 </template>

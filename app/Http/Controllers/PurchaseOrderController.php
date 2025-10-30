@@ -332,6 +332,8 @@ class PurchaseOrderController extends Controller
             $dept_staff_id = $department?->acting_head_id ?? $department->head_id;
             $dept_user = User::where('staff_id', '=', $dept_staff_id)->first();
             $busi_user = User::where('email', '=', 'business.mgr@fia.edu.ph')->first();
+            $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
+            $create_user = User::where('id', '=', $purchase_order->user_id)->first();
             if($upd === null)
             {
                 $upd = PurchaseOrderApproval::create([
@@ -361,12 +363,11 @@ class PurchaseOrderController extends Controller
                 ]);
             }
 
-            $approvals_id = Notification::where('name', '=', 'Approvals')->firstOrFail()->id;
-            $sql = 'insert into user_notifications (user_id, notification_id) select u.id, a.id FROM users u JOIN notifications a ON a.id = ? AND u.id = ? 
-                WHERE NOT EXISTS(SELECT 1 FROM user_notifications u2 WHERE u2.user_id = u.id AND u2.notification_id = a.id)';
+            $approvals_id = CacheHelper::CacheFindObj('notifications', 'name', 'Approvals')['id'];
+            $sql = 'insert into user_notifications (user_id, notification_id) select u.id, a.id FROM users u JOIN notifications a ON a.id = ? AND u.id IN (?,?,?,?)  
+                WHERE NOT EXISTS(SELECT 1 FROM user_notifications u2 WHERE u2.user_id = u.id AND u2.notification_id = a.id)';            
 
-            DB::insert($sql, [$approvals_id, $dept_user->id]);
-            DB::insert($sql, [$approvals_id, $busi_user->id]);
+            DB::insert($sql, [$approvals_id, $dept_user->id, $busi_user->id, $order_user->id, $create_user->id]);
 
             CacheHelper::Cache('userNotifications', true);
 

@@ -77,7 +77,7 @@ const submit = () => {
         if(form.details[i].price > 0 && form.details[i].item_description != '' && form.details[i].xero_account_id > 0 && form.details[i].qty > 0)
         {
             $submit.push(form.details[i]);
-            $total += form.details[i].amount;
+            $total = $total + Number(form.details[i].amount);
         }
     }
     if($submit.length > 0)

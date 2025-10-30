@@ -5,6 +5,7 @@ namespace App\Helpers;
 use App\Models\Category;
 use App\Models\Department;
 use App\Models\XeroAccount;
+use App\Models\Notification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,7 @@ class CacheHelper
         {
             switch($key)
             {
+                case 'notifications': $cache = Notification::select('id', 'name')->get()->toArray(); break;
                 case 'statuses': $cache = Category::where('type', 'status')->select('id', 'name')->get()->toArray(); break;
                 case 'priorities': $cache = Category::where('type', 'priority')->select('id', 'name')->get()->toArray(); break;
                 case 'departments': $cache = Department::select('id', 'name')->get()->toArray(); break;

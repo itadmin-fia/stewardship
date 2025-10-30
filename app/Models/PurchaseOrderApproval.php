@@ -51,13 +51,19 @@ class PurchaseOrderApproval extends Model
         return $strOut;
     }
 
-    public function HTML()
+    public function order_link()
+    {
+        $strOut = URL::signedRoute('purchase_order.show', ['purchase_order' => $this->purchase_order_id]);
+        return $strOut;
+    }
+
+    public function HTML(String $mod = 'is waiting for your review.')
     {
         $strOut = "";
         try
         {
             $strOut = <<<EOF
-            Purchase Order #{$this->purchase_order->id}: {$this->purchase_order->description} is waiting for your review.
+            Purchase Order #{$this->purchase_order->id}: {$this->purchase_order->description} {$mod}
 
             EOF;
         }
