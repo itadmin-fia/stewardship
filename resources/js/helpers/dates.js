@@ -1,5 +1,10 @@
 import dayjs from 'dayjs'
 
+Date.prototype.addHours = function(h) {
+  this.setTime(this.getTime() + (h*60*60*1000));
+  return this;
+}
+
 export const formatDate = (date) => {
     if(!date) {
         return ''
@@ -23,6 +28,22 @@ export const formatDateRange = (dates) => {
 export const formatDateForUrl = (date) => {
       let newDate = new Date(date).toLocaleString('en-US', { timeZone: 'Asia/Manila' })
       return newDate
+  }
+
+export const formatDateTZ = (date) => {   
+    if(!date)
+        return '';
+
+    let newDate = new Date(date).addHours(8).toLocaleDateString('en-US')
+    return newDate;
+  }
+
+export const formatDateTimeTZ = (date) => {
+    if(!date)
+        return '';
+
+    let newDate = new Date(date).addHours(8).toLocaleString('en-US')
+    return newDate;
   }
 
 export const formatDateTime = (date) => {

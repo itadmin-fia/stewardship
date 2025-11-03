@@ -181,7 +181,6 @@ onBeforeMount(() => {
                                     <select
                                         class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                         name="department_id" id="department_id" v-model.number="form.department_id">
-                                        <option value="">- Select -</option>
                                         <option :value="department.id" v-for="department in departments">{{
                                             department.name }}
                                         </option>

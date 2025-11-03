@@ -2,12 +2,13 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import ClipboardButton from '@/Components/ClipboardButton.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import TableHead from '@/Components/TableHead.vue';
 import Checkbox from '@/Components/Checkbox.vue';
+import { formatDateTZ } from '@/helpers/dates';
 
 const props = defineProps({
     purchase_order_approvals: Object,
@@ -16,6 +17,10 @@ const props = defineProps({
     users: Array,
 });
 
+const page = usePage();
+const canComplete = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] >= 5;
+
+const approved = ref(route().params.approved == 'true' ? true : false)
 const table = ref({
     columns: [
         {
@@ -125,7 +130,7 @@ const table = ref({
         business_user: route().params.business_user ?? '',
         business_status: route().params.business_status ?? '',
         total: route().params.total ?? '',
-        approved: route().params.approved ?? 'false',
+        approved: approved,
     },
     sort: route().params.sort ?? 'description',
     sort_direction: route().params.sort_direction ?? 'asc',
@@ -202,7 +207,7 @@ const breadcrumbs = [
                     <Breadcrumbs :breadcrumbs="breadcrumbs" />
                 </div>
                 <div class="flex justify-end pt-4 px-8">
-                    <Checkbox v-model:checked="table.filters.approved" label="Approved?" />
+                    <Checkbox v-model:checked="approved" label="Approved?" :disabled="canComplete" />
                 </div>
             </div>
             <div class="py-4">                
@@ -227,7 +232,7 @@ const breadcrumbs = [
                                             {{ approval.purchase_order.description }}
                                         </Link>
                                     </td>                                    
-                                    <td class="p-2 text-left">{{ approval.purchase_order.date_required }}</td>
+                                    <td class="p-2 text-left">{{ formatDateTZ(approval.purchase_order.date_required) }}</td>
                                     <td class="p-2 text-left">{{ approval.department_user.full_name }}</td>
                                     <td class="p-2 text-left">{{ approval.department_status.name }}</td>
                                     <td class="p-2 text-left">{{ approval.business_user.full_name }}</td>

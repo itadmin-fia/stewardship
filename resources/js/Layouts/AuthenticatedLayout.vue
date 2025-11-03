@@ -25,6 +25,10 @@ const permissions = computed(() => page.props.auth.user?.role?.permissions ?? nu
 const canView = (permission) => {
     return admin.value ? true : (permission ?? 0) >= 1
 }
+
+const canComplete = (permission) => {
+    return admin.value ? true : (permission ?? 0) >= 5
+}
     const logout = () => {
     router.post(route('logout'));
 };
@@ -131,9 +135,16 @@ const adminNavigation = [
         children: [
             {
                 type: 'link',
+                heading: 'Create Order',
+                href: route('purchase_order.create'),
+                active: route().current('purchase_order.create'),
+                show: canView(permissions.value?.purchase_order),
+            },
+            {
+                type: 'link',
                 heading: 'View Orders',
                 href: route('purchase_order.index'),
-                active: route().current('purchase_order.*'),
+                active: route().current('purchase_order.*') && !route().current('purchase_order.create'),
                 show: canView(permissions.value?.purchase_order),
             },
             {
@@ -148,7 +159,7 @@ const adminNavigation = [
                 heading: 'Approved Orders',
                 href: route('purchase_order_approval.index', {'approved': 'true'}),
                 active: route().current('purchase_order_approval.*', {'approved': 'true'}),
-                show: canView(permissions.value?.purchase_order),
+                show: canComplete(permissions.value?.purchase_order),
             },
         ]
     },

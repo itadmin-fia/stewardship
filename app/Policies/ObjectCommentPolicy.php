@@ -27,7 +27,7 @@ class ObjectCommentPolicy
      */
     public function viewAny(User $user): bool
     {
-        return ($user->role->permissions['comment'] ?? 0) >= 1;
+        return ($user->role->permissions['comments'] ?? 0) >= 1;
     }
 
     /**
@@ -35,7 +35,7 @@ class ObjectCommentPolicy
      */
     public function view(User $user, ObjectComment $comment): bool
     {
-        return ($user->role->permissions['comment'] ?? 0) >= 1;
+        return ($user->role->permissions['comments'] ?? 0) >= 1;
     }
 
     /**
@@ -43,7 +43,7 @@ class ObjectCommentPolicy
      */
     public function create(User $user): bool
     {
-        return ($user->role->permissions['comment'] ?? 0) >= 3;
+        return ($user->role->permissions['comments'] ?? 0) >= 3;
     }
 
     /**
@@ -51,7 +51,7 @@ class ObjectCommentPolicy
      */
     public function update(User $user, ObjectComment $comment): bool
     {
-        return ($user->role->permissions['comment'] ?? 0) >= 2;
+        return ($user->role->permissions['comments'] ?? 0) >= 2;
     }
 
     /**
@@ -59,7 +59,7 @@ class ObjectCommentPolicy
      */
     public function delete(User $user, ObjectComment $comment): bool
     {
-        return ($user->role->permissions['comment'] ?? 0) >= 4;
+        return ($user->role->permissions['comments'] ?? 0) >= 4;
     }
 
     /**
@@ -67,7 +67,7 @@ class ObjectCommentPolicy
      */
     public function restore(User $user, ObjectComment $comment): bool
     {
-        return ($user->role->permissions['comment'] ?? 0) >= 3;
+        return ($user->role->permissions['comments'] ?? 0) >= 3;
     }
 
     /**
@@ -75,6 +75,6 @@ class ObjectCommentPolicy
      */
     public function forceDelete(User $user, ObjectComment $comment): bool
     {
-        return ($user->role->permissions['comment'] ?? 0) >= 4;
+        return ($user->role->permissions['comments'] ?? 0) >= 4;
     }
 }

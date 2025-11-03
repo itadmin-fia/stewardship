@@ -27,7 +27,7 @@ class PurchaseOrderPolicy
      */
     public function viewAny(User $user): bool
     {
-        return ($user->role->permissions['purchase_order'] ?? 0) >= 1;
+        return ($user->role->permissions['purchase_order'] ?? 0) >= 0;
     }
 
     /**
@@ -35,7 +35,7 @@ class PurchaseOrderPolicy
      */
     public function view(User $user, PurchaseOrder $purchase_order): bool
     {
-        return ($user->role->permissions['purchase_order'] ?? 0) >= 1;
+        return ($user->role->permissions['purchase_order'] ?? 0) >= 0;
     }
 
     /**
@@ -43,7 +43,7 @@ class PurchaseOrderPolicy
      */
     public function create(User $user): bool
     {
-        return ($user->role->permissions['purchase_order'] ?? 0) >= 3;
+        return ($user->role->permissions['purchase_order'] ?? 0) >= 0;
     }
 
     /**

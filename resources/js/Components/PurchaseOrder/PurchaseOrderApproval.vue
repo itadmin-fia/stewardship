@@ -5,6 +5,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import FormFooter from '@/Components/FormFooter.vue';
 import TextArea from '@/Components/TextArea.vue';
+import { formatDateTZ } from '@/helpers/dates';
 import { forEach } from 'lodash';
 
 const props = defineProps({
@@ -89,7 +90,7 @@ onBeforeMount(() => {
         <div class="flex-1"> 
             <h3 class="uppercase text-xs font-bold text-primary-500">Approval Date</h3>
             <p>
-                {{ props.purchase_order_approval.date_department_approved }}
+                {{ formatDateTZ(props.purchase_order_approval.date_department_approved) }}
             </p>
         </div>
     </div>  
@@ -146,7 +147,7 @@ onBeforeMount(() => {
         <div class="flex-1"> 
             <h3 class="uppercase text-xs font-bold text-primary-500">Approval Date</h3>
             <p>
-                {{ props.purchase_order_approval.date_business_approved }}
+                {{ formatDateTZ(props.purchase_order_approval.date_business_approved) }}
             </p>
         </div>
     </div>

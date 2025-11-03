@@ -131,6 +131,19 @@ return new class extends Migration
                 OR u.email = 'business.mgr@fia.edu.ph';
             END
         ");
+
+        $output->writeln('  Drop/Create sp_get_dept_users');
+        //Create the sproc to get department heads
+        DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_users");
+        DB::unprepared("
+            CREATE PROCEDURE sp_get_dept_users()
+            BEGIN
+                SELECT u.id as user_id, COALESCE(d.id, ds.department_id) as dept_id FROM users u
+                LEFT JOIN departments d ON d.head_id = u.staff_id OR d.acting_head_id = u.staff_id
+                LEFT JOIN department_staff ds ON ds.staff_id = u.staff_id
+                order by COALESCE(d.id, ds.department_id) desc, u.id asc;
+            END
+        ");
     }
 
     /**
@@ -151,5 +164,6 @@ return new class extends Migration
         if($notify != null)
             $notify->destroy();
         DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_heads;");
+        DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_users;");
     }
 };

@@ -168,6 +168,8 @@ class DepartmentController extends Controller
     {       
         $department->delete();
 
+        CacheHelper::Cache('departments', true);
+
         session()->flash('success', "Department was deleted");
 
         return to_route('department.index');

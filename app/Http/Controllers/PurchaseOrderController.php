@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
 use App\Helpers\MailHelper;
+use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -105,14 +106,24 @@ class PurchaseOrderController extends Controller
     {
         $page = session('currentPage');
         $details = [];
+        $user = CacheHelper::User();;
+                
+        $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
+        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] >= 2;
+        $departments = [];
+        if($canEdit == false)
+            $departments = CacheHelper::CacheFind('departments', 'id', $defaultDepts);
+        else
+            $departments = CacheHelper::Cache('departments');
 
         return Inertia::render('PurchaseOrder/Create', [
-            'departments' => CacheHelper::Cache('departments'),
+            'departments' => $departments,
             'priorities' => CacheHelper::Cache('priorities'),
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Awaiting Approval']),
             'accounts' => CacheHelper::Cache('xeroAccounts'),
             'details' => $details,
             'currentPage' => $page,
+            'defaultDepts' => $defaultDepts,
         ]);
     }    
 
@@ -158,10 +169,19 @@ class PurchaseOrderController extends Controller
             'details.xero_account:id,name', 'details.status:id,name', 'approval',
             'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
             'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name' );
-        Debugbar::info($purchase_order);
+        $user = CacheHelper::User();;
+                
+        $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
+        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] >= 2;
+        $departments = [];
+        if($canEdit == false)
+            $departments = CacheHelper::CacheFind('departments', 'id', $defaultDepts);
+        else
+            $departments = CacheHelper::Cache('departments');
+
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,
-            'departments' => CacheHelper::Cache('departments'),
+            'departments' => $departments,
             'priorities' => CacheHelper::Cache('priorities'),
             'statuses' => CacheHelper::Cache('statuses'),
             'accounts' => CacheHelper::Cache('xeroAccounts'),

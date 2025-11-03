@@ -7,6 +7,7 @@ import { ref, nextTick } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { ChatBubbleBottomCenterIcon } from '@heroicons/vue/24/outline';
 import axios from 'axios';
+import { formatDateTimeTZ } from '@/helpers/dates';
 
     const props = defineProps({
         permission: Number,
@@ -92,8 +93,8 @@ import axios from 'axios';
 </script>
 
 <template>
-    <button
-        class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-500 active:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150"
+    <button 
+        class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-500 active:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canEdit"
         @click.prevent="toggleModal()"
     >
         <ChatBubbleBottomCenterIcon class="h-4 w-4 text-white mr-1"/> Comments
@@ -117,7 +118,7 @@ import axios from 'axios';
                     <div class="px-4 py-2 flex flex-col md:flex-row gap-4">   
                         <div class="flex" v-if="comment.user_id === page.props.auth.user?.id" style="width:20px;">   </div>                           
                         <div class="flex-1"> 
-                            <h3 class="uppercase text-xs font-bold text-primary-500">{{ comment.user.first_name }} {{ comment.user.last_name }} {{ comment.updated_at }}</h3>
+                            <h3 class="uppercase text-xs font-bold text-primary-500">{{ comment.user.first_name }} {{ comment.user.last_name }} {{ formatDateTimeTZ(comment.updated_at) }}</h3>
                             <p>
                                 {{ comment.comment }}
                             </p>

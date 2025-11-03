@@ -9,6 +9,7 @@ import { ref, watch } from 'vue';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import TableHead from '@/Components/TableHead.vue';
+import { formatDateTZ } from '@/helpers/dates';
 
 const props = defineProps({
     purchase_orders: Object,
@@ -211,7 +212,7 @@ const breadcrumbs = [
                                         </Link>
                                     </td>                                    
                                     <td class="p-2 text-left">{{ purchase_order.date }}</td>
-                                    <td class="p-2 text-left">{{ purchase_order.date_required }}</td>
+                                    <td class="p-2 text-left">{{ formatDateTZ(purchase_order.date_required) }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.supplier }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.priority.name }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.status.name }}</td>

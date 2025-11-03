@@ -20,6 +20,7 @@ const props = defineProps({
     statuses: Array,
     accounts: Array,
     currentPage: String,
+    defaultDepts: Array,
 });
 
 const approval = props.statuses.find(o => o.name === "Awaiting Approval");
@@ -39,7 +40,7 @@ const page = usePage();
 
 var form = useForm({
     id: 0,
-    department_id: '',
+    department_id: props.defaultDepts[0],
     description: '',
     date: today,
     date_required: today,
@@ -66,8 +67,6 @@ const breadcrumbs = [
 ]
 
 let status = ref('')
-
-const canEdit = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] >= 2;
 
 const submit = () => {
     var $submit = [];
@@ -169,7 +168,6 @@ const updateDetail = (detail, label, event) =>
                                     <select
                                         class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                         name="department_id" id="department_id" v-model.number="form.department_id">
-                                        <option value="">- Select -</option>
                                         <option :value="department.id" v-for="department in departments">{{
                                             department.name }}
                                         </option>
@@ -236,7 +234,7 @@ const updateDetail = (detail, label, event) =>
                                         <TH heading="" width="w-10">Order Status</TH>
                                         <TH heading="" width="w-6">Amount</TH>
                                         <TH heading="" width="w-4" class="text-right">
-                                            <button id="btn_add_detail" @click.prevent="addDetail($event)" class="inline-flex items-center px-4 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canEdit">
+                                            <button id="btn_add_detail" @click.prevent="addDetail($event)" class="inline-flex items-center px-4 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150">
                                                 <PlusIcon class="h-5 w-5 text-white"/>
                                             </button>
                                         </TH>
@@ -288,7 +286,7 @@ const updateDetail = (detail, label, event) =>
                                         </p>
                                     </td>
                                     <td class="p-2 text-right ">
-                                        <button :id="order_detail.id + '_btn_remove_detail'" :name="order_detail.id + '_btn_remove_detail'" @click.prevent="removeDetail(order_detail.id, $event)" class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canEdit">
+                                        <button :id="order_detail.id + '_btn_remove_detail'" :name="order_detail.id + '_btn_remove_detail'" @click.prevent="removeDetail(order_detail.id, $event)" class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150">
                                             <TrashIcon class="h-4 w-4 text-white"/>
                                         </button>
                                     </td>

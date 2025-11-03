@@ -2,6 +2,7 @@
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 import { Link } from '@inertiajs/vue3';
+import { formatDateTZ } from '@/helpers/dates';
 
 defineProps({
     purchase_order: Object,
@@ -28,7 +29,7 @@ defineProps({
         <div class="flex-1"> 
             <h3 class="uppercase text-xs font-bold text-primary-500">Date</h3>
             <p>
-                {{ purchase_order.date }}
+                {{ formatDateTZ(purchase_order.date) }}
             </p>
         </div>
         <div class="flex-1"> 
@@ -42,7 +43,7 @@ defineProps({
         <div class="flex-1"> 
             <h3 class="uppercase text-xs font-bold text-primary-500">Date Required</h3>
             <p>
-                {{ purchase_order.date_required }}
+                {{ formatDateTZ(purchase_order.date_required) }}
             </p>
         </div>                        
         <div class="flex-1"> 

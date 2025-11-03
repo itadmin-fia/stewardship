@@ -45,6 +45,8 @@ const permissionLevel = (permission_number) => {
             return 'Create'
         case 4:
             return 'Delete'
+        case 5:
+            return 'Complete'
     
         default:
             return 'Unspecified'

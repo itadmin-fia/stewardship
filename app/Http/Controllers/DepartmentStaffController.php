@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\CacheHelper;
 use App\Models\Department;
 use App\Models\Staff;
 use App\Models\User;
@@ -63,6 +64,8 @@ class DepartmentStaffController extends Controller
         {
             $department->staff()->attach($staff->id);
         }
+
+        CacheHelper::Cache('deptUsers', true);
         
         return back();
     }
@@ -73,6 +76,8 @@ class DepartmentStaffController extends Controller
     public function destroy(Request $request, Department $department, Staff $staff)
     {
         $department->staff()->detach($staff->id);
+
+        CacheHelper::Cache('deptUsers', true);
         
         return to_route('department.show', $department);
     }
