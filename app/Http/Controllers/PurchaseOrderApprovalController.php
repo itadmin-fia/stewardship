@@ -70,7 +70,7 @@ class PurchaseOrderApprovalController extends Controller
             ->when($request->filled('business_user'), fn($q) => $q->where('business_user_id', '=', $request->business_user))
             ->when($request->filled('total'), fn($q) => $q->where('purchase_orders.total', '>=', $request->total))
             ->whereDate('purchase_orders.date_required', '>=', $date_required)
-            ->when($view_all === false, fn($q) => $q->where('purchase_order_approvals.department_user_id', '=', $user->id))
+            ->when($view_all === false, fn($q) => $q->where('purchase_order_approvals.department_user_id', '=', $user->id)->orWhere('purchase_orders.user_id', '=', $user->id))
             ->select('purchase_order_approvals.*')
             ->with('purchase_order:id,description,date_required,total')
             ->with('department:id,name')

@@ -207,7 +207,7 @@ const breadcrumbs = [
                     <Breadcrumbs :breadcrumbs="breadcrumbs" />
                 </div>
                 <div class="flex justify-end pt-4 px-8">
-                    <Checkbox v-model:checked="approved" label="Approved?" :disabled="canComplete" />
+                    <Checkbox v-model:checked="approved" label="Approved?" v-if="canComplete" />
                 </div>
             </div>
             <div class="py-4">                
@@ -223,7 +223,7 @@ const breadcrumbs = [
 
                                 <tr class="border-b border-gray-200" v-for="approval in purchase_order_approvals.data" :key="approval.id">
                                     <td class="p-2 text-left">
-                                        <Link :href="route('department.show', approval.department.id)"v-if="approval.department">
+                                        <Link :href="($page.props.auth.user.role?.permissions?.['department'] ?? 0 >= 1 ? route('department.show', approval.department.id) : '')" v-if="approval.department">
                                             {{ approval.department.name }}
                                         </Link>
                                     </td>

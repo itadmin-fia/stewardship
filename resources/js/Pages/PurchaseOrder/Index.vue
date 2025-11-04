@@ -4,7 +4,7 @@ import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import CreateButton from '@/Components/CreateButton.vue';
 import EditButton from '@/Components/EditButton.vue';
 import DeleteButton from '@/Components/DeleteButton.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
@@ -202,7 +202,7 @@ const breadcrumbs = [
 
                                 <tr class="border-b border-gray-200" v-for="purchase_order in purchase_orders.data" :key="purchase_order.id">
                                     <td class="p-2 text-left">
-                                        <Link :href="route('department.show', purchase_order.department.id)"v-if="purchase_order.department">
+                                        <Link :href="($page.props.auth.user.role?.permissions?.['department'] ?? 0 >= 1 ? route('department.show', purchase_order.department.id) : '')"v-if="purchase_order.department">
                                             {{ purchase_order.department.name }}
                                         </Link>
                                     </td>

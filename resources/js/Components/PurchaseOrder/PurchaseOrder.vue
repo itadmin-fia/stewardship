@@ -1,12 +1,14 @@
 <script setup>
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { formatDateTZ } from '@/helpers/dates';
 
 defineProps({
     purchase_order: Object,
 });
+
+const page = usePage();
 </script>
 
 <template>
@@ -20,7 +22,7 @@ defineProps({
         <div class="flex-1"> 
             <h3 class="uppercase text-xs font-bold text-primary-500">Department</h3>
             <p>
-                <Link :href="route('department.show', purchase_order.department?.id)" v-if="purchase_order.department">
+                <Link :href="(page.props.auth.user.role?.permissions?.['department'] ?? 0 >= 1 ? route('department.show', purchase_order.department?.id) : '')" v-if="purchase_order.department">
                     {{ purchase_order.department.name }}
                 </Link>
                 <span class="text-red-600" v-else>None</span>
