@@ -85,7 +85,8 @@ const submit = () => {
         form.total = $total;
         form.post(route('purchase_order.store'), {
             onSuccess: () => {
-                status.value = `Purchase Order ${form.description} for ${form.department.name} successfully created`
+                var dept = props.departments.find(d => d.id === form.department_id)
+                status.value = `Purchase Order ${form.description} for ${dept.name} successfully created`
                 form.reset()
                 setTimeout(() => status.value = '', 2000)
             },
