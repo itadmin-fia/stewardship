@@ -30,7 +30,9 @@ return new class extends Migration
         Schema::dropIfExists('purchase_order_details');
         Schema::dropIfExists('purchase_order_approvals');
         Schema::dropIfExists('purchase_orders');
-        Schema::dropIfExists('xero_accounts');        
+        Schema::dropIfExists('xero_accounts');     
+        DB::unprepared("TRUNCATE TABLE department_staff;");
+        DB::unprepared("TRUNCATE TABLE departments;");   
 
         $output->writeln('  Creating Tables with Schema...');
         Schema::create('xero_accounts', function (Blueprint $table) {
@@ -94,8 +96,6 @@ return new class extends Migration
         Schema::table('purchase_orders', function($table) {
             $table->foreignIdFor(PurchaseOrderApproval::class, 'approval_id')->nullable()->constrained('purchase_order_approvals');
         });    
-
-        $output->writeln('  Seeding Xero Accounts...');
 
         $account_seeder = new XeroAccountSeeder();
         $account_seeder->run();      
