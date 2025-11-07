@@ -54,8 +54,8 @@ class CacheHelper
                 case 'notifications': $cache = Notification::select('id', 'name')->get()->toArray(); break;
                 case 'statuses': $cache = Category::where('type', 'status')->select('id', 'name')->get()->toArray(); break;
                 case 'priorities': $cache = Category::where('type', 'priority')->select('id', 'name')->get()->toArray(); break;
-                case 'departments': $cache = Department::select('id', 'name')->get()->toArray(); break;
-                case 'xeroAccounts': $cache = XeroAccount::select('id', 'name')->get()->toArray(); break;
+                case 'departments': $cache = Department::select('id', 'name', 'head_id', 'acting_head_id')->get()->toArray(); break;
+                case 'xeroAccounts': $cache = XeroAccount::select('id', 'name', 'department_id', 'used_budget', 'annual_budget')->get()->toArray(); break;
                 case 'deptHeads': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_heads();")), true); break;
                 case 'deptUsers': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_users();")), true); break;
                 case 'userNotifications': $cache = json_decode((string) json_encode(DB::select("select n.id, n.name, un.user_id from user_notifications un join notifications n ON n.id = un.notification_id")), true); break;
@@ -91,7 +91,10 @@ class CacheHelper
         }
         else
         {
-            $obj = array_column(self::Cache($key), null, $prop)[$find] ?? false;
+            $obj = null;
+            $chk = array_column(self::Cache($key), null, $prop);
+            if($chk[$find] ?? false)
+                $obj = $chk[$find];
             return $obj;
         }
     }

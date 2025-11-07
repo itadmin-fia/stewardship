@@ -29,7 +29,8 @@ const canView = (permission) => {
 const canComplete = (permission) => {
     return admin.value ? true : (permission ?? 0) >= 5
 }
-    const logout = () => {
+
+const logout = () => {
     router.post(route('logout'));
 };
 
@@ -420,18 +421,20 @@ const adminNavigation = [
                 >   
                     <template v-for="navigation in adminNavigation" >
                         <template v-if="navigation.show">
-                            <ResponsiveNavExpandable :heading="navigation.heading" :active="navigation.active" v-if="navigation.type == 'expandable'">
+                            <ResponsiveNavExpandable :heading="navigation.heading" :active="navigation.active" v-if="navigation.type == 'expandable'" :show="navigation.show">
                                 <template v-for="child in navigation.children">
-                                    <ResponsiveNavExpandable :heading="child.heading" :active="child.active" v-if="child.type == 'expandable'" :indent="true">
-                                        <template v-for="subchild in child.children">
-                                            <ResponsiveNavLink :href="subchild.href" :active="subchild.active" v-if="subchild.show" :indent="true">
-                                            {{ subchild.heading }}
-                                            </ResponsiveNavLink>
-                                        </template>
-                                    </ResponsiveNavExpandable>
-                                    <ResponsiveNavLink :href="child.href" :active="child.active" v-else-if="child.show">
-                                        {{ child.heading }}
-                                    </ResponsiveNavLink>
+                                    <template v-if="child.show">
+                                        <ResponsiveNavExpandable :heading="child.heading" :active="child.active" v-if="child.type == 'expandable'" :show="child.show" :indent="true">
+                                            <template v-for="subchild in child.children">
+                                                <ResponsiveNavLink :href="subchild.href" :active="subchild.active" v-if="subchild.show" :indent="true">
+                                                {{ subchild.heading }}
+                                                </ResponsiveNavLink>
+                                            </template>
+                                        </ResponsiveNavExpandable>
+                                        <ResponsiveNavLink :href="child.href" :active="child.active" v-else-if="child.show">
+                                            {{ child.heading }}
+                                        </ResponsiveNavLink>
+                                    </template>
                                 </template>
                             </ResponsiveNavExpandable>
                             <ResponsiveNavLink :href="navigation.href" :active="navigation.active" v-else-if="navigation.show">

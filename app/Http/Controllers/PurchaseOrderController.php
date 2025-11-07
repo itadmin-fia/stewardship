@@ -44,7 +44,8 @@ class PurchaseOrderController extends Controller
     public function index(Request $request)
     {
         $user = Auth::User();
-        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] > 2;
+        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] > 4;
+        $dept_id = CacheHelper::CacheFindObj('departments', 'head_id', $user->staff_id ?? 0) ?? CacheHelper::CacheFindObj('departments', 'acting_head_id', $user->staff_id ?? 0) ?? -1;
         $sort = $request->input('sort', 'description');
         $sort_direction = $request->input('sort_direction', 'asc');
         $page = $request->query('page', 1);
@@ -83,7 +84,7 @@ class PurchaseOrderController extends Controller
             ->when($request->filled('priority'), fn($q) => $q->where('priority_id', '=', $request->priority))
             ->when($request->filled('total'), fn($q) => $q->where('total', '>=', $request->total))
             ->when($request->filled('date_required'), fn($q) => $q->whereDate('date_required', '>=', $date_required))
-            ->when($view_all === false, fn($q) => $q->where('user_id', '=', $user->id))
+            ->when($view_all === false, fn($q) => $q->where('user_id', '=', $user->id)->orWhere('department_id', '=', $dept_id))
             ->select('purchase_orders.*')
             ->with('department:id,name')
             ->with('priority:id,name')

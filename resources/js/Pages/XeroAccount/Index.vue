@@ -5,39 +5,106 @@ import CreateButton from '@/Components/CreateButton.vue';
 import EditButton from '@/Components/EditButton.vue';
 import DeleteButton from '@/Components/DeleteButton.vue';
 import { Head } from '@inertiajs/vue3';
-import { Link } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3'
-import throttle from 'lodash/throttle'
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
-import SortableTH from '@/Components/SortableTH.vue';
-import TH from '@/Components/TH.vue';
+import TableHead from '@/Components/TableHead.vue';
 
-defineProps({
+const props = defineProps({
     accounts: Object,
-    types: Array,
+    departments: Array,
 });
 
-let name = ref(route().params.name ?? '')
-let code = ref(route().params.code ?? '')
-let type = ref(route().params.type ?? '')
-let sort = ref(route().params.sort ?? 'name')
-let sort_direction = ref(route().params.sort_direction ?? 'asc')
-const loading = ref(false)
-watch(name, throttle((value) => getRecords(), 300))
-watch(code, throttle((value) => getRecords(), 300))
-watch(type, throttle((value) => getRecords(), 300))
+const table = ref({
+    columns: [
+        {
+            label: 'Code',
+            sortable: true,
+            sort_label: 'code',
+            width: 'w-36'
+        },
+        {
+            label: 'Name',
+            sortable: true,
+            sort_label: 'name',
+            width: 'w-56'
+        },
+        {
+            label: 'Department',
+            sortable: true,
+            sort_label: 'department.name',
+            width: 'w-40'
+        },     
+        {
+            label: 'Used Budget',
+            sortable: true,
+            sort_label: 'total',
+            width: 'w-36'
+        }, 
+        {
+            label: 'Annual Budget',
+            sortable: true,
+            sort_label: 'total',
+            width: 'w-36'
+        },         
+    ],
+    filter_columns: [
+        {
+            filter_type: 'text_input',
+            filter_name: 'code'
+        },
+        {
+            filter_type: 'text_input',
+            filter_name: 'name'
+        },
+        {
+            filter_type: 'object_select',
+            filter_name: 'department',
+            items: props.departments,
+            item_value: 'id',
+            item_label: 'name',
+        },
+        {
+            filter_type: 'number_input',
+            filter_name: 'used_budget'
+        },
+        {
+            filter_type: 'number_input',
+            filter_name: 'annual_budget'
+        },
+    ],
+    filters: {
+        code: route().params.code ?? '',
+        name: route().params.name ?? '',
+        department: route().params.department ?? '',
+        annual_budget: route().params.annual_budget ?? '',
+        used_budget: route().params.used_budget ?? '',
+    },
+    sort: route().params.sort ?? 'name',
+    sort_direction: route().params.sort_direction ?? 'asc',
+    set_filters_value: (key, id = null) => {
+        switch (key) {
+            case 'department':
+                return props.departments.find(cs => cs.id == table.value.filters[key])?.name
+            default:
+                return '';
+        }
+    }
+})
 
-const getRecords = () => {
+const loading = ref(false)
+const refreshList = () => {
     loading.value = true
     router.get(route('xero_accounts.index'), { 
         only: ['accounts'],
-        name: name.value, 
-        code: code.value, 
-        type: type.value, 
-        sort: sort.value, 
-        sort_direction: sort_direction.value 
+        code: table.value.filters.code, 
+        name: table.value.filters.name, 
+        department: table.value.filters.department, 
+        annual_budget: table.value.filters.annual_budget,
+        used_budget: table.value.filters.used_budget,
+        sort: table.value.sort, 
+        sort_direction: table.value.sort_direction
     }, {
         preserveState: true,
         onSuccess: () => {
@@ -47,17 +114,6 @@ const getRecords = () => {
             loading.value = false
         }
     })
-}
-
-const setSort = (newSort) => {
-    if(sort.value == newSort)
-    {
-        sort_direction.value = sort_direction.value == 'asc' ? 'desc' : 'asc'
-    } else {
-        sort.value = newSort
-        sort_direction.value = 'asc'
-    }
-    getRecords()
 }
 
 const breadcrumbs = [
@@ -87,68 +143,30 @@ const breadcrumbs = [
             <Breadcrumbs :breadcrumbs="breadcrumbs" />
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
-                    <div class="bg-white grid shadow-sm sm:rounded-lg p-4 sm:p-8">
-                        <Table  :loading="loading" :columns="4" :items_length="accounts?.data.length">
+                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
+                        <Table  :loading="loading" :columns="table.columns.length" :items_length="props.accounts.data.length" :min_width="1500">
                             <template v-slot:head>
-                                <tr class="border-b-2 border-gray-800">
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="Name" @setSort="setSort" width="w-64">
-                                        
-                                    </SortableTH>
-
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Code" sort_label="code" @setSort="setSort" width="w-44">
-                                        
-                                    </SortableTH>
-                                    
-                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Type" sort_label="type" @setSort="setSort" width="w-44">
-                                        
-                                    </SortableTH>
-                                    <TH heading="Tax Code" width="w-44"></TH>
-                                </tr>
-                                <tr class="bg-gray-200">
-                                    <td class="px-2 py-1">
-                                        <input
-                                            id="name"
-                                            type="text"
-                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
-                                            v-model="name"
-                                            placeholder="Search"
-                                        />
-                                    </td>   
-                                    <td class="px-2 py-1">
-                                        <input
-                                            id="code"
-                                            type="text"
-                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
-                                            v-model="code"
-                                            placeholder="Search"
-                                        />
-                                    </td>                                                                     
-                                    <td class="px-2 py-1">
-                                        <select
-                                            id="type"
-                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs capitalize"
-                                            v-model="type"
-                                        >
-                                        <option value="">- Select -</option>
-                                        <option :value="type" v-for="type in types">{{ type }}</option>
-                                        </select>
-                                    </td>
-                                    <td class="px-2 py-1">Tax Code</td>
-                                </tr>
+                                <TableHead 
+                                :table="table" 
+                                @refresh="refreshList"
+                                />
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="xero_account in accounts.data" :key="xero_account.id">
                                     <td class="p-2 text-left">
-                                            {{ xero_account.name }}
-                                    </td>
-                                    <td class="p-2 text-left">
                                             {{ xero_account.code }}
                                     </td>
                                     <td class="p-2 text-left">
-                                            {{ xero_account.type }}
+                                            {{ xero_account.name }}
+                                    </td>                                    
+                                    <td class="p-2 text-left">
+                                            {{ xero_account.department.name }}
                                     </td>
                                     <td class="p-2 text-left">
-                                            {{ xero_account.tax_code }}
+                                            {{ xero_account.used_budget }}
+                                    </td>
+                                    <td class="p-2 text-left">
+                                            {{ xero_account.annual_budget }}
                                     </td>
                                 </tr>
 

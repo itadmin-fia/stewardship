@@ -6,9 +6,13 @@ const props = defineProps({
     heading: String,
     active: Boolean,
     indent: Boolean,
+    show: Boolean = true,
 });
 
+const show = ref(props.show)
 const expanded = ref(props.active)
+
+debugger;
 
 const headingClasses = computed(() =>
     (props.active
@@ -19,7 +23,7 @@ const headingClasses = computed(() =>
 </script>
 
 <template>
-    <div  class="border-b border-t border-primary-900">
+    <div class="border-b border-t border-primary-900" v-show="show">
         <div @click="expanded = !expanded" class="cursor-pointer flex gap-4 justify-between items-center uppercase text-sm" :class="headingClasses">
             <span>{{ heading }}</span>
             <span v-if="active">

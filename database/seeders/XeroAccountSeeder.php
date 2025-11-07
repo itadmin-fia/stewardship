@@ -63,6 +63,7 @@ class XeroAccountSeeder extends Seeder
             'head_id' => $fac_id,
             'acting_head_id' => null,
         ]); 
+        CacheHelper::Cache('departments', true);
     }
 
     /**

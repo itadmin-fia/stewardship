@@ -6,13 +6,11 @@ import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, onBeforeMount } from 'vue';
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 import { PlusIcon } from '@heroicons/vue/24/outline';
 import { TrashIcon } from '@heroicons/vue/24/outline';
-import { forEach } from 'lodash';
-import { unset } from 'lodash';
 
 const props = defineProps({
     departments: Array,
@@ -131,12 +129,23 @@ const updateDetail = (detail, label, event) =>
         event.target.setCustomValidity(label + ' must be greater than 0.');
     else
     {
-            event.target.setCustomValidity('');
+        event.target.setCustomValidity('');
         var $total = form.total - detail.amount;
         detail.amount = detail.qty * detail.price;
         form.total = $total + detail.amount;
     }
 }
+
+const rAccounts = ref([]);
+
+const filter_accounts = () =>
+{
+    rAccounts.value = props.accounts.filter(a => a.department_id === form.department_id);
+}
+
+onBeforeMount(() => {
+    filter_accounts();
+});
 
 </script>
 
@@ -168,7 +177,7 @@ const updateDetail = (detail, label, event) =>
                                     <InputLabel for="department_id" value="Department" />
                                     <select
                                         class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                        name="department_id" id="department_id" v-model.number="form.department_id">
+                                        name="department_id" id="department_id" v-model.number="form.department_id" v-on:change="filter_accounts" required>
                                         <option :value="department.id" v-for="department in departments">{{
                                             department.name }}
                                         </option>
@@ -264,7 +273,7 @@ const updateDetail = (detail, label, event) =>
                                             class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                             :id="order_detail.id + '_xero_account'" :name="order_detail.id + '_xero_account_id'" v-model.number="order_detail.xero_account_id">
                                             <option value="0">- Select -</option>
-                                            <option :value="account.id" v-for="account in accounts">{{
+                                            <option :value="account.id" v-for="account in rAccounts">{{
                                                 account.name }}
                                             </option>
                                         </select>

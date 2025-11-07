@@ -7,6 +7,7 @@ use App\Models\XeroAccount;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use App\Helpers\CacheHelper;
 
 class XeroAccountController extends Controller
 {
@@ -23,15 +24,20 @@ class XeroAccountController extends Controller
         $sort = $request->input('sort', 'name');
         $sort_direction = $request->input('sort_direction', 'asc');
         
-        $accounts = XeroAccount::when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
-            ->when($request->filled('code'), fn($q) => $q->where('code', 'LIKE', '%' . $request->code . '%'))
-            ->when($request->filled('type'), fn($q) => $q->where('type', $request->type))
+        $accounts = XeroAccount::when($request->filled('name'), fn($q) => $q->where('xero_accounts.name', 'LIKE', '%' . $request->name . '%'))
+            ->join('departments as department', 'xero_accounts.department_id', 'department.id')
+            ->when($request->filled('code'), fn($q) => $q->where('xero_accounts.code', 'LIKE', '%' . $request->code . '%'))
+            ->when($request->filled('department'), fn($q) => $q->where('xero_accounts.department_id', $request->department))
+            ->when($request->filled('annual_budget'), fn($q) => $q->where('annual_budget', '>=', $request->annual_budget))
+            ->when($request->filled('used_budget'), fn($q) => $q->where('used_budget', '>=', $request->used_budget))
+            ->select('xero_accounts.*')
+            ->with('department:id,name')
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
 
         return Inertia::render('XeroAccount/Index', [
             'accounts' => $accounts,
-            'types' => XeroAccount::TYPES,
+            'departments' => CacheHelper::Cache('departments'),
         ]);
     }
 
@@ -41,7 +47,7 @@ class XeroAccountController extends Controller
     public function create()
     {
         return Inertia::render('XeroAccount/Create', [
-            'types' => XeroAccount::TYPES,
+            'departments' => CacheHelper::Cache('departments'),
         ]);
     }
 
@@ -51,18 +57,19 @@ class XeroAccountController extends Controller
     public function store(Request $request)
     {   
         $request->validate([
-            'name' => 'required|string|max:255|unique:'.Category::class,
-            'type' => 'required',
-            'code' => 'required|string|max:255|unique:'.Category::class,
-            'tax_code' => 'required',
+            'code' => 'required|string|max:255|unique',
+            'name' => 'required|string|max:255',
+            'department_id' => 'required|int',
+            'annual_budget' => 'required|numeric|min:1|max:9223372036854775807',
+            'used_budget' => 'required|numeric|min:0|max:9223372036854775807',
         ]);
         
-        Category::create([
-            'name' => $request->name,
-            'type' => $request->type,
+        XeroAccount::create([
             'code' => $request->code,
-            'tax_code' => $request->tax_code,
-            'options' => $request->options,
+            'name' => $request->name,
+            'department_id' => $request->department_id,
+            'annual_budget' => $request->annual_budget,
+            'used_budget' => $request->used_budget,
         ]);
         
         return to_route('xero_accounts.create');
@@ -85,38 +92,39 @@ class XeroAccountController extends Controller
     {
         return Inertia::render('XeroAccount/Edit', [
             'account' => $account,
-            'types' => Category::TYPES,
+            'departments' => CacheHelper::Cache('departments'),
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Category $account)
+    public function update(Request $request, XeroAccount $account)
     {
-        
         $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('xero_accounts')->ignore($account->id),
-            ],
-            'type' => 'required',
             'code' => [
                 'required',
                 'string',
                 'max:255',
                 Rule::unique('xero_accounts')->ignore($account->id),
             ],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('xero_accounts')->ignore($account->id),
+            ],
+            'department_id' => 'required|int',
+            'annual_budget' => 'required|numeric|min:1|max:9223372036854775807',
+            'used_budget' => 'required|numeric|min:0|max:9223372036854775807',
         ]);
         
         $account->update([
-            'name' => $request->name,
-            'type' => $request->type,
             'code' => $request->code,
-            'tax_code'=> $request->tax_code,
-            'options' => $request->options,
+            'name' => $request->name,
+            'department_id' => $request->department_id,
+            'annual_budget' => $request->annual_budget,
+            'used_budget' => $request->used_budget,
         ]);
 
         return to_route('xero_accounts.index');

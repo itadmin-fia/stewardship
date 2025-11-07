@@ -25,22 +25,25 @@ return new class extends Migration
     {
         $output = new ConsoleOutput();
         $output->writeln('
-          Droppping tables if they exist...');
+  Droppping tables if they exist...');
+        Schema::disableForeignKeyConstraints();  
         Schema::dropIfExists('object_comments');
         Schema::dropIfExists('purchase_order_details');
         Schema::dropIfExists('purchase_order_approvals');
         Schema::dropIfExists('purchase_orders');
-        Schema::dropIfExists('xero_accounts');     
+        Schema::dropIfExists('xero_accounts');        
         DB::unprepared("TRUNCATE TABLE department_staff;");
         DB::unprepared("TRUNCATE TABLE departments;");   
+        Schema::enableForeignKeyConstraints();
 
         $output->writeln('  Creating Tables with Schema...');
         Schema::create('xero_accounts', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('code');
             $table->string('name');
-            $table->string('type');
-            $table->string('tax_code');
+            $table->foreignIdFor(Department::class, 'department_id')->constrained('departments')->cascadeOnDelete();
+            $table->bigInteger('annual_budget');
+            $table->bigInteger('used_budget');
             $table->timestamps();
         });
 
@@ -151,10 +154,13 @@ return new class extends Migration
      */
     public function down(): void
     {   
-        Schema::table('purchase_orders', function(Blueprint $table) {
-            $table->dropForeign(['approval_id']);
-            $table->dropColumn('approval_id');
-        });  
+        if(Schema::hasColumn('purchase_orders', 'approval_id'))
+        {
+            Schema::table('purchase_orders', function(Blueprint $table) {
+                $table->dropForeign(['approval_id']);
+                $table->dropColumn('approval_id');
+            });  
+        }
         Schema::dropIfExists('object_comments');
         Schema::dropIfExists('purchase_order_details');
         Schema::dropIfExists('purchase_order_approvals');
@@ -162,7 +168,7 @@ return new class extends Migration
         Schema::dropIfExists('xero_accounts');
         $notify = Notification::where('name', '=', 'Approvals')->first();
         if($notify != null)
-            $notify->destroy();
+            $notify->delete();
         DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_heads;");
         DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_users;");
     }
