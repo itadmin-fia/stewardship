@@ -20,6 +20,9 @@ const classes = computed(() => {
 a.pl-8{
     padding-left:2rem;
 }
+a.pl-12{
+    padding-left:3rem;
+}
 </style>
 
 <template>
