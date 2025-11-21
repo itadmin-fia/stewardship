@@ -1,0 +1,10 @@
+sudo chown -R www-data:www-data .
+sudo find . -type f -exec chmod 664 {} \;
+sudo find . -type d -exec chmod 775 {} \;
+sudo chgrp -R www-data storage bootstrap/cache
+sudo chmod -R ug+rwx storage bootstrap/cache
+sudo php artisan config:clear
+sudo php artisan cache:clear
+sudo php artisan view:clear
+sudo php artisan route:clear
+sudo php artisan optimize
