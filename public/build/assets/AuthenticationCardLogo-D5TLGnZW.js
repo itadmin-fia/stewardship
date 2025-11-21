@@ -1,1 +1,0 @@
-import{h as t,o as e,f as o,a as n,u as r,i as s}from"./app-C3ULF3na.js";const l={__name:"AuthenticationCardLogo",setup(i){return(c,a)=>(e(),t(r(s),{href:"/"},{default:o(()=>[...a[0]||(a[0]=[n("img",{src:"/faith_international_academy.gif",alt:"Faith International Academy Logo",class:"h-48 w-auto"},null,-1)])]),_:1}))}};export{l as _};
