@@ -9,17 +9,13 @@ use App\Models\MealType;
 use App\Models\MenuItem;
 use App\Models\Notification;
 use App\Models\Role;
-use App\Models\Skill;
 use App\Models\Staff;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Support\Facades\Config;
-use Debugbar;
 
 class UserController extends Controller
 {

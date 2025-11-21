@@ -2,12 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Staff;
 use App\Models\ObjectComment;
-use Barryvdh\Debugbar\Facades\Debugbar;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Inertia\Inertia;
 
 class ObjectCommentController extends Controller
 {

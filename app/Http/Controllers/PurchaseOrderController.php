@@ -8,14 +8,12 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
 use App\Models\PurchaseOrderApproval;
 use App\Models\User;
-use Barryvdh\Debugbar\Facades\Debugbar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
 use App\Helpers\MailHelper;
-use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -151,7 +149,7 @@ class PurchaseOrderController extends Controller
             'details.xero_account:id,name', 'details.status:id,name', 'approval',
             'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
             'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name', 'approval.purchase_order:id,description' );
-        Debugbar::info($purchase_order);
+
         return Inertia::render('PurchaseOrder/Show', [
             'purchase_order' => $purchase_order,
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
@@ -254,7 +252,7 @@ class PurchaseOrderController extends Controller
         $old_detail_ids = [];
         if($purchase_order !== null)
             $old_detail_ids = PurchaseOrderDetail::where('purchase_order_id', $purchase_order->id)->pluck('id')->toArray();
-        Debugbar::info($old_detail_ids);
+
         $app = null;
 
         if($purchase_order === null)
