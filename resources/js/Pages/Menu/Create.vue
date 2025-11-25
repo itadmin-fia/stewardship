@@ -29,6 +29,7 @@ const form = useForm({
     ends_at: new Date(),
     catering_company_id: props.catering_companies.length == 1 ? props.catering_companies[0].id : '',
     disable_weekends: true,
+    restrict_order_changes: true,
 });
 
 const filteredMenuItems = computed(() => {
@@ -184,8 +185,12 @@ const setDescription = (day, weekIndex, dayIndex) => {
                             </div>
                             <div class="bg-gray-50 border border-gray-100 rounded p-4 flex gap-8 items-center">
                                 <div>
-                                <Checkbox v-model:checked="form.disable_weekends" label="Disable Weekends" />
-                            </div>
+                                    <Checkbox v-model:checked="form.restrict_order_changes" label="Restrict orders from being changed close to order day" />
+                                </div>
+                                <div>
+                                    <Checkbox v-model:checked="form.disable_weekends" label="Disable Weekends" />
+                                </div>
+                                
                                 <div class="flex-1">
                                     <InputLabel for="menu_date" value="Menu Date Range" class="mb-1" />
                                     <VueDatePicker  range v-model="menu_date" :format="formatDateRange" :teleport="true" input-class-name="input" id="menu_date" />
