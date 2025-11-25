@@ -41,7 +41,7 @@ updForm();
 
 let status = ref('')
 const submit = () => {
-    onBeforeMount();
+    fixStatuses();
     var updStatus = props.statuses.find(st => st.id === form.status_id);
     form.comment = '[' + updStatus.name + ' for ' + (businessApproval ? props.purchase_order_approval.business_user.full_name : props.purchase_order_approval.department_user.full_name) +  ']: ' + form.comment;
     form.put(route('purchase_order_approval.update', form.id), {
@@ -49,7 +49,7 @@ const submit = () => {
             updForm();
             status.value = `${page.props.auth.user.full_name} ${updStatus.name} for ${businessApproval ? props.purchase_order_approval.business_user.full_name : props.purchase_order_approval.department_user.full_name} Purchase Order ${props.purchase_order_approval.purchase_order.description}`            
             setTimeout(() => status.value = '', 2000)
-            onBeforeMount();
+            fixStatuses();
         },
         onError: () => {
             status.value = `Please correct the errors and try again`
@@ -57,15 +57,22 @@ const submit = () => {
     });
 };
 
-onBeforeMount(() => {
-    const statuses = [];
-    for(let i = 1; i <= Object.entries(props.statuses).length; i++)
+const fixStatuses = () => {
+    if(Array.isArray(props.statuses) === false)
     {
-        statuses.push(props.statuses[i]);
+        const statuses = [];
+        for(let i = 1; i <= Object.entries(props.statuses).length; i++)
+        {
+            statuses.push(props.statuses[i]);
+        }
+        props.statuses = statuses;
     }
-    props.statuses = statuses;
     approved_id = props.statuses.find(st => st.name === "Approved").id;
     denied_id = props.statuses.find(st => st.name === "Denied").id;
+}
+
+onBeforeMount(() => {
+    fixStatuses();
 });
 </script>
 
