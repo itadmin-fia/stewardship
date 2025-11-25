@@ -26,13 +26,13 @@ let date = ref(dayjs().format('YYYY-MM-DD'))
 
 const mealOrders = computed(() => {
     return props.selected_menu_item.meal_orders.sort((a, b) => {
-        if (`${a.orderable.first_name} ${a.orderable.last_name}` < `${b.orderable.first_name} ${b.orderable.last_name}`) {
+        if ((categoryOrder[a.orderable.category?.code] ?? 0) < (categoryOrder[b.orderable.category?.code] ?? 0)) {
             return -1;
         }
-        if (`${a.orderable.first_name} ${a.orderable.last_name}` > `${b.orderable.first_name} ${b.orderable.last_name}`) {
+        else if ((categoryOrder[a.orderable.category?.code] ?? 0) > (categoryOrder[b.orderable.category?.code] ?? 0)) {
             return 1;
         }
-        return 0;
+        return compNames(a, b);
     })
 })
 
@@ -50,21 +50,19 @@ const categoryOrder = {
     'HS': 4,
     'SSPT': 5,
     'SS': 5,
-    'FT': 6,
-    'PT': 6
+    'FT': 5,
+    'PT': 5
 }
 
-const unsuppliedOrders = computed(() => {
-    return mealOrders.value.filter(o => !o.supplied).sort((a, b) => {
-        if ((categoryOrder[a.orderable.category?.code] ?? 0) < (categoryOrder[b.orderable.category?.code] ?? 0)) {
-            return -1;
-        }
-        if ((categoryOrder[a.orderable.category?.code] ?? 0) > (categoryOrder[b.orderable.category?.code] ?? 0)) {
-            return 1;
-        }
-        return 0;
-    })
-})
+const compNames = (a, b) => {
+    if (`${a.orderable.first_name} ${a.orderable.last_name}` < `${b.orderable.first_name} ${b.orderable.last_name}`) {
+        return -1;
+    }
+    if (`${a.orderable.first_name} ${a.orderable.last_name}` > `${b.orderable.first_name} ${b.orderable.last_name}`) {
+        return 1;
+    }
+    return 0;
+}
 
 let status = ref('')
 
@@ -171,7 +169,7 @@ return mealTypesGroup
                                 </tr>
                             </template>
 
-                                <tr class="border-b border-gray-200" v-for="order in unsuppliedOrders">
+                                <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => !o.supplied)">
                                     <td class="p-2 text-left">
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>

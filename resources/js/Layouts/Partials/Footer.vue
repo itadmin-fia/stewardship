@@ -2,7 +2,11 @@
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import { Link } from '@inertiajs/vue3';
 
-const year = (new Date()).getFullYear()
+const year = (new Date()).getFullYear();
+const props = defineProps({
+    version: String,
+});
+
 </script>
 
 <template>
@@ -16,7 +20,7 @@ const year = (new Date()).getFullYear()
             <div class="text-center">
                 
             </div>
-            <div class="text-center text-sm">Copyright © {{ year }} FIA</div>
+            <div class="text-center text-sm">Copyright © {{ year }} FIA - v {{ props.version }}</div>
         </div>
     </footer>
 </template>

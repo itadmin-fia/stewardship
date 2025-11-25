@@ -17,6 +17,7 @@ const showingNavigationDropdown = ref(false);
 
 const page = usePage()
 const today = new Date()
+const version = page.props.version;
 
 const user = computed(() => page.props.auth.user)
 const admin = computed(() => page.props.auth.user?.admin ?? false)
@@ -498,6 +499,6 @@ const adminNavigation = [
 
             <Toast :success="$page.props.flash.success" :error="$page.props.flash.error" :status="$page.props.flash.status" />
         </div>
-        <Footer></Footer>
+        <Footer :version="version"></Footer>
     </div>
 </template>
