@@ -1,0 +1,11 @@
+UPDATE users
+SET admin = 1
+WHERE email IN ('business.mgr@fia.edu.ph', 'benantonytaylor@gmail.com', 'it.admin@fia.edu.ph');
+
+UPDATE users
+SET email= CONCAT(SUBSTRING(email, 1, LOCATE('@', email) - 1), '_NO_', SUBSTRING(email, LOCATE('@', email), LENGTH(email) - LOCATE('@', email) + 1))
+WHERE admin = 0;
+
+UPDATE users
+SET admin = 0
+WHERE email = 'business.mgr@fia.edu.ph';
