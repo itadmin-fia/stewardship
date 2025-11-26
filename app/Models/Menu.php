@@ -21,6 +21,7 @@ class Menu extends Model
         return [
             'starts_at' => 'date',
             'ends_at' => 'date',
+            'restrict_order_changes' => 'boolean',
         ];
     }
 

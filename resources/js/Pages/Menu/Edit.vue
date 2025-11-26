@@ -7,6 +7,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import Checkbox from '@/Components/Checkbox.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -29,6 +30,7 @@ const form = useForm({
     ends_at: new Date(props.menu.ends_at),
     catering_company_id: props.menu.catering_company_id,
     disable_weekends: props.menu.disable_weekends,
+    restrict_order_changes: props.menu.restrict_order_changes,
 });
 
 const filteredMenuItems = computed(() => {
@@ -192,6 +194,10 @@ const submit = () => {
                                     <option value="">- Select -</option>
                                     <option :value="catering_company.id" v-for="catering_company in catering_companies">{{ catering_company.name }}</option>
                                 </select>
+                            </div>
+
+                            <div>
+                                <Checkbox v-model:checked="form.restrict_order_changes" label="Restrict orders from being changed close to order day" />
                             </div>
 
                             <div>

@@ -64,6 +64,7 @@ class MenuController extends Controller
             'ends_at' => $request->ends_at,
             'catering_company_id' => $request->catering_company_id,
             'disable_weekends' => $request->disable_weekends,
+            'restrict_order_changes' => $request->restrict_order_changes,
         ]);
 
         $menu->selectMenuItems($request->menu_items);
@@ -111,6 +112,7 @@ class MenuController extends Controller
             'ends_at' => $request->ends_at,
             'catering_company_id' => $request->catering_company_id,
             'disable_weekends' => $request->disable_weekends,
+            'restrict_order_changes' => $request->restrict_order_changes,
         ]);
 
         $menu->updateSelectedMenuItems($request->menu_items);

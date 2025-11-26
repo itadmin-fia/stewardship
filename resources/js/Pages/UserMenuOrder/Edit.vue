@@ -37,6 +37,10 @@ const filteredMenuItems = computed(() => {
 })
 
 const setChangeableDate = () => {
+    if(!props.menu.restrict_order_changes)
+    {
+        return dayjs().format('YYYYMMDD')
+    } 
     let day = dayjs().day()
     switch (day) {
         case 0:
