@@ -16,6 +16,7 @@ import {formatCentsToPesos} from '@/helpers/currency'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import dayjs from 'dayjs';
 import Checkbox from '@/Components/Checkbox.vue'
+import { formatDateTimeTZ } from '@/helpers/dates';
 
 const props = defineProps({
     selected_menu_item: Object,
@@ -274,11 +275,12 @@ onMounted(() => {
 
 
                         <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4 grid">
-                            <Table  :loading="false" :columns="canSeePrice ? 3 : 2" :items_length="selected_menu_item.meal_orders.length">
+                            <Table  :loading="false" :columns="canSeePrice ? 4 : 3" :items_length="selected_menu_item.meal_orders.length">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
                                     <TH heading="Name" class="w-44"></TH>
                                     <TH heading="Meal Type" width="w-44"></TH>
+                                    <TH heading="Ordered" width="w-44"></TH>
                                     <TH heading="Price" width="w-44" v-if="canSeePrice"></TH>
                                     <TH heading="Supplied" justify="justify-end" width="w-44" v-if="!isFuture"></TH>
                                 </tr>
@@ -289,6 +291,7 @@ onMounted(() => {
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">{{ order.meal_type.name }}</td>
+                                    <td class="p-2 text-left">{{ formatDateTimeTZ(order.created_at) }}</td>
                                     <td class="p-2 text-left" v-if="canSeePrice">{{ formatCentsToPesos(order.meal_type.price) }}</td>
                                     <td class="p-2 text-right" v-if="!isFuture">
                                         <button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="supply(order)" :disabled="selected_menu_item.finalized" v-if="!order.supplied">Supply</button>
