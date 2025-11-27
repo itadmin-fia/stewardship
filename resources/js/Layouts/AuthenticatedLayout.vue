@@ -39,7 +39,7 @@ const adminNavigation = [
     {
         type: 'expandable',
         heading: 'Hot Lunch',
-        active: route().current('dashboard') || route().current('user_meal_order.*') || route().current('user_menu_order.*') || route().current('meal_order.*') || route().current('daily.meal_order.*') || route().current('menu_order.*') || route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*'),
+        active: route().current('dashboard') || route().current('user_meal_order.*') || route().current('user_menu_order.*') || route().current('today.meal_order.*') || route().current('daily.meal_order.*') || route().current('menu_order.*') || route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*'),
         show: page.props.auth?.user,
         children: [
             {
@@ -66,14 +66,14 @@ const adminNavigation = [
             {
                 type: 'expandable',
                 heading: 'Catering',
-                active: route().current('meal_order.*') || route().current('daily.meal_order.*') || route().current('menu_order.*') || route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*'),
+                active: route().current('today.meal_order.*') || route().current('daily.meal_order.*') || route().current('menu_order.*') || route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*'),
                 show: canView(permissions.value?.menu) || canView(permissions.value?.menu_item) || canView(permissions.value?.meal_type) || canView(permissions.value?.caterer) || canView(permissions.value?.catering_company) || canView((page.props.auth?.user.caterer_id ? 1 : 0)),
                 children: [
                     {
                         type: 'link',
                         heading: 'Today\'s Meal Orders',
                         href: route('today.meal_order.index'),
-                        active: route().current('meal_order.*'),
+                        active: route().current('today.meal_order.*'),
                         show: canView(permissions.value?.todays_meal_order ?? (page.props.auth?.user.caterer_id ? 1 : 0)),
                     },
                     {

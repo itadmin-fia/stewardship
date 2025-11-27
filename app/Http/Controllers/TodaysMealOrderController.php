@@ -37,10 +37,13 @@ class TodaysMealOrderController extends Controller
             }])
             ->first();
 
-        foreach($selectedMenuItem->mealOrders as $order)
+        if($selectedMenuItem?->mealOrders != null)
         {
-            if(str_contains($order->orderable->category->name, 'Staff'))
-                $order->orderable->category->name = 'Staff';
+            foreach($selectedMenuItem->mealOrders as $order)
+            {
+                if(str_contains($order->orderable->category->name, 'Staff'))
+                    $order->orderable->category->name = 'Staff';
+            }
         }
         
         return Inertia::render('TodaysMealOrder/Index', [
