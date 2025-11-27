@@ -127,3 +127,9 @@ table.freeze-1 > tbody > tr > td:first-child {
     display: block;
     background-color: white;
 }
+
+td.truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

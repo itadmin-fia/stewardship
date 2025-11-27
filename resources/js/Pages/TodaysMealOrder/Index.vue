@@ -16,6 +16,7 @@ import {formatCentsToPesos} from '@/helpers/currency'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import dayjs from 'dayjs';
 import { formatDateTimeTZ } from '@/helpers/dates';
+import { InboxIcon, InboxArrowDownIcon, InboxStackIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
     selected_menu_item: Object,
@@ -170,7 +171,10 @@ return mealTypesGroup
                                 </tr>
                             </template>
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => !o.supplied)">
-                                    <td class="p-2 text-left w-64">
+                                    <td class="p-2 text-left w-64 truncate">                                        
+                                        <InboxIcon v-if="order.meal_type.code == 'ER'" class="h-5 w-5 inline-block mr-2"/>
+                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'"><InboxArrowDownIcon class="h-5 w-5 inline-block mr-2"/></span>
+                                        <span style="color: green;" v-if="order.meal_type.code == 'H'"><InboxStackIcon stroke="green" class="h-5 w-5 inline-block mr-2"/></span>
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">
@@ -205,6 +209,9 @@ return mealTypesGroup
 
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => o.supplied)">
                                     <td class="p-2 text-left w-64">
+                                        <InboxIcon v-if="order.meal_type.code == 'ER'" class="h-5 w-5 inline-block mr-2"/>
+                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'"><InboxArrowDownIcon class="h-5 w-5 inline-block mr-2"/></span>
+                                        <span style="color: green;" v-if="order.meal_type.code == 'H'"><InboxStackIcon stroke="green" class="h-5 w-5 inline-block mr-2"/></span>
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">
