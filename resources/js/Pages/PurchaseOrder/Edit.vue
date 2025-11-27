@@ -146,7 +146,15 @@ onBeforeMount(() => {
             addDetail(null);
         }
     }
+    filter_accounts();
 });
+
+const rAccounts = ref([]);
+
+const filter_accounts = () =>
+{
+    rAccounts.value = props.accounts.filter(a => a.department_id === form.department_id);
+}
 
 </script>
 
@@ -180,7 +188,7 @@ onBeforeMount(() => {
                                     <InputLabel for="department_id" value="Department" />
                                     <select
                                         class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                        name="department_id" id="department_id" v-model.number="form.department_id">
+                                        name="department_id" id="department_id" v-model.number="form.department_id" v-on:change="filter_accounts" required>
                                         <option :value="department.id" v-for="department in departments">{{
                                             department.name }}
                                         </option>
@@ -278,7 +286,7 @@ onBeforeMount(() => {
                                             class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                             :id="order_detail.id + '_xero_account'" :name="order_detail.id + '_xero_account_id'" v-model.number="order_detail.xero_account_id">
                                             <option value="0">- Select -</option>
-                                            <option :value="account.id" v-for="account in accounts">{{
+                                            <option :value="account.id" v-for="account in rAccounts">{{
                                                 account.name }}
                                             </option>
                                         </select>

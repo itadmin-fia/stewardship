@@ -115,3 +115,15 @@ min-width: 100px;
         transform: rotate(360deg);  /* Firefox 16+, IE 10+, Opera */
     }
 }
+
+table.freeze-1 > thead:first-child > tr:first-child > th:first-child {
+    position: absolute;
+    display: block;
+    background-color: white;
+}
+
+table.freeze-1 > tbody > tr > td:first-child {
+    position: absolute;
+    display: block;
+    background-color: white;
+}

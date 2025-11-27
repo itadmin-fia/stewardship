@@ -103,7 +103,6 @@ return mealTypesGroup
 })
 
 </script>
-
 <template>
     <Head title="Today's Meal Orders" />
 
@@ -160,30 +159,27 @@ return mealTypesGroup
                             Unsupplied
                         </h3>
                         <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4">
-                            <Table  :loading="false" :columns="4" :items_length="selected_menu_item.meal_orders.length">
+                            <Table  :loading="false" :columns="4" :items_length="selected_menu_item.meal_orders.length" :freeze_columns="1" :min_width="1050">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name" class="w-44"></TH>
-                                    <TH heading="Category" width="w-44"></TH>
-                                    <TH heading="Meal Type" width="w-44"></TH>
-                                    <TH heading="Ordered" width="w-44"></TH>
-                                    <TH heading="" width="w-32"></TH>
+                                    <TH heading="Name" class="w-64"></TH>
+                                    <TH heading="Category" class="w-44"></TH>                                    
+                                    <TH heading="Ordered" class="w-52"></TH>
+                                    <TH heading="Meal Type" class="w-44"></TH>
+                                    <TH heading="" class="w-32"></TH>
                                 </tr>
                             </template>
-
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => !o.supplied)">
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-left w-64">
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">
                                         {{ order.orderable.category?.name }}
-                                    </td>
-                                    <td class="p-2 text-left">{{ order.meal_type.name }}</td>
+                                    </td>                                    
                                     <td class="p-2 text-left">{{ formatDateTimeTZ(order.created_at) }}</td>
+                                    <td class="p-2 text-left">{{ order.meal_type.name }}</td>
                                     <td class="p-2 text-right"><button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="supply(order)" :disabled="selected_menu_item.finalized">Supply</button></td>
                                 </tr>
-                                
-
                             </Table>
                         </div>
                     </div>
@@ -196,26 +192,26 @@ return mealTypesGroup
                             Supplied
                         </h3>
                         <div v-if="selected_menu_item?.meal_orders?.length">
-                            <Table  :loading="false" :columns="4" :items_length="selected_menu_item.meal_orders.length">
+                            <Table  :loading="false" :columns="4" :items_length="selected_menu_item.meal_orders.length" :freeze_columns="1" :min_width="1050">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name"></TH>
-                                    <TH heading="Category" width="w-44"></TH>
-                                    <TH heading="Meal Type" width="w-44"></TH>
-                                    <TH heading="Supplied" width="w-44"></TH>
-                                    <TH heading="" width="w-32"></TH>
+                                    <TH heading="Name" class="w-64"></TH>
+                                    <TH heading="Category" class="w-44"></TH>                                    
+                                    <TH heading="Supplied" class="w-52"></TH>
+                                    <TH heading="Meal Type" class="w-44"></TH>
+                                    <TH heading="" class="w-32"></TH>
                                 </tr>
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => o.supplied)">
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-left w-64">
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">
                                         {{ order.orderable.category?.name }}
-                                    </td>
-                                    <td class="p-2 text-left">{{ order.meal_type.name }}</td>
+                                    </td>                                    
                                     <td class="p-2 text-left">{{ formatDateTimeTZ(order.updated_at) }}</td>
+                                    <td class="p-2 text-left">{{ order.meal_type.name }}</td>
                                     <td class="p-2 text-right"><button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unsupply(order)" :disabled="selected_menu_item.finalized">Unsupply</button></td>
                                 </tr>
                             </Table>

@@ -198,7 +198,6 @@ onMounted(() => {
 })
 
 </script>
-
 <template>
     <Head title="Daily Meal Orders" />
 
@@ -286,32 +285,34 @@ onMounted(() => {
 
 
                         <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4 grid">
-                            <Table  :loading="false" :columns="canSeePrice ? 4 : 3" :items_length="selected_menu_item.meal_orders.length">
+                            <Table  :loading="false" :columns="canSeePrice ? 4 : 3" :items_length="selected_menu_item.meal_orders.length" :freeze_columns="1" :min_width="1050">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name" class="w-44"></TH>
-                                    <TH heading="Meal Type" width="w-44"></TH>
-                                    <TH heading="Ordered" width="w-44"></TH>
-                                    <TH heading="Price" width="w-44" v-if="canSeePrice"></TH>
-                                    <TH heading="Supplied" justify="justify-end" width="w-44" v-if="!isFuture"></TH>
+                                    <TH heading="Name" class="w-64"></TH>                                    
+                                    <TH heading="Ordered" class="w-52"></TH>
+                                    <TH heading="Price" class="w-44" v-if="canSeePrice"></TH>
+                                    <TH heading="Meal Type" class="w-44"></TH>
+                                    <TH heading="Supplied" justify="justify-end" class="w-32" v-if="!isFuture"></TH>
                                 </tr>
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders">
-                                    <td class="p-2 text-left">
+                                    <td class="p-2 text-left w-64">
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
-                                    </td>
-                                    <td class="p-2 text-left">{{ order.meal_type.name }}</td>
+                                    </td>                                    
                                     <td class="p-2 text-left">{{ formatDateTimeTZ(order.created_at) }}</td>
                                     <td class="p-2 text-left" v-if="canSeePrice">{{ formatCentsToPesos(order.meal_type.price) }}</td>
+                                    <td class="p-2 text-left">{{ order.meal_type.name }}</td>
                                     <td class="p-2 text-right" v-if="!isFuture">
                                         <button class="inline-flex items-center px-4 py-2 bg-primary-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-500 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="supply(order)" :disabled="selected_menu_item.finalized" v-if="!order.supplied">Supply</button>
                                         <button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150" @click.prevent="unsupply(order)" :disabled="selected_menu_item.finalized" v-else>Unsupply</button>
                                     </td>
                                 </tr>
                                 <tr class="bg-secondary-200" v-if="canSeePrice">
+                                    <td class="p-2 text-left" style="display: none;"></td>
                                     <td class="p-2 text-left" colspan="2"></td>
                                     <td class="p-2 text-left">{{ formatCentsToPesos(totalPrice) }}</td>
+                                    <td class="p-2 text-left" colspan="1"></td>
                                     <td class="p-2 text-left" colspan="1" v-if="!isFuture"></td>
                                 </tr>
 
