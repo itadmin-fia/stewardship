@@ -32,8 +32,6 @@ class DailyMealOrderController extends Controller
             ->with('menuItem')
             ->with('mealOrders.orderable', 'mealOrders.mealType')
             ->first();        
-
-        $selectedMenuItem->mealOrders = $selectedMenuItem->mealOrders->sortBy('orderable.first_name');
         
         return Inertia::render('DailyMealOrder/Index', [
             'selected_menu_item' => $selectedMenuItem,

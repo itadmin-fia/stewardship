@@ -27,6 +27,17 @@ const form = useForm({
     calendar: !route().params.calendar || route().params.calendar == 'true' ? true : false
 });
 const today = dayjs().format('YYYY-MM-DD')
+const mealOrders = computed(() => {
+    return props.selected_menu_item.meal_orders.sort((a, b) => {
+        if (`${a.orderable.first_name} ${a.orderable.last_name}` < `${b.orderable.first_name} ${b.orderable.last_name}`) {
+            return -1;
+        }
+        if (`${a.orderable.first_name} ${a.orderable.last_name}` > `${b.orderable.first_name} ${b.orderable.last_name}`) {
+            return 1;
+        }
+        return 0;
+    })
+})
 
 const totalPrice = computed(() => props.selected_menu_item.meal_orders.reduce((total, meal) => total += meal.meal_type.price,0))
 
@@ -286,7 +297,7 @@ onMounted(() => {
                                 </tr>
                             </template>
 
-                                <tr class="border-b border-gray-200" v-for="order in selected_menu_item.meal_orders">
+                                <tr class="border-b border-gray-200" v-for="order in mealOrders">
                                     <td class="p-2 text-left">
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
