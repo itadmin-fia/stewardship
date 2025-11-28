@@ -1,22 +1,12 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
-import CreateButton from '@/Components/CreateButton.vue';
-import EditButton from '@/Components/EditButton.vue';
-import DeleteButton from '@/Components/DeleteButton.vue';
 import { Head, useForm } from '@inertiajs/vue3';
-import { Link } from '@inertiajs/vue3';
-import { computed, onMounted, ref, watch } from 'vue';
-import { router } from '@inertiajs/vue3'
-import throttle from 'lodash/throttle'
+import { computed, ref } from 'vue';
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
-import { formatDate, formatDateForUrlParameter } from '@/helpers/dates'
-import {formatCentsToPesos} from '@/helpers/currency'
-import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import dayjs from 'dayjs';
 import { formatDateTimeTZ } from '@/helpers/dates';
-import { InboxIcon, InboxArrowDownIcon, InboxStackIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
     selected_menu_item: Object,
@@ -172,9 +162,9 @@ return mealTypesGroup
                             </template>
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => !o.supplied)">
                                     <td class="p-2 text-left w-64 truncate">                                        
-                                        <InboxIcon v-if="order.meal_type.code == 'ER'" class="h-5 w-5 inline-block mr-2"/>
-                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'"><InboxArrowDownIcon class="h-5 w-5 inline-block mr-2"/></span>
-                                        <span style="color: green;" v-if="order.meal_type.code == 'H'"><InboxStackIcon stroke="green" class="h-5 w-5 inline-block mr-2"/></span>
+                                        <span v-if="order.meal_type.code == 'ER'">S</span>
+                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'">M</span>
+                                        <span style="color: green;" v-if="order.meal_type.code == 'H'">L</span>
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">
@@ -209,9 +199,9 @@ return mealTypesGroup
 
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => o.supplied)">
                                     <td class="p-2 text-left w-64">
-                                        <InboxIcon v-if="order.meal_type.code == 'ER'" class="h-5 w-5 inline-block mr-2"/>
-                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'"><InboxArrowDownIcon class="h-5 w-5 inline-block mr-2"/></span>
-                                        <span style="color: green;" v-if="order.meal_type.code == 'H'"><InboxStackIcon stroke="green" class="h-5 w-5 inline-block mr-2"/></span>
+                                        <span v-if="order.meal_type.code == 'ER'">S</span>
+                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'">M</span>
+                                        <span style="color: green;" v-if="order.meal_type.code == 'H'">L</span>
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">

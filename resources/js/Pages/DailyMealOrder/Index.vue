@@ -299,9 +299,9 @@ onMounted(() => {
 
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders">
                                     <td class="p-2 text-left w-64 truncate">                                        
-                                        <InboxIcon v-if="order.meal_type.code == 'ER'" class="h-5 w-5 inline-block mr-2"/>
-                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'"><InboxArrowDownIcon class="h-5 w-5 inline-block mr-2"/></span>
-                                        <span style="color: green;" v-if="order.meal_type.code == 'H'"><InboxStackIcon stroke="green" class="h-5 w-5 inline-block mr-2"/></span>
+                                        <span v-if="order.meal_type.code == 'ER'">S</span>
+                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'">M</span>
+                                        <span style="color: green;" v-if="order.meal_type.code == 'H'">L</span>
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>                                    
                                     <td class="p-2 text-left">{{ formatDateTimeTZ(order.created_at) }}</td>
