@@ -6,6 +6,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const ssrPort = import.meta.env.VITE_SRR_PORT || 13714;
 
 createServer((page) =>
     createInertiaApp({
@@ -21,5 +22,5 @@ createServer((page) =>
                     location: new URL(page.props.ziggy.location),
                 });
         },
-    })
+    }), ssrPort
 );

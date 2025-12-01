@@ -1,4 +1,5 @@
 @echo off
+
 setlocal
 
 REM Get the current date string
