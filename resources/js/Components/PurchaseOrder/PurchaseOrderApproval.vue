@@ -3,10 +3,8 @@ import { usePage, useForm } from '@inertiajs/vue3';
 import { ref, onBeforeMount } from 'vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import FormFooter from '@/Components/FormFooter.vue';
 import TextArea from '@/Components/TextArea.vue';
 import { formatDateTZ } from '@/helpers/dates';
-import { forEach } from 'lodash';
 
 const props = defineProps({
     purchase_order_approval: Object,

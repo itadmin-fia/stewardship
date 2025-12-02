@@ -2,22 +2,16 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import EditButton from '@/Components/EditButton.vue';
-import DeleteButton from '@/Components/DeleteButton.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { Link } from '@inertiajs/vue3';
-import { computed, onMounted, ref, watch } from 'vue';
-import { router } from '@inertiajs/vue3'
-import throttle from 'lodash/throttle'
+import { computed, onMounted, ref, watch, getCurrentInstance } from 'vue';
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
-import { formatDate, formatDateForUrlParameter } from '@/helpers/dates'
+import { formatDate } from '@/helpers/dates'
 import {formatCentsToPesos} from '@/helpers/currency'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import dayjs from 'dayjs';
 import Checkbox from '@/Components/Checkbox.vue'
 import { formatDateTimeTZ } from '@/helpers/dates';
-import { InboxIcon, InboxArrowDownIcon, InboxStackIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
     selected_menu_item: Object,
@@ -194,8 +188,17 @@ const isFuture = computed(() => {
     return  dayjs().startOf('day').unix() < dayjs(pickedDate.value).startOf('day').unix()
 })
 
+function scrollTable() {
+    var vue = getCurrentInstance();
+    var col = vue.refs.supplied;
+    if (col) {
+      col.$el.scrollIntoView({behavior: 'smooth'});
+    }
+}
+
 onMounted(() => {
-    setDays()
+    setDays();
+    scrollTable();
 })
 
 </script>
@@ -289,19 +292,21 @@ onMounted(() => {
                             <Table  :loading="false" :columns="canSeePrice ? 4 : 3" :items_length="selected_menu_item.meal_orders.length" :freeze_columns="1" :min_width="1050">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name" class="w-64"></TH>                                    
+                                    <TH heading="Name" class="w-56"></TH>                                    
                                     <TH heading="Ordered" class="w-52"></TH>
                                     <TH heading="Price" class="w-44" v-if="canSeePrice"></TH>
                                     <TH heading="Meal Type" class="w-44"></TH>
-                                    <TH heading="Supplied" justify="justify-end" class="w-32" v-if="!isFuture"></TH>
+                                    <TH heading="Supplied" justify="justify-end" class="w-32" v-if="!isFuture" ref="supplied"></TH>
                                 </tr>
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders">
-                                    <td class="p-2 text-left w-64 truncate">                                        
-                                        <span v-if="order.meal_type.code == 'ER'">S</span>
-                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'">M</span>
-                                        <span style="color: green;" v-if="order.meal_type.code == 'H'">L</span>
+                                    <td class="p-2 text-left w-56 truncate">
+                                        <b>                                  
+                                            <span v-if="order.meal_type.code == 'ER'">E</span>
+                                            <span style="color: green;" v-if="order.meal_type.code == 'R'">R</span>
+                                            <span style="color: red;" v-if="order.meal_type.code == 'H'">H</span>
+                                        </b>
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>                                    
                                     <td class="p-2 text-left">{{ formatDateTimeTZ(order.created_at) }}</td>

@@ -2,7 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, getCurrentInstance, onMounted } from 'vue';
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 import dayjs from 'dayjs';
@@ -93,6 +93,22 @@ const mealTypesGroup = props.selected_menu_item.meal_orders.reduce((carry, order
 return mealTypesGroup
 })
 
+function scrollTable() {
+    var vue = getCurrentInstance();
+    var sup = vue.refs.supply;
+    var unsup = vue.refs.unsupply;
+    if (unsup) {
+      unsup.$el.scrollIntoView({behavior: 'smooth'});
+    }
+    if (sup) {
+      sup.$el.scrollIntoView({behavior: 'smooth'});
+    }    
+}
+
+onMounted(() => {
+    scrollTable();
+})
+
 </script>
 <template>
     <Head title="Today's Meal Orders" />
@@ -149,22 +165,24 @@ return mealTypesGroup
                         <h3 class="uppercase text-xs font-bold text-primary-500 flex justify-between items-center">
                             Unsupplied
                         </h3>
-                        <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4">
+                        <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4 grid">
                             <Table  :loading="false" :columns="4" :items_length="selected_menu_item.meal_orders.length" :freeze_columns="1" :min_width="1050">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name" class="w-64"></TH>
+                                    <TH heading="Name" class="w-56"></TH>
                                     <TH heading="Category" class="w-44"></TH>                                    
                                     <TH heading="Ordered" class="w-52"></TH>
                                     <TH heading="Meal Type" class="w-44"></TH>
-                                    <TH heading="" class="w-32"></TH>
+                                    <TH heading="" class="w-32" ref="supply"></TH>
                                 </tr>
                             </template>
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => !o.supplied)">
-                                    <td class="p-2 text-left w-64 truncate">                                        
-                                        <span v-if="order.meal_type.code == 'ER'">S</span>
-                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'">M</span>
-                                        <span style="color: green;" v-if="order.meal_type.code == 'H'">L</span>
+                                    <td class="p-2 text-left w-56 truncate">                                        
+                                        <b>                                  
+                                            <span v-if="order.meal_type.code == 'ER'">E</span>
+                                            <span style="color: green;" v-if="order.meal_type.code == 'R'">R</span>
+                                            <span style="color: red;" v-if="order.meal_type.code == 'H'">H</span>
+                                        </b>
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">
@@ -185,23 +203,25 @@ return mealTypesGroup
                         <h3 class="uppercase text-xs font-bold text-primary-500 flex justify-between items-center">
                             Supplied
                         </h3>
-                        <div v-if="selected_menu_item?.meal_orders?.length">
+                        <div v-if="selected_menu_item?.meal_orders?.length" class="mt-4 grid">
                             <Table  :loading="false" :columns="4" :items_length="selected_menu_item.meal_orders.length" :freeze_columns="1" :min_width="1050">
                             <template v-slot:head>
                                 <tr class="border-b-2 border-gray-800">
-                                    <TH heading="Name" class="w-64"></TH>
+                                    <TH heading="Name" class="w-52"></TH>
                                     <TH heading="Category" class="w-44"></TH>                                    
                                     <TH heading="Supplied" class="w-52"></TH>
                                     <TH heading="Meal Type" class="w-44"></TH>
-                                    <TH heading="" class="w-32"></TH>
+                                    <TH heading="" class="w-32" ref="unsupply"></TH>
                                 </tr>
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="order in mealOrders.filter(o => o.supplied)">
-                                    <td class="p-2 text-left w-64">
-                                        <span v-if="order.meal_type.code == 'ER'">S</span>
-                                        <span style="color: blue;" v-if="order.meal_type.code == 'R'">M</span>
-                                        <span style="color: green;" v-if="order.meal_type.code == 'H'">L</span>
+                                    <td class="p-2 text-left w-52">
+                                        <b>                                  
+                                            <span v-if="order.meal_type.code == 'ER'">E</span>
+                                            <span style="color: green;" v-if="order.meal_type.code == 'R'">R</span>
+                                            <span style="color: red;" v-if="order.meal_type.code == 'H'">H</span>
+                                        </b>
                                         {{ order.orderable.first_name }} {{ order.orderable.last_name }}
                                     </td>
                                     <td class="p-2 text-left">

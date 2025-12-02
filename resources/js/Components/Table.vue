@@ -10,15 +10,10 @@ const props = defineProps({
 const freezeClass = props.freeze_columns > 0 ? props.freeze_columns.toString() : '0';
 const minWidth = props.min_width > 0 ? (props.min_width + 'px') : 'none';
 </script>
-<style scoped>
-table.force-min-width{
-    min-width: v-bind(minWidth);
-}
-</style>
 
 <template>
     <div class="overflow-x-auto">
-        <table :class="'table-fixed border-collapse w-full force-min-width freeze-' + freezeClass">
+        <table :class="'table-fixed border-collapse w-full freeze-' + freezeClass" :style="'min-width: ' + minWidth + ';'">
             <thead>
                 <slot name="head"></slot>
             </thead>
