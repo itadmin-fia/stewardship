@@ -1,4 +1,4 @@
-<script setup>
+<script setup>app.php
 import { ref, computed } from 'vue';
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Dropdown from '@/Components/Dropdown.vue';

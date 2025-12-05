@@ -117,6 +117,11 @@ return [
         ),
     ],
 
+    'xero_cid' => env('XERO_CID'),
+    'xero_secret' => env('XERO_SECRET'),
+    'xero_user' => env('XERO_USER'),
+    'xero_pw' => env('XERO_PW'),
+
     /*
     |--------------------------------------------------------------------------
     | Maintenance Mode Driver
