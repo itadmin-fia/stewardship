@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -99,17 +99,24 @@ class Menu extends Model
         foreach ($this->selectedMenuItems->filter(fn($s) => $s->finalized) as $selectedMenuItem) {
             foreach ($selectedMenuItem->mealOrders as $order) 
             {
-                $data = [
-                    ++$index,
-                    $order->orderable->first_name,
-                    $order->orderable->last_name,
-                    $order->family?->code ?? '',
-                    $order->mealType->name,
-                    ($order->mealType->price / 100),
-                    $selectedMenuItem->date->shiftTimezone('Asia/Manila')->format('m/d/Y')
-                ];
+                try
+                {
+                    $data = [
+                        ++$index,
+                        $order->orderable->first_name,
+                        $order->orderable->last_name,
+                        $order->family?->code ?? '',
+                        $order->mealType->name,
+                        ($order->mealType->price / 100),
+                        $selectedMenuItem->date->shiftTimezone('Asia/Manila')->format('m/d/Y')
+                    ];
 
-                fputcsv($file, $data);
+                    fputcsv($file, $data);
+                }
+                catch(Exception $ex)
+                {
+                    $kaboom = $ex;
+                }
             }
         }
 

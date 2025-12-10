@@ -25,10 +25,10 @@ class MenuReportController extends Controller
         
         if($request->file_type == 'csv')
         {
-            $menu->createCSV();
+            $url = $menu->createCSV();
 
             return response()->json([
-                'href' => $menu->createCSV()
+                'href' => $url
             ], 200);
         }
     }

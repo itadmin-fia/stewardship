@@ -25,7 +25,7 @@ return [
 	| or any other location as required by the application or its packages.
 	*/
 
-	'version' => '1.0.5',
+	'version' => '1.0.6',
 
     /*
     |--------------------------------------------------------------------------
@@ -119,8 +119,12 @@ return [
 
     'xero_cid' => env('XERO_CID'),
     'xero_secret' => env('XERO_SECRET'),
-    'xero_user' => env('XERO_USER'),
-    'xero_pw' => env('XERO_PW'),
+    'xero_scopes' => env('XERO_SCOPES'),
+    'xero_auth_url' => env('XERO_AUTH_URL'),
+    'xero_token_url' => env('XERO_TOKEN_URL'),
+    'xero_api_url' => env('XERO_API_URL'),
+	'xero_redirect' => env('XERO_REDIRECT'),
+	'xero_state' => env('XERO_STATE'),
 
     /*
     |--------------------------------------------------------------------------

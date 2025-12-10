@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Department;
 use App\Models\XeroAccount;
 use App\Models\Notification;
+use App\Models\XeroCredentials;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -56,6 +57,7 @@ class CacheHelper
                 case 'priorities': $cache = Category::where('type', 'priority')->select('id', 'name')->get()->toArray(); break;
                 case 'departments': $cache = Department::select('id', 'name', 'head_id', 'acting_head_id')->get()->toArray(); break;
                 case 'xeroAccounts': $cache = XeroAccount::select('id', 'name', 'department_id', 'used_budget', 'annual_budget')->get()->toArray(); break;
+                case 'xeroCreds': $cache = XeroCredentials::first(); break;
                 case 'deptHeads': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_heads();")), true); break;
                 case 'deptUsers': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_users();")), true); break;
                 case 'userNotifications': $cache = json_decode((string) json_encode(DB::select("select n.id, n.name, un.user_id from user_notifications un join notifications n ON n.id = un.notification_id")), true); break;
