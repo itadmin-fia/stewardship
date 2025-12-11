@@ -32,11 +32,16 @@ if exist "..\.env" (
     goto :eof
 )
 
+if exist "..\%zipArchiveName%" (
+    DEL "..\%zipArchiveName%"
+    echo Cleaned file "%zipArchiveName%".
+)
+
 :: Zip the renamed file
 :: Replace "C:\Program Files\7-Zip\7z.exe" with the actual path to 7z.exe if not in PATH
 "C:\Program Files\7-Zip\7z.exe" a -tzip "..\%zipArchiveName%" "..\stewardship"
 
-if exist "%zipArchiveName%" (
+if exist "..\%zipArchiveName%" (
     echo Stewardship successfully zipped into "%zipArchiveName%".
 ) else (
     echo Error: Could not create zip archive "%zipArchiveName%".
@@ -49,3 +54,5 @@ if exist ".env" (
     echo Error: Could not move .env. Exiting.
     goto :eof
 )
+
+pause
