@@ -218,6 +218,8 @@ Route::get('/admin/xero_accounts/{account}/edit', [XeroAccountController::class,
 Route::put('/admin/xero_accounts/{account}', [XeroAccountController::class, 'update'])->middleware(['auth', 'verified'])->name('xero_accounts.update');
 Route::post('/admin/xero_accounts', [XeroAccountController::class, 'store'])->middleware(['auth', 'verified'])->name('xero_accounts.store');
 Route::delete('/admin/xero_accounts/{account}', [XeroAccountController::class, 'destroy'])->middleware(['auth', 'verified'])->name('xero_accounts.destroy');
+Route::get('/admin/xero_auth_request', [XeroAccountController::class, 'xero_auth_request'])->middleware(['auth', 'verified'])->name('xero_accounts.auth');
+Route::get('/xero_auth', [XeroAccountController::class, 'xero_auth'])->middleware(['auth', 'verified'])->name('xero_accounts.xero_auth');
 
 Route::get('/admin/menu_items', [MenuItemController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_item.index');
 Route::get('/admin/menu_items/create', [MenuItemController::class, 'create'])->middleware(['auth', 'verified'])->name('menu_item.create');

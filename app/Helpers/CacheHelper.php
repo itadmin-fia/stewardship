@@ -66,16 +66,22 @@ class CacheHelper
         }
         if($update !== null)
         {
-            $update = $update->toArray();
-            $index = array_column($cache, 'id');
-            $map = array_flip($index);
-            $obj = $cache[$map[$update['id']] ?? null] ?? false;
-            if($obj !== false)
-                $cache[$map[$update['id']]] = $update;
+            if(is_array($cache))
+            {
+                $update = $update->toArray();
+                $index = array_column($cache, 'id');
+                $map = array_flip($index);
+                $obj = $cache[$map[$update['id']] ?? null] ?? false;
+                if($obj !== false)
+                    $cache[$map[$update['id']]] = $update;
+                else
+                    array_push($cache, $update);
+            }
             else
-                array_push($cache, $update);
-
-            Cache::put($key, $cache);
+            {
+                $cache = $update;
+            }   
+            Cache::put($key, $cache);         
         }
         return $cache;
     }
