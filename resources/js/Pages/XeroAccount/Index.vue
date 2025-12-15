@@ -9,7 +9,7 @@ import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import TableHead from '@/Components/TableHead.vue';
 import { ArrowPathIcon } from '@heroicons/vue/24/outline';
-import { BoltIcon } from '@heroicons/vue/24/outline';
+import { ArrowsUpDownIcon } from '@heroicons/vue/24/outline';
 import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -146,11 +146,11 @@ const sync = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center gap-4">
                 Xero Accounts
-                <div class="flex justify-right px-4">
+                <div class="flex justify-between gap-4">
                     <Link :href="route('xero_api.auth')" class="inline-flex items-center px-4 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canAuthorize">
-                        <BoltIcon class="h-5 w-5 text-white mr-1"/> Xero Authentication
+                        <ArrowsUpDownIcon class="h-5 w-5 text-white mr-1"/> Xero Authentication
                     </Link>
                     <button :type="type" class="inline-flex items-center px-4 py-2 bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150"
                     @click="sync()" v-if="canSync">
@@ -163,7 +163,7 @@ const sync = () => {
             <Breadcrumbs :breadcrumbs="breadcrumbs" />
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
-                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
+                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">
                         <Table  :loading="loading" :columns="table.columns.length" :items_length="props.accounts.data.length" :min_width="1500">
                             <template v-slot:head>
                                 <TableHead 

@@ -226,7 +226,7 @@ const canView = (permission) => {
             <!-- Page Content -->
             <main class="grid" >
                 <!-- Page Heading -->
-                <header class="bg-white shadow" v-if="$slots.header">
+                <header class="bg-white shadow overflow-x-auto grid" v-if="$slots.header">
                     <div class="py-6 px-4 sm:px-6 lg:px-8">
                         <slot name="header" />
                     </div>
