@@ -1,20 +1,23 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
-import CreateButton from '@/Components/CreateButton.vue';
 import EditButton from '@/Components/EditButton.vue';
-import DeleteButton from '@/Components/DeleteButton.vue';
 import { Head } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
-import { router } from '@inertiajs/vue3'
+import { ref } from 'vue';
+import { router, usePage } from '@inertiajs/vue3'
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import TableHead from '@/Components/TableHead.vue';
+import { ArrowPathIcon } from '@heroicons/vue/24/outline';
+import { BoltIcon } from '@heroicons/vue/24/outline';
+import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({
     accounts: Object,
     departments: Array,
 });
+
+const page = usePage();
 
 const table = ref({
     columns: [
@@ -127,6 +130,14 @@ const breadcrumbs = [
     },
 ]
 
+const admin = page.props.auth.user.admin;
+const permission = page.props.auth.user.role?.permissions?.['xero_accounts'] ?? 0;
+const canAuthorize = admin ? true : permission >= 3;
+const canSync = admin ? true : permission >= 4;
+
+const sync = () => {
+
+}
 
 </script>
 
@@ -137,6 +148,15 @@ const breadcrumbs = [
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Xero Accounts
+                <div class="flex justify-right px-4">
+                    <Link :href="route('xero_api.auth')" class="inline-flex items-center px-4 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canAuthorize">
+                        <BoltIcon class="h-5 w-5 text-white mr-1"/> Xero Authentication
+                    </Link>
+                    <button :type="type" class="inline-flex items-center px-4 py-2 bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                    @click="sync()" v-if="canSync">
+                        <ArrowPathIcon class="h-5 w-5 text-white mr-1"/> Sync Accounts
+                    </button>
+                </div>
             </h2>
         </template>
         <div>

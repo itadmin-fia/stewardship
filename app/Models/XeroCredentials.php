@@ -4,11 +4,9 @@ namespace App\Models;
 
 use DateInterval;
 use DateTime;
-use Exception;
 use App\Helpers\CacheHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Http;
 
 class XeroCredentials extends Model

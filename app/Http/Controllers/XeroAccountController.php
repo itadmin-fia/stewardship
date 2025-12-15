@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
-use Illuminate\Cache\Events\CacheHit;
 
 class XeroAccountController extends Controller
 {
@@ -143,32 +142,5 @@ class XeroAccountController extends Controller
         session()->flash('success', "Xero Account {$name} was deleted");
 
         return to_route('xero_accounts.index');
-    }
-
-    public function xero_auth_request(Request $request)
-    {
-        $xero_creds = CacheHelper::CacheObj('xeroCreds');
-
-        if(!$xero_creds->is_valid())
-            return Inertia::location($xero_creds->auth_url);
-
-        return Inertia::render('XeroAccount/Authorize', [
-            'xero_creds' => $xero_creds,
-        ]);
-    }
-
-    public function xero_auth(Request $request)
-    {
-        $ret_code = $request['code'];
-        $ret_scopes = $request['scope'];
-        $ret_state = $request['state'];
-        $xero_creds = CacheHelper::CacheObj('xeroCreds');
-
-        if($ret_scopes == $xero_creds->scopes && $ret_state == $xero_creds->state)
-        {
-            $xero_creds->get_token($ret_code);
-        }
-
-        return to_route('xero_accounts.auth');
     }
 }

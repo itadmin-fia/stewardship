@@ -2,7 +2,6 @@
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextArea from '@/Components/TextArea.vue';
-import NotificationsSelectionList from '@/Components/NotificationsSelectionList.vue'
 import { ref, nextTick } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { ChatBubbleBottomCenterIcon } from '@heroicons/vue/24/outline';

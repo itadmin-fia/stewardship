@@ -7,7 +7,6 @@ use App\Http\Controllers\CustomUserProfileController;
 use App\Http\Controllers\DailyMealOrderController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DepartmentStaffController;
-use App\Http\Controllers\EmailHtmlNotificationController;
 use App\Http\Controllers\FailedJobController;
 use App\Http\Controllers\FamilyBlockController;
 use App\Http\Controllers\FamilyController;
@@ -41,6 +40,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserMealOrderController;
 use App\Http\Controllers\UserMenuOrderController;
 use App\Http\Controllers\XeroAccountController;
+use App\Http\Controllers\XeroAPIController;
 use App\Http\Middleware\IsAdmin;
 use App\Http\Middleware\RequiresFamily;
 use App\Http\Middleware\RestrictMenuOrderToFamily;
@@ -218,8 +218,9 @@ Route::get('/admin/xero_accounts/{account}/edit', [XeroAccountController::class,
 Route::put('/admin/xero_accounts/{account}', [XeroAccountController::class, 'update'])->middleware(['auth', 'verified'])->name('xero_accounts.update');
 Route::post('/admin/xero_accounts', [XeroAccountController::class, 'store'])->middleware(['auth', 'verified'])->name('xero_accounts.store');
 Route::delete('/admin/xero_accounts/{account}', [XeroAccountController::class, 'destroy'])->middleware(['auth', 'verified'])->name('xero_accounts.destroy');
-Route::get('/admin/xero_auth_request', [XeroAccountController::class, 'xero_auth_request'])->middleware(['auth', 'verified'])->name('xero_accounts.auth');
-Route::get('/xero_auth', [XeroAccountController::class, 'xero_auth'])->middleware(['auth', 'verified'])->name('xero_accounts.xero_auth');
+Route::get('/admin/xero_auth_request', [XeroAPIController::class, 'xero_auth_request'])->middleware(['auth', 'verified'])->name('xero_api.auth');
+Route::get('/admin/xero_refresh', [XeroAPIController::class, 'xero_refresh'])->middleware(['auth', 'verified'])->name('xero_api.auth_refresh');
+Route::get('/xero_auth', [XeroAPIController::class, 'xero_auth'])->middleware(['auth', 'verified'])->name('xero_api.xero_auth');
 
 Route::get('/admin/menu_items', [MenuItemController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_item.index');
 Route::get('/admin/menu_items/create', [MenuItemController::class, 'create'])->middleware(['auth', 'verified'])->name('menu_item.create');
