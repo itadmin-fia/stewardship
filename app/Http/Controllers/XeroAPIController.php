@@ -49,4 +49,15 @@ class XeroAPIController extends Controller
 
         return $xero_creds;
     }
+
+    public function xero_api_get(string $endpoint)
+    {
+        $xero_creds = CacheHelper::CacheObj('xeroCreds');
+        $api_data = [];
+        if($xero_creds->is_valid())
+        {
+            $api_data = $xero_creds->GET($endpoint);
+        }
+        return ['api_data' => $api_data];
+    }
 }

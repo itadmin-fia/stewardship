@@ -1,11 +1,13 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { formatDateTimeTZ } from '@/helpers/dates';
 import { ArrowPathIcon } from '@heroicons/vue/24/outline';
 import axios from 'axios';
 import { ref } from 'vue';
+import Checkbox from '@/Components/Checkbox.vue';
+import InputLabel from '@/Components/InputLabel.vue';
 
 
 const props = defineProps({
@@ -21,9 +23,17 @@ const breadcrumbs = [
         label: 'Xero Authentication',
         href: ''
     },
-]
+];
 
-const loading = ref(false)
+const status = ref('');
+const loading = ref(false);
+const test = ref(false);
+var form = useForm({
+    endpoint: 'Accounts',
+});
+
+const endpoints = [{name: 'Organisation'} , {name: 'Accounts'} , {name: 'Budgets'}];
+const api_data = [];
 
 const refresh = () => {
     if(!props.xero_creds) {
@@ -37,6 +47,20 @@ const refresh = () => {
     .catch(error => {
         console.error(error)
         loading.value = false
+    })
+}
+
+const submit = () => {
+    loading.value = true;
+    axios.get(route('xero_api.get', form.endpoint)).then((response) => {
+        api_data.value = response.data;
+        loading.value = false;
+        form.reset()
+        setTimeout(() => status.value = '', 2000)
+    })
+    .catch(error => {
+        status.value = `Please correct the errors and try again`
+        loading.value = false;
     })
 }
 
@@ -63,11 +87,36 @@ const refresh = () => {
                                 <button :type="type" class="inline-flex items-center px-4 py-2 bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150"
                                 @click="refresh()">
                                     <ArrowPathIcon class="h-4 w-4 text-white mr-1"/> Refresh
-                                </button>
+                                </button><br/>
+                                <br/>
+                                <Checkbox v-model:checked="test" :label="'Test API'"></Checkbox>
                             </div>
                             <div v-else>Authentication Needed -> Redirecting...</div>
                         </div>
-                    </div> 
+                    </div>
+                    <div class="sm:px-6 lg:px-8" v-if="test">
+                        <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
+                            <form @submit.prevent="submit" class="grid gap-4">                      
+                                <InputLabel for="endpoint" value="API Endpoint" />
+                                <select
+                                    class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                    :id="'endpoint'" :name="'endpoint'" v-model="form.endpoint">
+                                    <option value="">- Select -</option>
+                                    <option :value="endpoint.name" v-for="endpoint in endpoints">{{
+                                        endpoint.name }}
+                                    </option>
+                                </select>
+                                <button :type="type" class="inline-flex items-center px-4 py-2 bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                                @click="submit()">
+                                    <ArrowPathIcon class="h-4 w-4 text-white mr-1"/> GET
+                                </button>
+                                <br/>
+                                <div>{{ status }}</div>
+                            </form>
+                            <br/>
+                            <div>{{ api_data }}</div>
+                        </div>
+                    </div>
                 </div>
                 <div id="loader-wrapper" v-if="loading">
                     <div id="loader"></div>

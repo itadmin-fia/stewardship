@@ -126,4 +126,13 @@ class XeroCredentials extends Model
         CacheHelper::CacheObj('xeroCreds', false, $this);
         return true;
     }
+
+    public function GET($endpoint)
+    {
+        $final_url = $this->api_url . $endpoint;
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $this->token        
+        ])->get($final_url);
+        return $response->json();
+    }
 }
