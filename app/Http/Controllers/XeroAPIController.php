@@ -38,7 +38,7 @@ class XeroAPIController extends Controller
             $xero_creds->get_token($ret_code);
         }
 
-        return to_route('xero_accounts.auth');
+        return to_route('xero_api.auth');
     }
 
     public function xero_refresh(Request $request)

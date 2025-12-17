@@ -8,7 +8,7 @@ import axios from 'axios';
 import { ref } from 'vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-
+import ObjectVisualizer from '@/Components/ObjectVisualizer.vue';
 
 const props = defineProps({
     xero_creds: Object
@@ -33,7 +33,7 @@ var form = useForm({
 });
 
 const endpoints = [{name: 'Organisation'} , {name: 'Accounts'} , {name: 'Budgets'}];
-const api_data = [];
+var api_data = {};
 
 const refresh = () => {
     if(!props.xero_creds) {
@@ -53,9 +53,10 @@ const refresh = () => {
 const submit = () => {
     loading.value = true;
     axios.get(route('xero_api.get', form.endpoint)).then((response) => {
-        api_data.value = response.data;
+        api_data = response.data.api_data;
+        debugger;
         loading.value = false;
-        form.reset()
+        status.value = 'SUCCESS - Fetched ' + form.endpoint + ' data from Xero!';
         setTimeout(() => status.value = '', 2000)
     })
     .catch(error => {
@@ -106,15 +107,14 @@ const submit = () => {
                                         endpoint.name }}
                                     </option>
                                 </select>
-                                <button :type="type" class="inline-flex items-center px-4 py-2 bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                                @click="submit()">
+                                <button :type="submit" class="inline-flex items-center px-4 py-2 bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150">
                                     <ArrowPathIcon class="h-4 w-4 text-white mr-1"/> GET
                                 </button>
                                 <br/>
                                 <div>{{ status }}</div>
                             </form>
                             <br/>
-                            <div>{{ api_data }}</div>
+                            <ObjectVisualizer :obj="api_data"></ObjectVisualizer>
                         </div>
                     </div>
                 </div>

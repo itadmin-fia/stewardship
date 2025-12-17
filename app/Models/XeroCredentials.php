@@ -22,6 +22,7 @@ class XeroCredentials extends Model
     public string $token_url;
     public string $api_url;
     public string $auth_url;
+    public string $tenant_id;
 
     public function __construct(array $attributes = array())
     {
@@ -36,6 +37,7 @@ class XeroCredentials extends Model
             $this->redirect = config('app.xero_redirect');
             $this->token_url = config('app.xero_token_url');
             $this->api_url = config('app.xero_api_url');
+            $this->tenant_id = config('app.xero_tenant_id');
             
             $this->auth_url = config('app.xero_auth_url');
 
@@ -50,7 +52,7 @@ class XeroCredentials extends Model
         'token',
         'refresh_token',
         'expires',
-        'refresh_expires'
+        'refresh_expires',        
     ];
 
     /**
@@ -72,7 +74,7 @@ class XeroCredentials extends Model
         $expire = new DateTime($this->expires);
         $expire->add(new DateInterval('PT1M'));
         $now = new DateTime();
-        if($this->token != null)
+        if($this->token != null && $this->tenant_id != null)
         {
             if($expire < $now)
                 $this->refresh_token();
@@ -131,7 +133,9 @@ class XeroCredentials extends Model
     {
         $final_url = $this->api_url . $endpoint;
         $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $this->token        
+            'Authorization' => 'Bearer ' . $this->token,
+            'Xero-Tenant-Id' => $this->tenant_id,
+            'Accept' => 'application/json',
         ])->get($final_url);
         return $response->json();
     }

@@ -125,6 +125,7 @@ return [
     'xero_api_url' => env('XERO_API_URL'),
 	'xero_redirect' => env('XERO_REDIRECT'),
 	'xero_state' => env('XERO_STATE'),
+    'xero_tenant_id' => env('XERO_TENANT_ID'),
 
     /*
     |--------------------------------------------------------------------------
