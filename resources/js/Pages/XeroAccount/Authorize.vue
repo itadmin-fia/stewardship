@@ -1,7 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { formatDateTimeTZ } from '@/helpers/dates';
 import { ArrowPathIcon } from '@heroicons/vue/24/outline';
 import axios from 'axios';
@@ -9,6 +9,11 @@ import { ref } from 'vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import ObjectVisualizer from '@/Components/ObjectVisualizer.vue';
+
+const page = usePage();
+const admin = page.props.auth.user.admin;
+const permission = page.props.auth.user.role?.permissions?.['xero_accounts'] ?? 0;
+const canTest = admin ? true : permission >= 4;
 
 const props = defineProps({
     xero_creds: Object
@@ -54,7 +59,6 @@ const submit = () => {
     loading.value = true;
     axios.get(route('xero_api.get', form.endpoint)).then((response) => {
         api_data = response.data.api_data;
-        debugger;
         loading.value = false;
         status.value = 'SUCCESS - Fetched ' + form.endpoint + ' data from Xero!';
         setTimeout(() => status.value = '', 2000)
@@ -90,12 +94,12 @@ const submit = () => {
                                     <ArrowPathIcon class="h-4 w-4 text-white mr-1"/> Refresh
                                 </button><br/>
                                 <br/>
-                                <Checkbox v-model:checked="test" :label="'Test API'"></Checkbox>
+                                <Checkbox v-if="canTest" v-model:checked="test" :label="'Test API'"></Checkbox>
                             </div>
                             <div v-else>Authentication Needed -> Redirecting...</div>
                         </div>
                     </div>
-                    <div class="sm:px-6 lg:px-8" v-if="test">
+                    <div class="sm:px-6 lg:px-8" v-if="test && canTest">
                         <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
                             <form @submit.prevent="submit" class="grid gap-4">                      
                                 <InputLabel for="endpoint" value="API Endpoint" />
