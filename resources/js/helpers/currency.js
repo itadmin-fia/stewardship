@@ -11,3 +11,8 @@ export const formatCentsToPesos = (amount) => {
         currency: "PHP",
     }).format(amount / 100)
 }
+
+export const isObject = (value) => {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+    // or the more rigorous check as needed
+}

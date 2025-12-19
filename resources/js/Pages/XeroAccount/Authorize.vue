@@ -5,9 +5,11 @@ import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { formatDateTimeTZ } from '@/helpers/dates';
 import { ArrowPathIcon } from '@heroicons/vue/24/outline';
 import axios from 'axios';
-import { ref } from 'vue';
+import { ref, onBeforeMount } from 'vue';
 import Checkbox from '@/Components/Checkbox.vue';
+import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import TextInput from '@/Components/TextInput.vue';
 import ObjectVisualizer from '@/Components/ObjectVisualizer.vue';
 
 const page = usePage();
@@ -35,9 +37,16 @@ const loading = ref(false);
 const test = ref(false);
 var form = useForm({
     endpoint: 'Accounts',
+    options: '?page=1&pageSize=250'
 });
 
-const endpoints = [{name: 'Organisation'} , {name: 'Accounts'} , {name: 'Budgets'}];
+const endpoints = [
+    {name: 'Accounts', options: '?page=1&pageSize=25&where=Status="ACTIVE"&order=Name'} , 
+    {name: 'Budgets', options: ''},
+    {name: 'Invoices', options: '?page=1&pageSize=25&where=Status="PAID"'}, 
+    {name: 'Organisation', options: ''}, 
+    {name: 'PurchaseOrders', options: '?page=1&pageSize=25&Status=BILLED'}
+];
 var api_data = {};
 
 const refresh = () => {
@@ -57,7 +66,7 @@ const refresh = () => {
 
 const submit = () => {
     loading.value = true;
-    axios.get(route('xero_api.get', form.endpoint)).then((response) => {
+    axios.get(route('xero_api.get', form.endpoint), { params: { options: form.options } }).then((response) => {
         api_data = response.data.api_data;
         loading.value = false;
         status.value = 'SUCCESS - Fetched ' + form.endpoint + ' data from Xero!';
@@ -68,6 +77,16 @@ const submit = () => {
         loading.value = false;
     })
 }
+
+const set_options = () =>
+{
+    var entry = endpoints.find(e => e.name === form.endpoint)
+    form.options = entry.options;
+}
+
+onBeforeMount(() => {
+    set_options();
+});
 
 </script>
 <template>
@@ -101,21 +120,36 @@ const submit = () => {
                     </div>
                     <div class="sm:px-6 lg:px-8" v-if="test && canTest">
                         <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                            <form @submit.prevent="submit" class="grid gap-4">                      
-                                <InputLabel for="endpoint" value="API Endpoint" />
-                                <select
-                                    class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                    :id="'endpoint'" :name="'endpoint'" v-model="form.endpoint">
-                                    <option value="">- Select -</option>
-                                    <option :value="endpoint.name" v-for="endpoint in endpoints">{{
-                                        endpoint.name }}
-                                    </option>
-                                </select>
-                                <button :type="submit" class="inline-flex items-center px-4 py-2 bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150">
-                                    <ArrowPathIcon class="h-4 w-4 text-white mr-1"/> GET
-                                </button>
-                                <br/>
-                                <div>{{ status }}</div>
+                            <form @submit.prevent="submit" class="gap-4 grid">     
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex-1">               
+                                        <InputLabel for="endpoint" value="API Endpoint" />
+                                        <select
+                                            class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                            :id="'endpoint'" :name="'endpoint'" v-model="form.endpoint" v-on:change="set_options">
+                                            <option value="">- Select -</option>
+                                            <option :value="endpoint.name" v-for="endpoint in endpoints">{{
+                                                endpoint.name }}
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="flex-1">              
+                                        <InputLabel for="options" value="Options" />
+
+                                        <TextInput id="options" name="options" type="text" class="mt-1 block w-full"
+                                            v-model="form.options" autofocus />
+
+                                        <InputError class="mt-2" :message="form.errors.options" />                                 
+                                    </div>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4">
+                                    <div class="flex-1">
+                                        <button :type="submit" class="inline-flex items-center px-4 py-2 bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                            <ArrowPathIcon class="h-4 w-4 text-white mr-1"/> GET
+                                        </button>
+                                    </div>
+                                    <div class="flex-1">{{ status }}</div>
+                                </div>                                
                             </form>
                             <br/>
                             <ObjectVisualizer :obj="api_data"></ObjectVisualizer>

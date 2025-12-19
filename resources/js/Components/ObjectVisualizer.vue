@@ -1,4 +1,6 @@
 <script setup>
+import { isObject } from '@/helpers/currency';
+
     const props = defineProps({
         obj: Object,
         indent: {
@@ -12,11 +14,11 @@
 </script>
 
 <template>
-    <details v-if="Object.hasOwn(obj, 'Name') || Object.hasOwn(obj, 'name')">
-        <summary :class="indent1">{{ (Object.hasOwn(obj, 'Name') ? obj['Name'] : obj['name']) }}</summary>
+    <details v-if="Object.hasOwn(obj, 'Name') || Object.hasOwn(obj, 'name') || Object.hasOwn(obj, 'PurchaseOrderNumber') || Object.hasOwn(obj, 'Description') || Object.hasOwn(obj, 'InvoiceNumber')">
+        <summary :class="indent1">{{ obj['Name'] }}{{ obj['name'] }}{{ obj['PurchaseOrderNumber'] }}{{ (!Object.hasOwn(obj, 'Name') && !Object.hasOwn(obj, 'name')) ? obj['Description'] : '' }}{{ obj['InvoiceNumber'] }}</summary>
         <!-- Content to be shown/hidden goes here -->
         <p v-for="(propt, name) in obj">
-            <details v-if="Object.prototype.hasOwnProperty.call(obj, propt)">
+            <details v-if="isObject(propt)">
                 <summary :class="indent2">{{ name }}</summary>
                 <!-- Content to be shown/hidden goes here -->
                 <ObjectVisualizer :obj="propt" :indent="props.indent + 2"/>            
@@ -30,7 +32,7 @@
         </p>
     </details>
     <p v-for="(propt, name) in obj" v-else>
-        <details v-if="Object.prototype.hasOwnProperty.call(obj, propt)">
+        <details v-if="isObject(propt)">
             <summary :class="indent1">{{ name }}</summary>
             <!-- Content to be shown/hidden goes here -->
             <ObjectVisualizer :obj="propt" :indent="props.indent + 1"/>            

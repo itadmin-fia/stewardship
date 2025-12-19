@@ -6,6 +6,13 @@
     display: none;
 }
 
+.px-12 { padding-left: 3rem; }
+.px-16 { padding-left: 4rem; }
+.px-20 { padding-left: 5rem; }
+.px-24 { padding-left: 6rem; }
+.px-28 { padding-left: 7rem; }
+.px-32 { padding-left: 8rem; }
+
 .wysiwyg-content ol:has(li[data-list="bullet"]) {
 @apply list-disc list-inside;
 }
