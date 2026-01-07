@@ -108,6 +108,7 @@ const setDays = (applyDefaults = false) => {
     students.value = form.family ? families.value.find(f => f.id == form.family_id)?.students ?? [] : []
     
     dayRows.value = []
+    const changeableDate = dayjs().format('YYYYMMDD')
     let currentDay = dayjs(props.menu.starts_at)
     let endDay = dayjs(props.menu.ends_at).add(1, 'day')
     let currentRow = 0
@@ -123,9 +124,11 @@ const setDays = (applyDefaults = false) => {
         if(([1,2,3,4,5].includes(currentDay.day()) || !props.menu.disable_weekends))
         {
             if(item) {
+                const disabled = (currentDay.format('YYYYMMDD') < changeableDate)
                 dayRows.value[currentRow].days.push({
                     date: currentDay.format('MM/DD/YYYY'),
                     day: currentDay.format('dddd'),
+                    disabled: disabled,
                     menu_item: item.menu_item,
                     description: item.description,
                     staff: staff.value.map(s => ({
