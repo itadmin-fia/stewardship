@@ -37,8 +37,32 @@ const filteredMenuItems = computed(() => {
     return Object.groupBy(props.menu_items.filter(mi => mi.catering_company_id == form.catering_company_id), ({meat}) => meat)
 })
 
+const setChangeableDate = () => {
+    if(!props.menu.restrict_order_changes)
+    {
+        return dayjs().format('YYYYMMDD')
+    } 
+    let day = dayjs().day()
+    switch (day) {
+        case 0:
+            return dayjs().add(5, 'day').format('YYYYMMDD')
+        case 1:
+            return dayjs().add(4, 'day').format('YYYYMMDD')
+        case 2:
+        case 3:
+        case 3:
+        case 4:
+        case 5:   
+        case 6: 
+            return dayjs().add(6, 'day').format('YYYYMMDD')
+        default:
+            return dayjs().add(4, 'day').format('YYYYMMDD')
+    }
+}
+
 const setDays = (applyDefaults = false) => {
     dayRows.value = []
+    const changeableDate = setChangeableDate()
     let currentDay = dayjs(props.menu.starts_at)
     let endDay = dayjs(props.menu.ends_at).add(1, 'day')
     let currentRow = 0
@@ -54,9 +78,11 @@ const setDays = (applyDefaults = false) => {
         if(([1,2,3,4,5].includes(currentDay.day()) || !props.menu.disable_weekends))
         {
             if(item) {
+                const disabled = (currentDay.format('YYYYMMDD') < changeableDate)
                 dayRows.value[currentRow].days.push({
                     date: currentDay.format('MM/DD/YYYY'),
                     day: currentDay.format('dddd'),
+                    disabled: disabled,
                     menu_item: item.menu_item,
                     description: item.description,
                     staff: props.staff?.map(s => ({
@@ -278,7 +304,7 @@ onMounted(() => {
                                                             <div v-for="staff in day.staff" >
                                                                 <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
                                                             
-                                                                    <select name="" class="text-xs w-full" id="" v-model="staff.meal_type_id">
+                                                                    <select name="" class="text-xs w-full" id="" v-model="staff.meal_type_id" :disabled="day.disabled">
                                                                         <option value="">- Select -</option>
                                                                         <option :value="null">No Meal</option>
                                                                         <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
@@ -286,7 +312,7 @@ onMounted(() => {
                                                             </div>
                                                             <div v-for="student in day.students">
                                                                 <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
-                                                                <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id">
+                                                                <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id" :disabled="day.disabled">
                                                                     <option value="">- Select -</option>
                                                                     <option :value="null">No Meal</option>
                                                                     <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
@@ -316,7 +342,7 @@ onMounted(() => {
                                                         <div v-for="staff in day.staff" >
                                                             <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
                                                         
-                                                                <select name="" class="text-xs w-full" id="" v-model="staff.meal_type_id">
+                                                                <select name="" class="text-xs w-full" id="" v-model="staff.meal_type_id" :disabled="day.disabled">
                                                                     <option value="">- Select -</option>
                                                                     <option :value="null">No Meal</option>
                                                                     <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
@@ -324,7 +350,7 @@ onMounted(() => {
                                                         </div>
                                                         <div v-for="student in day.students">
                                                             <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
-                                                            <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id">
+                                                            <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id" :disabled="day.disabled">
                                                                 <option value="">- Select -</option>
                                                                 <option :value="null">No Meal</option>
                                                                 <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>

@@ -325,8 +325,12 @@ const submit = () => {
 };
 
 const defaultSelect = () => {
-    setDays(true)
+    setDays(true);
 }
+
+onMounted(() => {
+    setDays();
+})
 </script>
 
 <template>
@@ -446,7 +450,7 @@ const defaultSelect = () => {
                                                             <div v-for="staff in day.staff" >
                                                                 <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
                                                             
-                                                                    <select name="" class="text-xs w-full" id="" v-model="staff.meal_type_id">
+                                                                    <select name="" class="text-xs w-full" id="" v-model="staff.meal_type_id" :disabled="day.disabled">
                                                                         <option value="">- Select -</option>
                                                                         <option :value="null">No Meal</option>
                                                                         <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
@@ -454,7 +458,7 @@ const defaultSelect = () => {
                                                             </div>
                                                             <div v-for="student in day.students">
                                                                 <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
-                                                                <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id">
+                                                                <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id" :disabled="day.disabled">
                                                                     <option value="">- Select -</option>
                                                                     <option :value="null">No Meal</option>
                                                                     <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
@@ -462,7 +466,7 @@ const defaultSelect = () => {
                                                             </div>
                                                             <div v-for="guest in day.guests">
                                                                 <label for="" class="text-xs text-primary-600">{{ guest.name }}</label>
-                                                                <select name="" class="text-xs w-full" id="" v-model="guest.meal_type_id">
+                                                                <select name="" class="text-xs w-full" id="" v-model="guest.meal_type_id" :disabled="day.disabled">
                                                                     <option value="">- Select -</option>
                                                                     <option :value="null">No Meal</option>
                                                                     <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
@@ -492,7 +496,7 @@ const defaultSelect = () => {
                                                         <div v-for="staff in day.staff" >
                                                             <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
                                                         
-                                                                <select name="" class="text-xs w-full" id="" v-model="staff.meal_type_id">
+                                                                <select name="" class="text-xs w-full" id="" v-model="staff.meal_type_id" :disabled="day.disabled">
                                                                     <option value="">- Select -</option>
                                                                     <option :value="null">No Meal</option>
                                                                     <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
@@ -500,7 +504,15 @@ const defaultSelect = () => {
                                                         </div>
                                                         <div v-for="student in day.students">
                                                             <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
-                                                            <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id">
+                                                            <select name="" class="text-xs w-full" id="" v-model="student.meal_type_id" :disabled="day.disabled">
+                                                                <option value="">- Select -</option>
+                                                                <option :value="null">No Meal</option>
+                                                                <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
+                                                            </select>
+                                                        </div>
+                                                        <div v-for="guest in day.guests">
+                                                            <label for="" class="text-xs text-primary-600">{{ guest.name }}</label>
+                                                            <select name="" class="text-xs w-full" id="" v-model="guest.meal_type_id" :disabled="day.disabled">
                                                                 <option value="">- Select -</option>
                                                                 <option :value="null">No Meal</option>
                                                                 <option :value="meal_type.id" v-for="meal_type in meal_types">{{ meal_type.name }} | {{ formatCentsToPesos(meal_type.price) }}</option>
