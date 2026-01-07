@@ -381,7 +381,7 @@ onMounted(() => {
                                                         </select>
                                                     </div>
                                                     <div v-for="guest in day.guests">
-                                                        <label for="" class="text-xs text-primary-600">{{ guest }}</label>
+                                                        <label for="" class="text-xs text-primary-600">{{ guest.name }}</label>
                                                         <select name="" class="text-xs w-full" id="" v-model="guest.meal_type_id" :disabled="day.disabled">
                                                             <option value="">- Select -</option>
                                                             <option :value="null">No Meal</option>
