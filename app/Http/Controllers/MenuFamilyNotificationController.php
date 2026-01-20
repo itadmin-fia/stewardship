@@ -7,6 +7,7 @@ use App\Models\Menu;
 use App\Models\CateringCompany;
 use App\Models\MenuItem;
 use App\Models\User;
+use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
@@ -19,6 +20,8 @@ class MenuFamilyNotificationController extends Controller
         SendMenuNotificationToFamilies::dispatch($menu);   
 
         request()->session()->flash('success', "Notification was sent");
+        $menu->notified_families_at = new DateTime();
+        $menu->save();
 
         return to_route('menu.index');
     }

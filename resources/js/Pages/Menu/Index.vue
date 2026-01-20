@@ -17,6 +17,7 @@ import NotifyCatererButton from '@/Components/NotifyCatererButton.vue'
 import { ArrowDownTrayIcon, PlusIcon, PaperAirplaneIcon, CreditCardIcon } from '@heroicons/vue/24/outline';
 import { formatDate } from '@/helpers/dates'
 import dayjs from 'dayjs'
+import { forEach } from 'lodash';
 
 const props = defineProps({
     menus: Object,
@@ -197,7 +198,7 @@ const show = (date) => {
                                     <td></td>
                                 </tr>
                             </template>
-
+                                
                                 <tr class="border-b border-gray-200" v-for="menu in menus.data" :key="menu.id">
                                     <td class="p-2 text-left">
                                         <Link :href="route('menu.show', menu.id)">
@@ -229,7 +230,7 @@ const show = (date) => {
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
                                             <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['menu'] ?? 0" :href="route('menu.edit', menu.id)" />
-                                            <DeleteButton :heading="`Delete Menu`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['menu'] ?? 0" :href="route('menu.destroy', menu.id)" />    
+                                            <DeleteButton :heading="`Delete Menu`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['menu'] ?? 0" :href="route('menu.destroy', menu.id)" :message="'Deleting the Menu will also delete all orders \nfor this menu and is not recommended. \n\nType <b>' + dayjs(new Date(menu.starts_at)).format('MMMM YYYY') + '</b> below to confirm deletion.'" :confirm="dayjs(new Date(menu.starts_at)).format('MMMM YYYY')" />    
                                         </span>
                                     </td>
                                 </tr>

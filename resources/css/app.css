@@ -140,3 +140,7 @@ td.truncate {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.multiline-text {
+  white-space: pre-line; /* Renders newlines as line breaks */
+}

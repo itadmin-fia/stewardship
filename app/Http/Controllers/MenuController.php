@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 class MenuController extends Controller
 {
@@ -24,6 +25,9 @@ class MenuController extends Controller
     {
         $sort = $request->input('sort', 'starts_at');
         $sort_direction = $request->input('sort_direction', 'desc');
+
+        $user = Auth::User();
+        $view_all = $user->admin ? true : $user->role->permissions['menu'] > 3;
         
         $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
             ->when($request->filled('catering_company'), fn($q) => $q->where('catering_company_id', $request->catering_company))

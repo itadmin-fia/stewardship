@@ -2,7 +2,8 @@
     import { ref } from 'vue';
     import { useForm } from '@inertiajs/vue3';
     import Modal from '@/Components/Modal.vue';
-import { TrashIcon } from '@heroicons/vue/24/outline';
+    import { TrashIcon } from '@heroicons/vue/24/outline';
+import TextInput from './TextInput.vue';
 
     const props = defineProps({
         heading: String,
@@ -10,28 +11,41 @@ import { TrashIcon } from '@heroicons/vue/24/outline';
         permission: Number,
         admin: Boolean,
         block: Boolean = false,
+        confirm: String,
+        message: String
     });
 
-    const canDelete = props.block ? false : props.admin ? true : props.permission >= 4
+    const dconfirm = props.confirm != undefined ? props.confirm : '';
+    const showMessage = props.message != undefined ? props.message : 'Are you sure you want to delete this?';
+    const canDelete = props.block ? false : props.admin ? true : props.permission >= 4;
 
     const modal = ref(null)
 
-    const form = useForm({});
+    const form = useForm({
+        confirm: ''
+    });
     let status = ref('')
     const submit = () => {
-        if(props.href !== undefined)
+        if(form.confirm == dconfirm)
         {
-            form.delete(props.href, {
-                onSuccess: () => {
-                    if(modal.value)
-                    {
-                        modal.value.toggleModal()
+            if(props.href !== undefined)
+            {
+                form.delete(props.href, {
+                    onSuccess: () => {
+                        if(modal.value)
+                        {
+                            modal.value.toggleModal()
+                        }
+                    },
+                    onError: () => {
+                        status.value = `Please correct the errors and try again`
                     }
-                },
-                onError: () => {
-                    status.value = `Please correct the errors and try again`
-                }
-            });
+                });
+            }
+        }
+        else
+        {
+            status.value = 'Please enter ' + props.confirm + ' to double-confirm deletion. \n\n<b><p style="color:red">This action cannot be undone!</p></b>'
         }
     };
 </script> 
@@ -46,7 +60,15 @@ import { TrashIcon } from '@heroicons/vue/24/outline';
         </template>
         
         <form @submit.prevent="submit">
-            <p>Are you sure you want to delete this?</p>
+            <p class="multiline-text text-left" v-html="showMessage"></p>
+            <TextInput
+                id="confirm"
+                name="confirm"
+                type="text"
+                class="mt-1 block w-full"
+                v-model="form.confirm"
+                v-if="dconfirm != ''"
+            />
         </form>
 
         <template v-slot:submit_button>

@@ -54,8 +54,7 @@ defineExpose({
                     >Close</button>
                     <slot name="submit_button"></slot>
                 </div>
-                <div v-if="message" class="text-sm text-gray-900 text-center mt-4">
-                    {{ message }}
+                <div v-if="message" class="text-sm text-gray-900 text-center mt-4 multiline-text" v-html="message">
                 </div>
             </footer>
     </dialog>
