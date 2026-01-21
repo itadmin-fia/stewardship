@@ -6,7 +6,10 @@ import { Link } from '@inertiajs/vue3';
         href: String,
         permission: Number,
         admin: Boolean,
-        block: Boolean = false,
+        block: {
+            type: Boolean,
+            default: false
+        }
     });
 
     const canEdit = props.block ? false : props.admin ? true : props.permission >= 2

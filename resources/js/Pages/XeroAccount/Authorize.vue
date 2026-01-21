@@ -42,7 +42,7 @@ var form = useForm({
 
 const endpoints = [
     {name: 'Accounts', options: '?page=1&pageSize=25&where=Status="ACTIVE"&order=Name'} , 
-    {name: 'Budgets', options: ''},
+    {name: 'Budgets', options: '/940f0a1e-3247-4197-911a-041cbcac590a'},
     {name: 'Invoices', options: '?page=1&pageSize=25&where=Status="PAID"'}, 
     {name: 'Organisation', options: ''}, 
     {name: 'PurchaseOrders', options: '?page=1&pageSize=25&Status=BILLED'}

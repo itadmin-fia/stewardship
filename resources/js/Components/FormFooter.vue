@@ -2,15 +2,17 @@
 import { Link } from '@inertiajs/vue3';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 
-defineProps({
+const props = defineProps({
     processing: Boolean,
     status: String,
     errors: Object,
     cancel_href: String,
     primary_label: String,
-    show_cancel: Boolean = true,
+    show_cancel: {
+        type: Boolean,
+        default: true
+    }
 });
-
 
 </script>
 

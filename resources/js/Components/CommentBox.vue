@@ -11,7 +11,10 @@ import { formatDateTimeTZ } from '@/helpers/dates';
     const props = defineProps({
         permission: Number,
         admin: Boolean,
-        block: Boolean = false,
+        block: {
+            type: Boolean,
+            default: false
+        },
         object_type: String,
         object_id: Number,
         comments: Object,

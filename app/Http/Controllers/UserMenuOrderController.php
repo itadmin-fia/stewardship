@@ -10,6 +10,7 @@ use App\Models\MenuOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use DateTime;
 
 class UserMenuOrderController extends Controller
 {
@@ -17,10 +18,15 @@ class UserMenuOrderController extends Controller
     {
         $sort = $request->input('sort', 'menus.starts_at');
         $sort_direction = $request->input('sort_direction', 'desc');
+
+        $user = Auth::User();
+        $view_all = $user->admin ? true : $user->role->permissions['menu'] > 3;
+        $date = new DateTime("1950-01-01 00:00:00");
         
         $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
             ->leftJoin('menu_orders', fn($join) => $join->on('menu_orders.menu_id', 'menus.id')->where('menu_orders.family_id', Auth::user()->family_id))
             ->when($request->filled('catering_company'), fn($q) => $q->where('catering_company_id', $request->catering_company))
+            ->when($view_all === false, fn($q) => $q->where('menus.notified_families_at', '>=', $date))
             ->select(
                 'menus.id', 
                 'menu_orders.id as menu_order_id', 

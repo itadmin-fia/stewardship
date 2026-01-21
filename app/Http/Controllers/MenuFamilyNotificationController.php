@@ -17,9 +17,17 @@ class MenuFamilyNotificationController extends Controller
 {
     public function __invoke(Menu $menu)
     {        
-        SendMenuNotificationToFamilies::dispatch($menu);   
-
-        request()->session()->flash('success', "Notification was sent");
+        $isProd = app()->environment('production');
+        if($isProd)
+        {
+            SendMenuNotificationToFamilies::dispatch($menu);   
+            request()->session()->flash('success', "Notification was sent");
+        }
+        else
+        {
+            request()->session()->flash('success', "Email skipped in DEV Environment");
+        }
+        
         $menu->notified_families_at = new DateTime();
         $menu->save();
 

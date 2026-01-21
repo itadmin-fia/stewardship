@@ -9,7 +9,10 @@ import { formatDateTZ } from '@/helpers/dates';
 const props = defineProps({
     purchase_order_approval: Object,
     statuses: Array,
-    allowEdit: Boolean = false,
+    allowEdit: {
+        type: Boolean,
+        default: false
+    }
 });
 
 const page = usePage();

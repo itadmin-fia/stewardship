@@ -10,7 +10,10 @@ import TextInput from './TextInput.vue';
         href: String,
         permission: Number,
         admin: Boolean,
-        block: Boolean = false,
+        block: {
+            type: Boolean,
+            default: false
+        },
         confirm: String,
         message: String
     });

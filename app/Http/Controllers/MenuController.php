@@ -6,10 +6,9 @@ use App\Models\Menu;
 use App\Models\CateringCompany;
 use App\Models\MenuItem;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
+use DateTime;
 
 class MenuController extends Controller
 {
@@ -28,9 +27,11 @@ class MenuController extends Controller
 
         $user = Auth::User();
         $view_all = $user->admin ? true : $user->role->permissions['menu'] > 3;
+        $date = new DateTime("1950-01-01 00:00:00");
         
         $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')
             ->when($request->filled('catering_company'), fn($q) => $q->where('catering_company_id', $request->catering_company))
+            ->when($view_all === false, fn($q) => $q->where('menus.notified_families_at', '>=', $date))
             ->select('menus.id', 'menus.starts_at', 'menus.ends_at', 'menus.notified_families_at', 'menus.catering_company_id', 'catering_companies.name as catering_company_name', 'catering_companies.slug as catering_company_slug')
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
