@@ -3,7 +3,7 @@
     import { useForm } from '@inertiajs/vue3';
     import Modal from '@/Components/Modal.vue';
     import { TrashIcon } from '@heroicons/vue/24/outline';
-import TextInput from './TextInput.vue';
+    import TextInput from './TextInput.vue';
 
     const props = defineProps({
         heading: String,

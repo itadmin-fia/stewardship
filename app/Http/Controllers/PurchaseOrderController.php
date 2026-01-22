@@ -219,6 +219,39 @@ class PurchaseOrderController extends Controller
         return to_route('purchase_order.index', ['page' => $page]);
     }
 
+        /**
+     * Update the specified resource in storage.
+     */
+    public function complete(Request $request, PurchaseOrder $purchase_order)
+    {
+        $page = session('currentPage');
+        
+        $this->complete_purchase_order($request, $purchase_order);
+
+        return to_route('purchase_order.index', ['page' => $page]);
+    }
+
+    private function complete_purchase_order(Request $request, PurchaseOrder $purchase_order)
+    {
+        $complete_id = CacheHelper::CacheFindObj('statuses', 'name', 'Complete')['id'];
+
+        //Create Bill in Xero
+        //Sync Budget to Xero
+        //Get Budget Spent Xero
+        //Update Budget Spent
+
+        $purchase_order->update([
+            'status_id' => $complete_id
+        ]);
+
+        foreach($purchase_order->details as $det)
+        {
+            $det->update([
+                'status_id' => $complete_id
+            ]);
+        }
+    }
+
     /**
      * Upsert a purchase order object from the $request, create if $purchase_order is null and assign else update if $purchase_order is passed.
      */

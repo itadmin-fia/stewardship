@@ -42,10 +42,11 @@ var form = useForm({
 
 const endpoints = [
     {name: 'Accounts', options: '?page=1&pageSize=25&where=Status="ACTIVE"&order=Name'} , 
-    {name: 'Budgets', options: '/940f0a1e-3247-4197-911a-041cbcac590a'},
+    {name: 'Budgets', options: '/940f0a1e-3247-4197-911a-041cbcac590a?DateFrom=2025-07-01&DateTo=2026-06-30'},
     {name: 'Invoices', options: '?page=1&pageSize=25&where=Status="PAID"'}, 
     {name: 'Organisation', options: ''}, 
-    {name: 'PurchaseOrders', options: '?page=1&pageSize=25&Status=BILLED'}
+    {name: 'PurchaseOrders', options: '?page=1&pageSize=25&Status=BILLED'},
+    {name: 'Reports', options: '/TrialBalance'}
 ];
 var api_data = {};
 

@@ -10,6 +10,7 @@ import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import TableHead from '@/Components/TableHead.vue';
 import { formatDateTZ } from '@/helpers/dates';
+import CompleteButton from '@/Components/CompleteButton.vue';
 
 const props = defineProps({
     purchase_orders: Object,
@@ -220,7 +221,8 @@ const breadcrumbs = [
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
                                             <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name === 'Complete'" :href="route('purchase_order.edit', purchase_order.id)" />
-                                            <DeleteButton :heading="`Delete ${purchase_order.description}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name === 'Complete'" :href="route('purchase_order.destroy', purchase_order.id)" />    
+                                            <DeleteButton :heading="`Delete ${purchase_order.description}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name === 'Complete' || purchase_order.status.name === 'Delivered'" :href="route('purchase_order.destroy', purchase_order.id)" />
+                                            <CompleteButton :heading="`Complete Purchase Order ${purchase_order.id}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name !== 'Delivered'" :href="route('purchase_order.complete', purchase_order.id)" />  
                                         </span>
                                     </td>
                                 </tr>
