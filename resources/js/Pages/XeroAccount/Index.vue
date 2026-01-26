@@ -96,7 +96,9 @@ const table = ref({
     }
 })
 
-const loading = ref(false)
+const status = ref('');
+const progressText = ref('');
+const loading = ref(false);
 const refreshList = () => {
     loading.value = true
     router.get(route('xero_accounts.index'), { 
@@ -135,8 +137,71 @@ const permission = page.props.auth.user.role?.permissions?.['xero_accounts'] ?? 
 const canAuthorize = admin ? true : permission >= 3;
 const canSync = admin ? true : permission >= 4;
 
-const sync = () => {
+const endpoints = [
+    {name: 'Accounts', options: '?page=1&pageSize=25&where=Status="ACTIVE"&order=Name'} , 
+    {name: 'Budgets', options: '/940f0a1e-3247-4197-911a-041cbcac590a?DateFrom=2025-07-01&DateTo=2026-06-30'},
+    {name: 'Invoices', options: '?page=1&pageSize=25&where=Status="PAID"'}, 
+    {name: 'Organisation', options: ''}, 
+    {name: 'PurchaseOrders', options: '?page=1&pageSize=25&Status=BILLED'},
+    {name: 'Reports', options: '/TrialBalance'}
+];
+var budget_data = {};
+var balance_data = {};
 
+const sync_xero_accounts = () => {
+    var endpoint = endpoints.find(e => e.name == 'Budgets');    
+
+    loading.value = true;
+    progressText.value = 'Fetching Budget Data from Xero...';
+    axios.get(route('xero_api.get', endpoint.name), { params: { options: endpoint.options } }).then((response) => {
+        budget_data = response.data.api_data;
+        get_balance_data();
+    })
+    .catch(error => {
+        status.value = `Please correct the errors and try again`
+    })
+}
+
+const get_balance_data = () => {
+    var endpoint = endpoints.find(e => e.name == 'Reports');    
+
+    progressText.value = 'Fetching Balance Data from Xero...';
+    axios.get(route('xero_api.get', endpoint.name), { params: { options: endpoint.options } }).then((response) => {
+        balance_data = response.data.api_data;
+        
+        setTimeout(() => status.value = '', 2000)
+        process_sync();
+    })
+    .catch(error => {
+        status.value = `Please correct the errors and try again`
+    }) 
+}
+
+const process_sync = () => {
+    var total = props.accounts.data.length.toString();
+    var idx = 0;
+    debugger;
+    props.accounts.data.forEach((account) => {
+        idx++;
+        progressText.value = 'Syncing ' + account.name + ' ' + idx.toString() + ' of ' + total + '.';
+        var budget = budget_data.Budgets[0].BudgetLines.find(bgt => bgt.AccountCode == account.code);
+        var expenses =  balance_data.Reports[0].Rows.find(r => r.Title == "Expenses");
+        var balance = expenses.Rows.find(exp => exp.Cells[0].Value.includes(account.code))
+        if(budget != undefined)
+        {
+            var annual = 0;
+            budget.BudgetBalances.forEach((line) => {
+                annual += line.Amount;
+            });
+            account.annual_budget = annual;
+        }
+        if(balance != undefined)
+        {
+            account.used_budget = balance.Cells[3].Value;
+            account.name = balance.Cells[0].Value.replace('(' + account.code + ')' , '');
+        }
+    });
+    loading.value = false;
 }
 
 </script>
@@ -153,7 +218,7 @@ const sync = () => {
                         <ArrowsUpDownIcon class="h-5 w-5 text-white mr-1"/> Xero Authentication
                     </Link>
                     <button :type="type" class="inline-flex items-center px-4 py-2 bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                    @click="sync()" v-if="canSync">
+                    @click="sync_xero_accounts()" v-if="canSync">
                         <ArrowPathIcon class="h-5 w-5 text-white mr-1"/> Sync Accounts
                     </button>
                 </div>
@@ -161,38 +226,46 @@ const sync = () => {
         </template>
         <div>
             <Breadcrumbs :breadcrumbs="breadcrumbs" />
-            <div class="py-4">
-                <div class="sm:px-6 lg:px-8">
-                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">
-                        <Table  :loading="loading" :columns="table.columns.length" :items_length="props.accounts.data.length" :min_width="1500">
-                            <template v-slot:head>
-                                <TableHead 
-                                :table="table" 
-                                @refresh="refreshList"
-                                />
-                            </template>
+            <div class="container">
+                <div class="py-4">
+                    <div class="sm:px-6 lg:px-8">
+                        <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">
+                            <Table  :loading="loading" :columns="table.columns.length" :items_length="props.accounts.data.length" :min_width="1500">
+                                <template v-slot:head>
+                                    <TableHead 
+                                    :table="table" 
+                                    @refresh="refreshList"
+                                    />
+                                </template>
 
-                                <tr class="border-b border-gray-200" v-for="xero_account in accounts.data" :key="xero_account.id">
-                                    <td class="p-2 text-left">
-                                            {{ xero_account.code }}
-                                    </td>
-                                    <td class="p-2 text-left">
-                                            {{ xero_account.name }}
-                                    </td>                                    
-                                    <td class="p-2 text-left">
-                                            {{ xero_account.department.name }}
-                                    </td>
-                                    <td class="p-2 text-left">
-                                            {{ xero_account.used_budget }}
-                                    </td>
-                                    <td class="p-2 text-left">
-                                            {{ xero_account.annual_budget }}
-                                    </td>
-                                </tr>
-
-                        </Table>
-                        <PaginationLinks :pagination="accounts" />
+                                    <tr class="border-b border-gray-200" v-for="xero_account in accounts.data" :key="xero_account.id">
+                                        <td class="p-2 text-left">
+                                                {{ xero_account.code }}
+                                        </td>
+                                        <td class="p-2 text-left">
+                                                {{ xero_account.name }}
+                                        </td>                                    
+                                        <td class="p-2 text-left">
+                                                {{ xero_account.department.name }}
+                                        </td>
+                                        <td class="p-2 text-left">
+                                                {{ xero_account.used_budget }}
+                                        </td>
+                                        <td class="p-2 text-left">
+                                                {{ xero_account.annual_budget }}
+                                        </td>
+                                    </tr>
+                            </Table>
+                            <div class="flex flex-col md:flex-row gap-4">
+                                <div class="flex-1">{{ status }}</div>
+                            </div>                
+                            <PaginationLinks :pagination="accounts" />
+                        </div>
                     </div>
+                </div>
+                <div id="loader-wrapper" v-if="loading">
+                    <div id="loader" style="top:10%;"></div>
+                    <div id="progress" style="top:11%;text-align:center;display:block;position:relative;font-size: 40px;color:white">{{ progressText }}</div>
                 </div>
             </div>
         </div>
