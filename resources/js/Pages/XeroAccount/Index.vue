@@ -180,7 +180,6 @@ const get_balance_data = () => {
 const process_sync = () => {
     var total = props.accounts.data.length.toString();
     var idx = 0;
-    debugger;
     props.accounts.data.forEach((account) => {
         idx++;
         progressText.value = 'Syncing ' + account.name + ' ' + idx.toString() + ' of ' + total + '.';
