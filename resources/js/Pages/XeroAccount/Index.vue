@@ -4,13 +4,12 @@ import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import EditButton from '@/Components/EditButton.vue';
 import { Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { router, usePage } from '@inertiajs/vue3'
+import { router, usePage, Link } from '@inertiajs/vue3'
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import TableHead from '@/Components/TableHead.vue';
 import { ArrowPathIcon } from '@heroicons/vue/24/outline';
 import { ArrowsUpDownIcon } from '@heroicons/vue/24/outline';
-import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({
     accounts: Object,
@@ -200,6 +199,10 @@ const process_sync = () => {
             account.used_budget = balance.Cells[3].Value;
             account.name = balance.Cells[0].Value.replace('(' + account.code + ')' , '');
         }
+        axios.put(route('xero_accounts.update', account.id), { data: { code: account.code, name: account.name, department_id: account.department_id, annual_budget: account.annual_budget, used_budget: account.used_budget } })
+        .catch(error => {
+            status.value = `Error encountered updating budget for ` + account.name;
+        }) 
     });
     loading.value = false;
 }

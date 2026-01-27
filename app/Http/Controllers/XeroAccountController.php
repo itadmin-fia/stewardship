@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use App\Models\XeroAccount;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
+use Illuminate\Support\Carbon;
 
 class XeroAccountController extends Controller
 {
     public function __construct()
     {
-        $this->authorizeResource(Category::class, 'xero_accounts');
+        $this->authorizeResource(XeroAccount::class, 'xero_accounts');
     }
     
     /**
@@ -63,6 +63,8 @@ class XeroAccountController extends Controller
             'annual_budget' => 'required|numeric|min:1|max:9223372036854775807',
             'used_budget' => 'required|numeric|min:0|max:9223372036854775807',
         ]);
+
+        $date = Carbon::now();
         
         XeroAccount::create([
             'code' => $request->code,
@@ -70,8 +72,10 @@ class XeroAccountController extends Controller
             'department_id' => $request->department_id,
             'annual_budget' => $request->annual_budget,
             'used_budget' => $request->used_budget,
-        ]);
-        
+            'created_at' => $date,
+            'updated_at' => $date
+        ]);      
+
         return to_route('xero_accounts.create');
     }
 
@@ -118,6 +122,7 @@ class XeroAccountController extends Controller
             'annual_budget' => 'required|numeric|min:1|max:9223372036854775807',
             'used_budget' => 'required|numeric|min:0|max:9223372036854775807',
         ]);
+        $date = Carbon::now();
         
         $account->update([
             'code' => $request->code,
@@ -125,6 +130,7 @@ class XeroAccountController extends Controller
             'department_id' => $request->department_id,
             'annual_budget' => $request->annual_budget,
             'used_budget' => $request->used_budget,
+            'updated_date' => $date
         ]);
 
         return to_route('xero_accounts.index');

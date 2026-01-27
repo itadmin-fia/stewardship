@@ -6,12 +6,13 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
+use App\Models\XeroCredentials;
 
 class XeroAPIController extends Controller
 {
     public function __construct()
     {
-        $this->authorizeResource(Category::class, 'xero_accounts');
+        $this->authorizeResource(XeroCredentials::class, 'xero_accounts');
     }
 
     public function xero_auth_request(Request $request)
