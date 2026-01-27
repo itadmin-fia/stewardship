@@ -180,6 +180,7 @@ const get_balance_data = () => {
 const process_sync = () => {
     var total = props.accounts.data.length.toString();
     var idx = 0;
+    debugger;
     props.accounts.data.forEach((account) => {
         idx++;
         progressText.value = 'Syncing ' + account.name + ' ' + idx.toString() + ' of ' + total + '.';
@@ -188,7 +189,7 @@ const process_sync = () => {
         var balance = expenses.Rows.find(exp => exp.Cells[0].Value.includes(account.code))
         if(budget != undefined)
         {
-            var annual = 0;
+            var annual = 0.00;
             budget.BudgetBalances.forEach((line) => {
                 annual += line.Amount;
             });
@@ -247,11 +248,11 @@ const process_sync = () => {
                                         <td class="p-2 text-left">
                                                 {{ xero_account.department.name }}
                                         </td>
-                                        <td class="p-2 text-left">
-                                                {{ xero_account.used_budget }}
+                                        <td class="p-2 text-right">
+                                                {{ $format.php(xero_account.used_budget) }}
                                         </td>
-                                        <td class="p-2 text-left">
-                                                {{ xero_account.annual_budget }}
+                                        <td class="p-2 text-right">
+                                                {{ $format.php(xero_account.annual_budget) }}
                                         </td>
                                     </tr>
                             </Table>
