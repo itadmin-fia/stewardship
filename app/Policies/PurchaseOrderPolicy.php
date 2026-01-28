@@ -15,9 +15,7 @@ class PurchaseOrderPolicy
     {
         if ($user->admin) {
             return true;
-        }
-        
-        //info('Permissions: ' + $user->role->permissions.join(","));
+        }     
     
         return null;
     }

@@ -257,6 +257,11 @@ const process_sync = () => {
                                         <td class="p-2 text-right">
                                                 {{ $format.php(xero_account.annual_budget) }}
                                         </td>
+                                        <td class="p-2 text-right ">
+                                            <span class="flex gap-2 items-center justify-end">
+                                                <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['xero_accounts'] ?? 0" :href="route('xero_accounts.edit', xero_account.id)" />
+                                            </span>
+                                        </td>
                                     </tr>
                             </Table>
                             <div class="flex flex-col md:flex-row gap-4">
