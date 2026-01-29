@@ -98,9 +98,11 @@ const table = ref({
 const status = ref('');
 const progressText = ref('');
 const loading = ref(false);
+const sync_total = ref(0);
+const sync_progress = ref(0);
 const refreshList = () => {
     loading.value = true
-    router.get(route('xero_accounts.index'), { 
+    router.get(route('xero_account.index'), { 
         only: ['accounts'],
         code: table.value.filters.code, 
         name: table.value.filters.name, 
@@ -132,7 +134,7 @@ const breadcrumbs = [
 ]
 
 const admin = page.props.auth.user.admin;
-const permission = page.props.auth.user.role?.permissions?.['xero_accounts'] ?? 0;
+const permission = page.props.auth.user.role?.permissions?.['xero_account'] ?? 0;
 const canAuthorize = admin ? true : permission >= 3;
 const canSync = admin ? true : permission >= 4;
 
@@ -169,6 +171,8 @@ const get_balance_data = () => {
         balance_data = response.data.api_data;
         
         setTimeout(() => status.value = '', 2000)
+        sync_total.value = props.accounts.data.length;
+        sync_progress.value = 0;
         process_sync();
     })
     .catch(error => {
@@ -176,13 +180,20 @@ const get_balance_data = () => {
     }) 
 }
 
+const update_progress = ($name) => {
+    sync_progress.value = sync_progress.value + 1;
+    progressText.value = 'Syncing ' + $name + ' ' + sync_progress.value.toString() + ' of ' + sync_total.value.toString() + '.';
+    if(sync_progress.value == sync_total.value)
+    {
+        loading.value = false;
+    }
+}
+
 const process_sync = () => {
-    var total = props.accounts.data.length.toString();
+    var total = sync_total.toString();
     var idx = 0;
     debugger;
     props.accounts.data.forEach((account) => {
-        idx++;
-        progressText.value = 'Syncing ' + account.name + ' ' + idx.toString() + ' of ' + total + '.';
         var budget = budget_data.Budgets[0].BudgetLines.find(bgt => bgt.AccountCode == account.code);
         var expenses =  balance_data.Reports[0].Rows.find(r => r.Title == "Expenses");
         var balance = expenses.Rows.find(exp => exp.Cells[0].Value.includes(account.code))
@@ -199,12 +210,18 @@ const process_sync = () => {
             account.used_budget = balance.Cells[3].Value;
             account.name = balance.Cells[0].Value.replace('(' + account.code + ')' , '');
         }
-        axios.put(route('xero_accounts.update', account.id), { data: { code: account.code, name: account.name, department_id: account.department_id, annual_budget: account.annual_budget, used_budget: account.used_budget } })
+        if(sync_progress.value == 0)
+        {
+            update_progress(account.name);
+        }
+        axios.put(route('xero_account.update', account.id), { code: account.code.toString(), name: account.name, department_id: account.department_id, annual_budget: account.annual_budget, used_budget: account.used_budget } )
+        .then((response) => {
+            update_progress(account.name);
+        })
         .catch(error => {
             status.value = `Error encountered updating budget for ` + account.name;
         }) 
-    });
-    loading.value = false;
+    });    
 }
 
 </script>
@@ -259,7 +276,7 @@ const process_sync = () => {
                                         </td>
                                         <td class="p-2 text-right ">
                                             <span class="flex gap-2 items-center justify-end">
-                                                <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['xero_accounts'] ?? 0" :href="route('xero_accounts.edit', xero_account.id)" />
+                                                <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['xero_account'] ?? 0" :href="route('xero_account.edit', xero_account.id)" />
                                             </span>
                                         </td>
                                     </tr>

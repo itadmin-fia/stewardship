@@ -12,7 +12,7 @@ class XeroAPIController extends Controller
 {
     public function __construct()
     {
-        $this->authorizeResource(XeroCredentials::class, 'xero_accounts');
+        $this->authorizeResource(XeroCredentials::class, 'xero_account');
     }
 
     public function xero_auth_request(Request $request)

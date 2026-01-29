@@ -25,7 +25,7 @@ class XeroAccountPolicy
      */
     public function viewAny(User $user): bool
     {
-        return ($user->role->permissions['xero_accounts'] ?? 0) >= 1;
+        return ($user->role->permissions['xero_account'] ?? 0) >= 1;
     }
 
     /**
@@ -33,7 +33,7 @@ class XeroAccountPolicy
      */
     public function view(User $user, XeroAccount $xeroAccount): bool
     {
-        return ($user->role->permissions['xero_accounts'] ?? 0) >= 1;
+        return ($user->role->permissions['xero_account'] ?? 0) >= 1;
     }
 
     /**
@@ -41,7 +41,7 @@ class XeroAccountPolicy
      */
     public function create(User $user): bool
     {
-        return ($user->role->permissions['xero_accounts'] ?? 0) >= 3;
+        return ($user->role->permissions['xero_account'] ?? 0) >= 3;
     }
 
     /**
@@ -49,7 +49,7 @@ class XeroAccountPolicy
      */
     public function update(User $user, XeroAccount $xeroAccount): bool
     {
-        return ($user->role->permissions['xero_accounts'] ?? 0) >= 2;
+        return ($user->role->permissions['xero_account'] ?? 0) >= 2;
     }
 
     /**
@@ -57,7 +57,7 @@ class XeroAccountPolicy
      */
     public function delete(User $user, XeroAccount $xeroAccount): bool
     {
-        return ($user->role->permissions['xero_accounts'] ?? 0) >= 4;
+        return ($user->role->permissions['xero_account'] ?? 0) >= 4;
     }
 
     /**
@@ -65,7 +65,7 @@ class XeroAccountPolicy
      */
     public function restore(User $user, XeroAccount $xeroAccount): bool
     {
-        return ($user->role->permissions['xero_accounts'] ?? 0) >= 3;
+        return ($user->role->permissions['xero_account'] ?? 0) >= 3;
     }
 
     /**
@@ -73,6 +73,6 @@ class XeroAccountPolicy
      */
     public function forceDelete(User $user, XeroAccount $xeroAccount): bool
     {
-        return ($user->role->permissions['xero_accounts'] ?? 0) >= 4;
+        return ($user->role->permissions['xero_account'] ?? 0) >= 4;
     }
 }

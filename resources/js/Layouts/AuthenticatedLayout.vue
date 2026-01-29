@@ -169,10 +169,10 @@ const adminNavigation = [
         type: 'expandable',
         heading: 'Administration',
         active: route().current('family.*') || route().current('guardian.*') || route().current('student.*') || route().current('staff.*') || route().current('guest.*') || 
-            route().current('user.*') || route().current('role.*') || route().current('category.*') || route().current('department.*') || route().current('xero_accounts.*'),
+            route().current('user.*') || route().current('role.*') || route().current('category.*') || route().current('department.*') || route().current('xero_account.*'),
         show: canView(permissions.value?.family) || canView(permissions.value?.guardian) || canView(permissions.value?.staff) || canView(permissions.value?.student) || 
             canView(permissions.value?.guest) || canView(permissions.value?.user) || canView(permissions.value?.role) || canView(permissions.value?.category) || 
-            canView(permissions.value?.department) || canView(permissions.value?.xero_accounts),
+            canView(permissions.value?.department) || canView(permissions.value?.xero_account),
         children: [
             {
                 type: 'expandable',
@@ -256,9 +256,9 @@ const adminNavigation = [
             {
                 type: 'link',
                 heading: 'Xero Accounts',
-                href: route('xero_accounts.index'),
-                active: route().current('xero_accounts.*'),
-                show: canView(permissions.value?.xero_accounts),
+                href: route('xero_account.index'),
+                active: route().current('xero_account.*'),
+                show: canView(permissions.value?.xero_account),
             },
         ]
     },  

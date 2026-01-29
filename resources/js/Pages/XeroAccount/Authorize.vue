@@ -14,7 +14,7 @@ import ObjectVisualizer from '@/Components/ObjectVisualizer.vue';
 
 const page = usePage();
 const admin = page.props.auth.user.admin;
-const permission = page.props.auth.user.role?.permissions?.['xero_accounts'] ?? 0;
+const permission = page.props.auth.user.role?.permissions?.['xero_account'] ?? 0;
 const canTest = admin ? true : permission >= 4;
 
 const props = defineProps({

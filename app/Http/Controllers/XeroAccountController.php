@@ -13,7 +13,7 @@ class XeroAccountController extends Controller
 {
     public function __construct()
     {
-        $this->authorizeResource(XeroAccount::class, 'xero_accounts');
+        $this->authorizeResource(XeroAccount::class, 'xero_account');
     }
     
     /**
@@ -76,26 +76,26 @@ class XeroAccountController extends Controller
             'updated_at' => $date
         ]);      
 
-        return to_route('xero_accounts.create');
+        return to_route('xero_account.create');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(XeroAccount $account)
+    public function show(XeroAccount $xero_account)
     {
         return Inertia::render('XeroAccount/Show', [
-            'xero_account' => $account,
+            'xero_account' => $xero_account,
         ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(XeroAccount $account)
+    public function edit(XeroAccount $xero_account)
     {
         return Inertia::render('XeroAccount/Edit', [
-            'account' => $account,
+            'xero_account' => $xero_account,
             'departments' => CacheHelper::Cache('departments'),
         ]);
     }
@@ -103,28 +103,28 @@ class XeroAccountController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, XeroAccount $account)
+    public function update(Request $request, XeroAccount $xero_account)
     {
         $request->validate([
             'code' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('xero_accounts')->ignore($account->id),
+                Rule::unique('xero_accounts')->ignore($xero_account->id),
             ],
             'name' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('xero_accounts')->ignore($account->id),
+                Rule::unique('xero_accounts')->ignore($xero_account->id),
             ],
             'department_id' => 'required|int',
-            'annual_budget' => 'required|numeric|min:1|max:9223372036854775807',
+            'annual_budget' => 'required|numeric|min:0|max:9223372036854775807',
             'used_budget' => 'required|numeric|min:0|max:9223372036854775807',
         ]);
         $date = Carbon::now();
         
-        $account->update([
+        $xero_account->update([
             'code' => $request->code,
             'name' => $request->name,
             'department_id' => $request->department_id,
@@ -133,20 +133,20 @@ class XeroAccountController extends Controller
             'updated_date' => $date
         ]);
 
-        return to_route('xero_accounts.index');
+        return to_route('xero_account.index');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, XeroAccount $account)
+    public function destroy(Request $request, XeroAccount $xero_account)
     {
-        $name = $account->name;
+        $name = $xero_account->name;
         
-        $account->delete();
+        $xero_account->delete();
 
         session()->flash('success', "Xero Account {$name} was deleted");
 
-        return to_route('xero_accounts.index');
+        return to_route('xero_account.index');
     }
 }
