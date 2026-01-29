@@ -180,23 +180,14 @@ const get_balance_data = () => {
     }) 
 }
 
-const update_progress = ($name) => {
-    sync_progress.value = sync_progress.value + 1;
-    progressText.value = 'Syncing ' + $name + ' ' + sync_progress.value.toString() + ' of ' + sync_total.value.toString() + '.';
-    if(sync_progress.value == sync_total.value)
-    {
-        loading.value = false;
-    }
-}
-
 const process_sync = () => {
-    var total = sync_total.toString();
-    var idx = 0;
-    debugger;
+    progressText.value = 'Updating ' + props.accounts.data.length.toString() + ' Xero Accounts';
     props.accounts.data.forEach((account) => {
         var budget = budget_data.Budgets[0].BudgetLines.find(bgt => bgt.AccountCode == account.code);
         var expenses =  balance_data.Reports[0].Rows.find(r => r.Title == "Expenses");
         var balance = expenses.Rows.find(exp => exp.Cells[0].Value.includes(account.code))
+        account.annual_budget = 0.00;
+        account.used_budget = 0.00;
         if(budget != undefined)
         {
             var annual = 0.00;
@@ -207,21 +198,22 @@ const process_sync = () => {
         }
         if(balance != undefined)
         {
-            account.used_budget = balance.Cells[3].Value;
+            account.used_budget = parseFloat(balance.Cells[3].Value ?? 0.00);
             account.name = balance.Cells[0].Value.replace('(' + account.code + ')' , '');
         }
-        if(sync_progress.value == 0)
+        if(isNaN(account.used_budget))
         {
-            update_progress(account.name);
+            account.used_budget = 0.00;
         }
-        axios.put(route('xero_account.update', account.id), { code: account.code.toString(), name: account.name, department_id: account.department_id, annual_budget: account.annual_budget, used_budget: account.used_budget } )
+    });    
+    axios.post(route('xero_account.bulk_update'), { xero_accounts: props.accounts.data } )
         .then((response) => {
-            update_progress(account.name);
+            console.log(response);
+            loading.value = false;
         })
         .catch(error => {
-            status.value = `Error encountered updating budget for ` + account.name;
+            console.error(error);
         }) 
-    });    
 }
 
 </script>

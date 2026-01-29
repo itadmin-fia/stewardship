@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
+use App\Helpers\DBHelper;
 use Illuminate\Support\Carbon;
 
 class XeroAccountController extends Controller
@@ -119,8 +120,8 @@ class XeroAccountController extends Controller
                 Rule::unique('xero_accounts')->ignore($xero_account->id),
             ],
             'department_id' => 'required|int',
-            'annual_budget' => 'required|numeric|min:0|max:9223372036854775807',
-            'used_budget' => 'required|numeric|min:0|max:9223372036854775807',
+            'annual_budget' => 'numeric|min:0|max:9223372036854775807',
+            'used_budget' => 'numeric|min:0|max:9223372036854775807',
         ]);
         $date = Carbon::now();
         
@@ -128,12 +129,23 @@ class XeroAccountController extends Controller
             'code' => $request->code,
             'name' => $request->name,
             'department_id' => $request->department_id,
-            'annual_budget' => $request->annual_budget,
-            'used_budget' => $request->used_budget,
-            'updated_date' => $date
+            'annual_budget' => $request->annual_budget ?? 0.00,
+            'used_budget' => $request->used_budget ?? 0.00,
+            'updated_at' => $date
         ]);
 
         return to_route('xero_account.index');
+    }
+
+    public function bulk_update(Request $request)
+    {
+        $request->validate([
+            'xero_accounts' => 'required|array|min:1',
+            'xero_accounts.*.annual_budget' => 'numeric|min:0|max:9223372036854775807',
+            'xero_accounts.*.used_budget' => 'numeric|min:0|max:9223372036854775807',
+        ]);
+        
+        return DBHelper::BulkUpdateTable('xero_accounts', $request->xero_accounts, ['annual_budget', 'used_budget']);
     }
 
     /**

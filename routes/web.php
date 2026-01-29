@@ -216,7 +216,8 @@ Route::get('/admin/xero_accounts', [XeroAccountController::class, 'index'])->mid
 Route::get('/admin/xero_accounts/create', [XeroAccountController::class, 'create'])->middleware(['auth', 'verified'])->name('xero_account.create');
 Route::get('/admin/xero_accounts/{xero_account}', [XeroAccountController::class, 'show'])->middleware(['auth', 'verified'])->name('xero_account.show');
 Route::get('/admin/xero_accounts/{xero_account}/edit', [XeroAccountController::class, 'edit'])->middleware(['auth', 'verified'])->name('xero_account.edit');
-Route::put('/admin/xero_accounts/{xero_account}', [XeroAccountController::class, 'update'])->middleware(['auth', 'verified'])->name('xero_account.update');
+Route::post('/admin/xero_accounts/{xero_account}', [XeroAccountController::class, 'update'])->middleware(['auth', 'verified'])->name('xero_account.update');
+Route::post('/admin/xero_accounts/update/bulk', [XeroAccountController::class, 'bulk_update'])->middleware(['auth', 'verified'])->name('xero_account.bulk_update');
 Route::post('/admin/xero_accounts', [XeroAccountController::class, 'store'])->middleware(['auth', 'verified'])->name('xero_account.store');
 Route::delete('/admin/xero_accounts/{xero_account}', [XeroAccountController::class, 'destroy'])->middleware(['auth', 'verified'])->name('xero_account.destroy');
 Route::get('/admin/xero_auth_request', [XeroAPIController::class, 'xero_auth_request'])->middleware(['auth', 'verified'])->name('xero_api.auth');
