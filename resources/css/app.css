@@ -46,6 +46,9 @@ min-width: 100px;
 .container {
     position: relative;
 }
+.encapsulate {
+    position: relative;
+}
 #loader-wrapper {
     position: absolute;
     top: 0;
