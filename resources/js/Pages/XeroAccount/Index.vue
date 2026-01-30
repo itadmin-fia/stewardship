@@ -208,8 +208,8 @@ const process_sync = () => {
     });    
     axios.post(route('xero_account.bulk_update'), { xero_accounts: props.accounts.data } )
         .then((response) => {
-            console.log(response);
-            loading.value = false;
+            progressText.value = response.data.updated.toString() + ' Xero Accounts were updated.';
+            setTimeout(() => loading.value = false, 2000);
         })
         .catch(error => {
             console.error(error);

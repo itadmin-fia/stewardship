@@ -141,6 +141,9 @@ class XeroAccountController extends Controller
     {
         $request->validate([
             'xero_accounts' => 'required|array|min:1',
+            'xero_accounts.*.code' => 'required|int',
+            'xero_accounts.*.name' => 'required|string|max:255',
+            'xero_accounts.*.department_id' => 'required|int',
             'xero_accounts.*.annual_budget' => 'numeric|min:0|max:9223372036854775807',
             'xero_accounts.*.used_budget' => 'numeric|min:0|max:9223372036854775807',
         ]);

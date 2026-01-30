@@ -49,7 +49,7 @@ class DBHelper
 
         $updated = DB::table($table)->upsert($bindings, 'id', $columns);
 
-        return ['updated' => $updated, 'bindings' => $bindings];
+        return ['updated' => $updated];
     }
 
     function array_includes_partial($array, $partial_string) {
