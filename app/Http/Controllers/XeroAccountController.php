@@ -22,6 +22,8 @@ class XeroAccountController extends Controller
      */
     public function index(Request $request)
     {
+        $page = $request->query('page', 1);
+        session()->put('currentPage', $page);
         $sort = $request->input('sort', 'name');
         $sort_direction = $request->input('sort_direction', 'asc');
         
@@ -57,6 +59,7 @@ class XeroAccountController extends Controller
      */
     public function store(Request $request)
     {   
+        $page = session('currentPage');
         $request->validate([
             'code' => 'required|string|max:255|unique',
             'name' => 'required|string|max:255',
@@ -67,7 +70,7 @@ class XeroAccountController extends Controller
 
         $date = Carbon::now();
         
-        XeroAccount::create([
+        $xero_account = XeroAccount::create([
             'code' => $request->code,
             'name' => $request->name,
             'department_id' => $request->department_id,
@@ -77,7 +80,7 @@ class XeroAccountController extends Controller
             'updated_at' => $date
         ]);      
 
-        return to_route('xero_account.create');
+        return to_route('xero_account.show', ['page' => $page, 'xero_account' => $xero_account->id]);
     }
 
     /**
@@ -85,8 +88,12 @@ class XeroAccountController extends Controller
      */
     public function show(XeroAccount $xero_account)
     {
+        $page = session('currentPage');
+        $xero_account->load('department');
         return Inertia::render('XeroAccount/Show', [
             'xero_account' => $xero_account,
+            'departments' => CacheHelper::Cache('departments'),
+            'currentPage' => $page,
         ]);
     }
 
@@ -95,9 +102,12 @@ class XeroAccountController extends Controller
      */
     public function edit(XeroAccount $xero_account)
     {
+        $page = session('currentPage');
+        $xero_account->load('department');
         return Inertia::render('XeroAccount/Edit', [
             'xero_account' => $xero_account,
             'departments' => CacheHelper::Cache('departments'),
+            'currentPage' => $page,
         ]);
     }
 
@@ -106,6 +116,7 @@ class XeroAccountController extends Controller
      */
     public function update(Request $request, XeroAccount $xero_account)
     {
+        $page = session('currentPage');
         $request->validate([
             'code' => [
                 'required',
@@ -134,7 +145,7 @@ class XeroAccountController extends Controller
             'updated_at' => $date
         ]);
 
-        return to_route('xero_account.index');
+        return to_route('xero_account.index', ['page' => $page]);
     }
 
     public function bulk_update(Request $request)
@@ -156,12 +167,13 @@ class XeroAccountController extends Controller
      */
     public function destroy(Request $request, XeroAccount $xero_account)
     {
+        $page = session('currentPage');
         $name = $xero_account->name;
         
         $xero_account->delete();
 
         session()->flash('success', "Xero Account {$name} was deleted");
 
-        return to_route('xero_account.index');
+        return to_route('xero_account.index', ['page' => $page]);
     }
 }

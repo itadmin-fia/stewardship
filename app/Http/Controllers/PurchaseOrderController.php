@@ -236,6 +236,7 @@ class PurchaseOrderController extends Controller
         $complete_id = CacheHelper::CacheFindObj('statuses', 'name', 'Complete')['id'];
 
         //Create Bill in Xero
+        $invoice = $purchase_order->to_xero_invoice();
         //Sync Budget to Xero
         //Get Budget Spent Xero
         //Update Budget Spent

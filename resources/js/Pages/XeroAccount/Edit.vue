@@ -5,7 +5,8 @@ import { Head } from '@inertiajs/vue3';
 
 const props = defineProps({
     xero_account: Object,
-    departments: Array
+    departments: Array,
+    currentPage: String
 });
 
 const breadcrumbs = [
@@ -15,7 +16,7 @@ const breadcrumbs = [
     },
     {
         label: 'Xero Accounts',
-        href: ''
+        href: route('xero_accounts.index', {'page': props.currentPage})
     },
     {
         label: `${props.xero_account.name}`,
@@ -49,7 +50,7 @@ const breadcrumbs = [
                         </div>
                         <div>
                             <h3 class="uppercase text-xs font-bold text-primary-500">Department</h3>
-                            <p>{{ props.xero_account.department }}</p>
+                            <p>{{ props.xero_account.department.name }}</p>
                         </div>
                         <div>
                             <h3 class="uppercase text-xs font-bold text-primary-500">Used Budget</h3>

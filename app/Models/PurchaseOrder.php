@@ -44,6 +44,36 @@ class PurchaseOrder extends Model
         return $this->hasOne(PurchaseOrderApproval::class, 'id', 'approval_id');
     }
 
+    public function to_xero_invoice()
+    {
+        $lines = [];
+
+        foreach($this->details as $detail)
+        {
+            array_push($lines, (object)[
+                'Description' => $detail->item_description,
+                'UnitAmount' => $detail->price,
+                'TaxType' => 'NONE',
+                'TaxAmount' => 0,
+                'Quantity' => $detail->qty,
+                'AccountCode' => $detail->xero_account->code,
+                'LineAmount' => $detail->amount
+            ]);
+        }
+        return (object)[
+            'TYPE' => 'ACCPAY',
+            'AmountDue' => 0,
+            'AmountPaid' => $this->total,
+            'DateString' => $this->date->toDateTimeString(),
+            'DueDateSTring' => $this->date_required->toDateTimeString(),
+            'Status' => 'DRAFT',
+            'SubTotal' => $this->total,
+            'TotalTax' => 0,
+            'Total' => $this->total,
+            'LineItems' => $lines
+        ];
+    }
+
     protected $fillable = [
         'department_id',
         'description',
