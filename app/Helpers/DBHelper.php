@@ -10,7 +10,6 @@ class DBHelper
     public static function BulkUpdateTable($table, $updates, $updateColumns)
     {
         $date = Carbon::now()->toDateTimeString();
-        $sqlQuery = "";
         $columns = [];
         $type = 0;
         if(is_object($updates[0]))
@@ -24,25 +23,41 @@ class DBHelper
             $columns = array_keys($updates[0]);
         }
         $columns = array_intersect($columns, $updateColumns);
+        $bindings = [];
         foreach($updates as $row)
         {
-            $sqlQuery .= "UPDATE `" . $table . "` SET `";
+            $record = [];
             foreach($columns as $col)
             {                
                 if($col != 'id')
                 {
-                    if($type == 1)
-                        $sqlQuery .= $col . "` = '" . $row->$col . "', `";
-                    else if($type == 2)
-                        $sqlQuery .= $col . "` = '" . $row[$col] . "', `";                    
+                    switch($type)
+                    {
+                        case 1: $record[$col] = $row->col; break;
+                        case 2: $record[$col] = $row[$col]; break;
+                    }                
                 }
             }
-            if($type == 1)
-                $sqlQuery .= "updated_at` = '" . $date . "' WHERE `" . $table . "`.`id` = " . $row->id . ";\r\n";
-            else if($type == 2)
-                $sqlQuery .= "updated_at` = '" . $date . "' WHERE `" . $table . "`.`id` = " . $row['id'] . ";\r\n";
+            $record['updated_at'] = $date;
+            switch($type)
+            {
+                case 1: $record['id'] = $row->id; break;
+                case 2: $record['id'] = $row['id']; break;
+            }
+            array_push($bindings, $record);
         }
 
-        return $sqlQuery;
+        $updated = DB::table($table)->upsert($bindings, 'id', $columns);
+
+        return ['updated' => $updated, 'bindings' => $bindings];
+    }
+
+    function array_includes_partial($array, $partial_string) {
+        foreach ($array as $string) {
+            if (str_contains($string, $partial_string)) {
+                return true; // Found a match
+            }
+        }
+        return false; // No match found
     }
 }

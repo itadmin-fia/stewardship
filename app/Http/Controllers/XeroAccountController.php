@@ -145,7 +145,7 @@ class XeroAccountController extends Controller
             'xero_accounts.*.used_budget' => 'numeric|min:0|max:9223372036854775807',
         ]);
         
-        return DBHelper::BulkUpdateTable('xero_accounts', $request->xero_accounts, ['annual_budget', 'used_budget']);
+        return DBHelper::BulkUpdateTable('xero_accounts', $request->xero_accounts, ['code', 'name', 'department_id', 'annual_budget', 'used_budget']);
     }
 
     /**
