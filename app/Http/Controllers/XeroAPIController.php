@@ -51,7 +51,7 @@ class XeroAPIController extends Controller
         return $xero_creds;
     }
 
-    public function xero_api_get(string $endpoint, Request $request)
+    public function show(string $endpoint, Request $request)
     {
         $xero_creds = CacheHelper::CacheObj('xeroCreds');
         $api_data = [];
@@ -60,5 +60,16 @@ class XeroAPIController extends Controller
             $api_data = $xero_creds->GET($endpoint . $request['options']);
         }
         return ['api_data' => $api_data];
+    }
+
+    public function update(string $endpoint, Request $request)
+    {
+        $xero_creds = CacheHelper::CacheObj('xeroCreds');
+        $api_data = [];
+        if($xero_creds->is_valid())
+        {
+            $api_data = $xero_creds->POST($endpoint . $request['options'], $request);
+        }
+        return ['api_data' => $api_data];        
     }
 }

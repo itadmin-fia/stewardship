@@ -29,6 +29,10 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        Schema::table('purchase_orders', function (Blueprint $table){
+            $table->uuid('xero_invoice_id')->nullable();
+        });
+
         XeroCredentials::create([
             'token' => null,
             'expires' => null,
@@ -43,5 +47,10 @@ return new class extends Migration
     public function down(): void
     {   
         Schema::dropIfExists('xero_credentials');
+        if(Schema::hasColumn('purchase_orders', 'xero_invoice_id')){
+            Schema::table('purchase_orders', function(Blueprint $table){
+                $table->dropColumn('xero_invoice_id');
+            });
+        }
     }
 };

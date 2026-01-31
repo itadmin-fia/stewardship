@@ -237,12 +237,16 @@ class PurchaseOrderController extends Controller
 
         //Create Bill in Xero
         $invoice = $purchase_order->to_xero_invoice();
+        $xero_api = new XeroAPIController();
+        $request = new Request([], ['options' => '', 'object' => $invoice]);
+        $api_data = $xero_api->update("Invoices", $request);
         //Sync Budget to Xero
         //Get Budget Spent Xero
         //Update Budget Spent
 
         $purchase_order->update([
-            'status_id' => $complete_id
+            'status_id' => $complete_id,
+            'xero_invoice_id' => $api_data['InvoiceID']
         ]);
 
         foreach($purchase_order->details as $det)
@@ -303,6 +307,7 @@ class PurchaseOrderController extends Controller
                 'user_id'=> $user->id,
                 'approval_id' => null,
                 'total' => $request->total,
+                'xero_account_id' => null,
             ]);
 
             $app = $this->create_approval($purchase_order);

@@ -139,4 +139,15 @@ class XeroCredentials extends Model
         ])->get($final_url);
         return $response->json();
     }
+
+    public function POST($endpoint, $request)
+    {
+        $final_url = $this->api_url . $endpoint;
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $this->token,
+            'Xero-Tenant-Id' => $this->tenant_id,
+            'Accept' => 'application/json',
+        ])->withBody($request->object)->post($final_url);
+        return $response->json();
+    }
 }

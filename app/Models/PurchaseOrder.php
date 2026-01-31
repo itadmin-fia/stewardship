@@ -61,16 +61,24 @@ class PurchaseOrder extends Model
             ]);
         }
         return (object)[
-            'TYPE' => 'ACCPAY',
-            'AmountDue' => 0,
-            'AmountPaid' => $this->total,
-            'DateString' => $this->date->toDateTimeString(),
-            'DueDateSTring' => $this->date_required->toDateTimeString(),
-            'Status' => 'DRAFT',
-            'SubTotal' => $this->total,
-            'TotalTax' => 0,
-            'Total' => $this->total,
-            'LineItems' => $lines
+            'Invoices' => [ 
+                (object)[
+                    'TYPE' => 'ACCPAY',
+                    'AmountDue' => 0,
+                    'AmountPaid' => $this->total,
+                    'CurrencyCode' => 'PHP',
+                    'Contact' => (object)[
+                        'Name' => empty($this->supplier) ? "FIA Office Assistant" : $this->supplier
+                    ],
+                    'DateString' => $this->date->toDateTimeString(),
+                    'DueDateSTring' => $this->date_required->toDateTimeString(),
+                    'Status' => 'DRAFT',
+                    'SubTotal' => $this->total,
+                    'TotalTax' => 0,
+                    'Total' => $this->total,
+                    'LineItems' => $lines
+                ]
+            ]
         ];
     }
 
@@ -84,7 +92,8 @@ class PurchaseOrder extends Model
         'status_id',
         'user_id',
         'approval_id',
-        'total'
+        'total',
+        'xero_invoice_id',
     ];
 
     protected $casts = [
