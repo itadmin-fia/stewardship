@@ -50,7 +50,7 @@ class PurchaseOrder extends Model
 
         foreach($this->details as $detail)
         {
-            array_push($lines, (object)[
+            array_push($lines, [
                 'Description' => $detail->item_description,
                 'UnitAmount' => $detail->price,
                 'TaxType' => 'NONE',
@@ -60,14 +60,14 @@ class PurchaseOrder extends Model
                 'LineAmount' => $detail->amount
             ]);
         }
-        return (object)[
+        return [
             'Invoices' => [ 
-                (object)[
+                [
                     'TYPE' => 'ACCPAY',
                     'AmountDue' => 0,
                     'AmountPaid' => $this->total,
                     'CurrencyCode' => 'PHP',
-                    'Contact' => (object)[
+                    'Contact' => [
                         'Name' => empty($this->supplier) ? "FIA Office Assistant" : $this->supplier
                     ],
                     'DateString' => $this->date->toDateTimeString(),

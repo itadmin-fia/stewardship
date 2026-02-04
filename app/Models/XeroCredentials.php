@@ -147,7 +147,7 @@ class XeroCredentials extends Model
             'Authorization' => 'Bearer ' . $this->token,
             'Xero-Tenant-Id' => $this->tenant_id,
             'Accept' => 'application/json',
-        ])->withBody($request->object)->post($final_url);
+        ])->post($final_url, $request->object);
         return $response->json();
     }
 }

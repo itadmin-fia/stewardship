@@ -13,7 +13,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
+use App\Helpers\DBHelper;
 use App\Helpers\MailHelper;
+use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -238,22 +240,39 @@ class PurchaseOrderController extends Controller
         //Create Bill in Xero
         $invoice = $purchase_order->to_xero_invoice();
         $xero_api = new XeroAPIController();
-        $request = new Request([], ['options' => '', 'object' => $invoice]);
+        $request = new Request(['options' => '', 'object' => $invoice]);
         $api_data = $xero_api->update("Invoices", $request);
         //Sync Budget to Xero
         //Get Budget Spent Xero
-        //Update Budget Spent
 
         $purchase_order->update([
+            'supplier' => empty($purchase_order->supplier) ? "FIA Office Assistant" : $purchase_order->supplier,
             'status_id' => $complete_id,
-            'xero_invoice_id' => $api_data['InvoiceID']
+            'xero_invoice_id' => $api_data['api_data']['Invoices'][0]['InvoiceID']
         ]);
 
+        $update_accounts = [];
+
+        //Set Status and Update Budget Spent in Cache
         foreach($purchase_order->details as $det)
         {
+            $xero_account = CacheHelper::CacheFindObj('xeroAccounts', 'id', $det->xero_account_id);
+            if($xero_account != null)
+            {
+                $xero_account['used_budget'] += $det->amount;
+                $update_accounts[$xero_account['id']] = $xero_account;
+
+                CacheHelper::Cache('xeroAccounts', false, $xero_account);
+            }
             $det->update([
                 'status_id' => $complete_id
             ]);
+        }
+
+        //Update Budget Spent in Database
+        if($update_accounts != [])
+        {
+            DBHelper::BulkUpdateTable('xero_accounts', array_values($update_accounts), ['code', 'name', 'department_id', 'annual_budget', 'used_budget']);
         }
     }
 

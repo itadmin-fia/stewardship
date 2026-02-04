@@ -56,7 +56,7 @@ class CacheHelper
                 case 'statuses': $cache = Category::where('type', 'status')->select('id', 'name')->get()->toArray(); break;
                 case 'priorities': $cache = Category::where('type', 'priority')->select('id', 'name')->get()->toArray(); break;
                 case 'departments': $cache = Department::select('id', 'name', 'head_id', 'acting_head_id')->get()->toArray(); break;
-                case 'xeroAccounts': $cache = XeroAccount::select('id', 'name', 'department_id', 'used_budget', 'annual_budget')->get()->toArray(); break;
+                case 'xeroAccounts': $cache = XeroAccount::select('id', 'code', 'name', 'department_id', 'used_budget', 'annual_budget')->get()->toArray(); break;
                 case 'xeroCreds': $cache = XeroCredentials::first(); break;
                 case 'deptHeads': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_heads();")), true); break;
                 case 'deptUsers': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_users();")), true); break;
@@ -68,7 +68,8 @@ class CacheHelper
         {
             if(is_array($cache))
             {
-                $update = $update->toArray();
+                if(!is_array($update))
+                    $update = $update->toArray();
                 $index = array_column($cache, 'id');
                 $map = array_flip($index);
                 $obj = $cache[$map[$update['id']] ?? null] ?? false;
