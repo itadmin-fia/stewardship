@@ -14,6 +14,7 @@ import { ArrowsUpDownIcon } from '@heroicons/vue/24/outline';
 const props = defineProps({
     accounts: Object,
     departments: Array,
+    xero_api: Object,
 });
 
 const page = usePage();
@@ -141,6 +142,7 @@ const canSync = admin ? true : permission >= 4;
 const endpoints = [
     {name: 'Accounts', options: '?page=1&pageSize=25&where=Status="ACTIVE"&order=Name'} , 
     {name: 'Budgets', options: '/940f0a1e-3247-4197-911a-041cbcac590a?DateFrom=2025-07-01&DateTo=2026-06-30'},
+    {name: 'Contacts', options: '?where=IsSupplier%3D%3DTrue'},
     {name: 'Invoices', options: '?page=1&pageSize=25&where=Status="PAID"'}, 
     {name: 'Organisation', options: ''}, 
     {name: 'PurchaseOrders', options: '?page=1&pageSize=25&Status=BILLED'},
@@ -154,7 +156,7 @@ const sync_xero_accounts = () => {
 
     loading.value = true;
     progressText.value = 'Fetching Budget Data from Xero...';
-    axios.get(route('xero_api.get', endpoint.name), { params: { options: endpoint.options } }).then((response) => {
+    axios.get(route('xero_api.get', props.xero_api), { params: { endpoint: endpoint.name, options: endpoint.options } }).then((response) => {
         budget_data = response.data.api_data;
         get_balance_data();
     })
@@ -167,7 +169,7 @@ const get_balance_data = () => {
     var endpoint = endpoints.find(e => e.name == 'Reports');    
 
     progressText.value = 'Fetching Balance Data from Xero...';
-    axios.get(route('xero_api.get', endpoint.name), { params: { options: endpoint.options } }).then((response) => {
+    axios.get(route('xero_api.get', props.xero_api), { params: { endpoint: endpoint.name, options: endpoint.options } }).then((response) => {
         balance_data = response.data.api_data;
         
         setTimeout(() => status.value = '', 2000)

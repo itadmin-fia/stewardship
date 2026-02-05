@@ -6,24 +6,25 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
-use App\Models\XeroCredentials;
+use App\Models\XeroAccount;
+use App\Models\XeroApi;
 
-class XeroAPIController extends Controller
+class XeroApiController extends Controller
 {
     public function __construct()
     {
-        $this->authorizeResource(XeroCredentials::class, 'xero_account');
+        $this->authorizeResource(XeroApi::class, 'xero_api');
     }
 
     public function xero_auth_request(Request $request)
     {
-        $xero_creds = CacheHelper::CacheObj('xeroCreds');
+        $xero_api = CacheHelper::CacheObj('xeroApi');
 
-        if(!$xero_creds->is_valid())
-            return Inertia::location($xero_creds->auth_url);
+        if(!$xero_api->is_valid())
+            return Inertia::location($xero_api->auth_url);
 
         return Inertia::render('XeroAccount/Authorize', [
-            'xero_creds' => $xero_creds,
+            'xero_api' => $xero_api,
         ]);
     }
 
@@ -32,11 +33,11 @@ class XeroAPIController extends Controller
         $ret_code = $request['code'];
         $ret_scopes = $request['scope'];
         $ret_state = $request['state'];
-        $xero_creds = CacheHelper::CacheObj('xeroCreds');
+        $xero_api = CacheHelper::CacheObj('xeroApi');
 
-        if($ret_scopes == $xero_creds->scopes && $ret_state == $xero_creds->state)
+        if($ret_scopes == $xero_api->scopes && $ret_state == $xero_api->state)
         {
-            $xero_creds->get_token($ret_code);
+            $xero_api->get_token($ret_code);
         }
 
         return to_route('xero_api.auth');
@@ -44,31 +45,55 @@ class XeroAPIController extends Controller
 
     public function xero_refresh(Request $request)
     {
-        $xero_creds = CacheHelper::CacheObj('xeroCreds');
-        if($xero_creds->refresh_token !== null)
-            $xero_creds->refresh_token();
+        $xero_api = CacheHelper::CacheObj('xeroApi');
+        if($xero_api->refresh_token !== null)
+            $xero_api->refresh_token();
 
-        return $xero_creds;
+        return $xero_api;
     }
 
-    public function show(string $endpoint, Request $request)
+    public function show(XeroApi $xero_api, Request $request)
     {
-        $xero_creds = CacheHelper::CacheObj('xeroCreds');
+        $endpoint = $request['endpoint'];
         $api_data = [];
-        if($xero_creds->is_valid())
+        if($xero_api->is_valid())
         {
-            $api_data = $xero_creds->GET($endpoint . $request['options']);
+            $api_data = $xero_api->GET($endpoint . $request['options']);
         }
         return ['api_data' => $api_data];
     }
 
-    public function update(string $endpoint, Request $request)
+    public function get_contacts()
     {
-        $xero_creds = CacheHelper::CacheObj('xeroCreds');
+        $xero_api = CacheHelper::CacheObj('xeroApi');
+        $endpoint = 'Contacts?where=IsSupplier%3D%3DTrue';
         $api_data = [];
-        if($xero_creds->is_valid())
+        if($xero_api->is_valid())
         {
-            $api_data = $xero_creds->POST($endpoint . $request['options'], $request);
+            $api_data = $xero_api->GET($endpoint);
+        }
+        $contacts = [];
+        foreach($api_data['Contacts'] as $contact)
+        {
+            array_push($contacts, [
+                'contactid' => $contact['ContactID'],
+                'name' => $contact['Name']
+            ]);
+        }
+        usort($contacts, function($a, $b)
+        {
+            return strcmp($a['name'], $b['name']);
+        });
+        return $contacts;
+    }
+
+    public function update(XeroApi $xero_api, Request $request)
+    {
+        $endpoint = $request['endpoint'];
+        $api_data = [];
+        if($xero_api->is_valid())
+        {
+            $api_data = $xero_api->POST($endpoint . $request['options'], $request);
         }
         return ['api_data' => $api_data];        
     }

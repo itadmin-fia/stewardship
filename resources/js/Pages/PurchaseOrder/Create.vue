@@ -17,6 +17,7 @@ const props = defineProps({
     priorities: Array,
     statuses: Array,
     accounts: Array,
+    suppliers: Array,
     currentPage: String,
     defaultDepts: Array,
 });
@@ -42,7 +43,7 @@ var form = useForm({
     description: '',
     date: today,
     date_required: today,
-    supplier: '',
+    xero_contact_id: null,
     priority_id: low.id,
     status_id: approval.id,
     total: 0,
@@ -192,12 +193,17 @@ onBeforeMount(() => {
                                     <InputError class="mt-2" :message="form.errors.date" />
                                 </div>                                
                                 <div class="flex-1">
-                                    <InputLabel for="supplier" value="Supplier (Leave blank if unknown)" />
+                                    <InputLabel for="xero_contact_id" value="Supplier (Leave blank if unknown)" />
 
-                                    <TextInput id="supplier" name="supplier" type="text" class="mt-1 block w-full"
-                                        v-model="form.supplier" autofocus />
+                                    <select
+                                        class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                        name="xero_contact_id" id="xero_contact_id" v-model="form.xero_contact_id">
+                                        <option :value="xero_contact.contactid" v-for="xero_contact in suppliers">{{
+                                            xero_contact.name }}
+                                        </option>
+                                    </select>
 
-                                    <InputError class="mt-2" :message="form.errors.supplier" />
+                                    <InputError class="mt-2" :message="form.errors.xero_contact_id" />
                                 </div>
                             </div>   
                             <div class="flex flex-col md:flex-row gap-4">

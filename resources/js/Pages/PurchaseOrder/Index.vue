@@ -22,6 +22,12 @@ const props = defineProps({
 const table = ref({
     columns: [
         {
+            label: 'PO#',
+            sortable: true,
+            sort_label: 'id',
+            width: 'w-12'
+        },
+        {
             label: 'Department',
             sortable: true,
             sort_label: 'department.name',
@@ -46,12 +52,6 @@ const table = ref({
             width: 'w-36'
         },
         {
-            label: 'Supplier',
-            sortable: true,
-            sort_label: 'supplier',
-            width: 'w-56'
-        },
-        {
             label: 'Priority',
             sortable: true,
             sort_label: 'priority.name',
@@ -72,6 +72,10 @@ const table = ref({
     ],
     filter_columns: [
         {
+            filter_type: 'text_input',
+            filter_name: 'id'
+        },
+        {
             filter_type: 'object_select',
             filter_name: 'department',
             items: props.departments,
@@ -89,10 +93,6 @@ const table = ref({
         {
             filter_type: 'date_input',
             filter_name: 'date_required'
-        },
-        {
-            filter_type: 'text_input',
-            filter_name: 'supplier'
         },
         {
             filter_type: 'object_select',
@@ -114,11 +114,11 @@ const table = ref({
         },
     ],
     filters: {
+        id: route().params.id ?? '',
         department: route().params.department ?? '',
         description: route().params.description ?? '',
         date: route().params.date ?? '',
         date_required: route().params.date_required ?? '',
-        supplier: route().params.supplier ?? '',
         priority: route().params.priority ?? '',
         status: route().params.status ?? '',
         total: route().params.total ?? '',
@@ -144,11 +144,11 @@ const refreshList = () => {
     loading.value = true
     router.get(route('purchase_order.index'), { 
         only: ['purchase_orders'],
+        id: table.value.filters.id, 
         department: table.value.filters.department, 
         description: table.value.filters.description, 
         date: table.value.filters.date,
         date_required: table.value.filters.date_required,
-        supplier: table.value.filters.supplier, 
         priority: table.value.filters.priority, 
         status: table.value.filters.status,
         total: table.value.filters.total,
@@ -202,6 +202,7 @@ const breadcrumbs = [
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="purchase_order in purchase_orders.data" :key="purchase_order.id">
+                                    <td class="p-2 text-right">{{ purchase_order.id }}</td>
                                     <td class="p-2 text-left">
                                         <Link :href="($page.props.auth.user.role?.permissions?.['department'] ?? 0 >= 1 ? route('department.show', purchase_order.department.id) : '')"v-if="purchase_order.department">
                                             {{ purchase_order.department.name }}
@@ -214,7 +215,6 @@ const breadcrumbs = [
                                     </td>                                    
                                     <td class="p-2 text-left">{{ purchase_order.date }}</td>
                                     <td class="p-2 text-left">{{ formatDateTZ(purchase_order.date_required) }}</td>
-                                    <td class="p-2 text-left">{{ purchase_order.supplier }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.priority.name }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.status.name }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.total }} ₱</td>

@@ -8,6 +8,7 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
 use App\Models\PurchaseOrderApproval;
 use App\Models\User;
+use App\Models\XeroApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -122,6 +123,7 @@ class PurchaseOrderController extends Controller
             'priorities' => CacheHelper::Cache('priorities'),
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Awaiting Approval']),
             'accounts' => CacheHelper::Cache('xeroAccounts'),
+            'suppliers' => CacheHelper::Cache('xeroContacts'),
             'details' => $details,
             'currentPage' => $page,
             'defaultDepts' => $defaultDepts,
@@ -155,6 +157,7 @@ class PurchaseOrderController extends Controller
         return Inertia::render('PurchaseOrder/Show', [
             'purchase_order' => $purchase_order,
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
+            'supplier' => CacheHelper::CacheFindObj('xeroContacts', 'contactid', $purchase_order->xero_contact_id)['name'],
             'currentPage' => $page,
         ]);
     }
@@ -186,6 +189,7 @@ class PurchaseOrderController extends Controller
             'priorities' => CacheHelper::Cache('priorities'),
             'statuses' => CacheHelper::Cache('statuses'),
             'accounts' => CacheHelper::Cache('xeroAccounts'),
+            'suppliers' => CacheHelper::Cache('xeroContacts'),
             'currentPage' => $page,
         ]);
     }
@@ -239,14 +243,14 @@ class PurchaseOrderController extends Controller
 
         //Create Bill in Xero
         $invoice = $purchase_order->to_xero_invoice();
-        $xero_api = new XeroAPIController();
-        $request = new Request(['options' => '', 'object' => $invoice]);
-        $api_data = $xero_api->update("Invoices", $request);
+        $xero_api = new XeroApiController();
+        $request = new Request(['endpoint' => 'Invoices', 'options' => '', 'object' => $invoice]);
+        $api = CacheHelper::CacheObj('xeroApi');
+        $api_data = $xero_api->update($api, $request);
         //Sync Budget to Xero
         //Get Budget Spent Xero
 
         $purchase_order->update([
-            'supplier' => empty($purchase_order->supplier) ? "FIA Office Assistant" : $purchase_order->supplier,
             'status_id' => $complete_id,
             'xero_invoice_id' => $api_data['api_data']['Invoices'][0]['InvoiceID']
         ]);
@@ -320,13 +324,13 @@ class PurchaseOrderController extends Controller
                 'description' => $request->description,
                 'date' => $request->date,
                 'date_required' => $request->date_required,
-                'supplier' => $request->supplier ?? '',
                 'priority_id' => $request->priority_id,
                 'status_id' => $request->status_id,
                 'user_id'=> $user->id,
                 'approval_id' => null,
                 'total' => $request->total,
                 'xero_account_id' => null,
+                'xero_contact_id' => $request->xero_contact_id,
             ]);
 
             $app = $this->create_approval($purchase_order);
@@ -340,10 +344,10 @@ class PurchaseOrderController extends Controller
                 'department_id' => $request->department_id,
                 'description' => $request->description,
                 'date_required' => $request->date_required,
-                'supplier' => $request->supplier ?? '',
                 'priority_id' => $request->priority_id,
                 'status_id' => $request->status_id,
                 'total' => $request->total,
+                'xero_contact_id' => $request->xero_contact_id,
             ]);
         }
 

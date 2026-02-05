@@ -18,7 +18,7 @@ const permission = page.props.auth.user.role?.permissions?.['xero_account'] ?? 0
 const canTest = admin ? true : permission >= 4;
 
 const props = defineProps({
-    xero_creds: Object
+    xero_api: Object
 });
 
 const breadcrumbs = [
@@ -43,6 +43,7 @@ var form = useForm({
 const endpoints = [
     {name: 'Accounts', options: '?page=1&pageSize=25&where=Status="ACTIVE"&order=Name'} , 
     {name: 'Budgets', options: '/940f0a1e-3247-4197-911a-041cbcac590a?DateFrom=2025-07-01&DateTo=2026-06-30'},
+    {name: 'Contacts', options: '?where=IsSupplier%3D%3DTrue'},
     {name: 'Invoices', options: '?page=1&pageSize=25&where=Status="PAID"'}, 
     {name: 'Organisation', options: ''}, 
     {name: 'PurchaseOrders', options: '?page=1&pageSize=25&Status=BILLED'},
@@ -51,13 +52,13 @@ const endpoints = [
 var api_data = {};
 
 const refresh = () => {
-    if(!props.xero_creds) {
+    if(!props.xero_api) {
         return
     }
     loading.value = true
     axios.get(route('xero_api.auth_refresh')).then((response) => {
         loading.value = false
-        props.xero_creds = response.data;
+        props.xero_api = response.data;
     })
     .catch(error => {
         console.error(error)
@@ -67,14 +68,15 @@ const refresh = () => {
 
 const submit = () => {
     loading.value = true;
-    axios.get(route('xero_api.get', form.endpoint), { params: { options: form.options } }).then((response) => {
+    axios.get(route('xero_api.get', props.xero_api), { params: { endpoint: form.endpoint, options: form.options } }).then((response) => {
         api_data = response.data.api_data;
         loading.value = false;
         status.value = 'SUCCESS - Fetched ' + form.endpoint + ' data from Xero!';
         setTimeout(() => status.value = '', 2000)
     })
     .catch(error => {
-        status.value = `Please correct the errors and try again`
+        debugger;
+        status.value = error.message;
         loading.value = false;
     })
 }
@@ -105,9 +107,9 @@ onBeforeMount(() => {
                 <div class="py-4">
                     <div class="sm:px-6 lg:px-8">
                         <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">                        
-                            <div v-if="props.xero_creds.valid">
-                                Authenticated to Xero until {{ formatDateTimeTZ(props.xero_creds.refresh_expires) }}<br/>
-                                API Token Valid until {{ formatDateTimeTZ(props.xero_creds.expires) }}<br/>
+                            <div v-if="props.xero_api.valid">
+                                Authenticated to Xero until {{ formatDateTimeTZ(props.xero_api.refresh_expires) }}<br/>
+                                API Token Valid until {{ formatDateTimeTZ(props.xero_api.expires) }}<br/>
                                 <br/>
                                 <button :type="type" class="inline-flex items-center px-4 py-2 bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150"
                                 @click="refresh()">

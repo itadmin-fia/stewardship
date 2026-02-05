@@ -9,6 +9,7 @@ import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderAppro
 const props = defineProps({
     purchase_order_approval: Object,
     statuses: Array,
+    supplier: String,
     currentPage: String,
 });
 
@@ -41,7 +42,7 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">   
-                        <PurchaseOrder :purchase_order="props.purchase_order_approval.purchase_order"></PurchaseOrder>
+                        <PurchaseOrder :purchase_order="props.purchase_order_approval.purchase_order" :supplier="props.supplier"></PurchaseOrder>
                         <PurchaseOrderApproval :purchase_order_approval="props.purchase_order_approval" :statuses="props.statuses" :allowEdit="true"></PurchaseOrderApproval>
                     </div>
                 </div>

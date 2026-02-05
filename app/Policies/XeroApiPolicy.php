@@ -2,11 +2,11 @@
 
 namespace App\Policies;
 
-use App\Models\XeroCredentials;
+use App\Models\XeroApi;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
-class XeroCredentialsPolicy
+class XeroApiPolicy
 {
     /**
      * Perform pre-authorization checks.
@@ -31,7 +31,7 @@ class XeroCredentialsPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, XeroCredentials $xeroCreds): bool
+    public function view(User $user, XeroApi $XeroApi): bool
     {
         return ($user->role->permissions['xero_account'] ?? 0) >= 1;
     }
@@ -47,7 +47,7 @@ class XeroCredentialsPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, XeroCredentials $xeroCreds): bool
+    public function update(User $user, XeroApi $XeroApi): bool
     {
         return ($user->role->permissions['xero_account'] ?? 0) >= 2;
     }
@@ -55,7 +55,7 @@ class XeroCredentialsPolicy
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, XeroCredentials $xeroCreds): bool
+    public function delete(User $user, XeroApi $XeroApi): bool
     {
         return ($user->role->permissions['xero_account'] ?? 0) >= 4;
     }
@@ -63,7 +63,7 @@ class XeroCredentialsPolicy
     /**
      * Determine whether the user can restore the model.
      */
-    public function restore(User $user, XeroCredentials $xeroCreds): bool
+    public function restore(User $user, XeroApi $XeroApi): bool
     {
         return ($user->role->permissions['xero_account'] ?? 0) >= 3;
     }
@@ -71,7 +71,7 @@ class XeroCredentialsPolicy
     /**
      * Determine whether the user can permanently delete the model.
      */
-    public function forceDelete(User $user, XeroCredentials $xeroCreds): bool
+    public function forceDelete(User $user, XeroApi $XeroApi): bool
     {
         return ($user->role->permissions['xero_account'] ?? 0) >= 4;
     }

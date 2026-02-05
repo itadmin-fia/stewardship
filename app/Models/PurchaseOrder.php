@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Helpers\CacheHelper;
+use Attribute;
 
 class PurchaseOrder extends Model
 {
@@ -44,6 +47,11 @@ class PurchaseOrder extends Model
         return $this->hasOne(PurchaseOrderApproval::class, 'id', 'approval_id');
     }
 
+    public function getSupplierAttribute()
+    {
+        return CacheHelper::CacheFindObj('xeroContacts', 'contactid', $this->xero_contact_id);
+    }
+
     public function to_xero_invoice()
     {
         $lines = [];
@@ -64,11 +72,12 @@ class PurchaseOrder extends Model
             'Invoices' => [ 
                 [
                     'TYPE' => 'ACCPAY',
+                    'InvoiceNumber' => 'PO# ' . $this->id,
                     'AmountDue' => 0,
                     'AmountPaid' => $this->total,
                     'CurrencyCode' => 'PHP',
                     'Contact' => [
-                        'Name' => empty($this->supplier) ? "FIA Office Assistant" : $this->supplier
+                        'ContactID' => $this->xero_contact_id
                     ],
                     'DateString' => $this->date->toDateTimeString(),
                     'DueDateSTring' => $this->date_required->toDateTimeString(),
@@ -87,13 +96,13 @@ class PurchaseOrder extends Model
         'description',
         'date',
         'date_required',
-        'supplier',
         'priority_id',
         'status_id',
         'user_id',
         'approval_id',
         'total',
         'xero_invoice_id',
+        'xero_contact_id',
     ];
 
     protected $casts = [

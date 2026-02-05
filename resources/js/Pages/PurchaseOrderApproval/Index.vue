@@ -3,7 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import ClipboardButton from '@/Components/ClipboardButton.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import TableHead from '@/Components/TableHead.vue';
@@ -23,6 +23,12 @@ const canComplete = page.props.auth.user.admin ? true : page.props.auth.user.rol
 const approved = ref(route().params.approved == 'true' ? true : false)
 const table = ref({
     columns: [
+        {
+            label: 'PO#',
+            sortable: true,
+            sort_label: 'id',
+            width: 'w-12'
+        },
         {
             label: 'Department',
             sortable: true,
@@ -74,6 +80,10 @@ const table = ref({
     ],
     filter_columns: [
         {
+            filter_type: 'text_input',
+            filter_name: 'id'
+        },
+        {
             filter_type: 'object_select',
             filter_name: 'department',
             items: props.departments,
@@ -122,6 +132,7 @@ const table = ref({
         },
     ],
     filters: {
+        id: route().params.id ?? '',
         department: route().params.department ?? '',
         description: route().params.description ?? '',
         date_required: route().params.date_required ?? '',
@@ -157,6 +168,7 @@ const refreshList = () => {
     loading.value = true
     router.get(route('purchase_order_approval.index'), { 
         only: ['purchase_order_approvals'],
+        id: table.value.filters.id,
         department: table.value.filters.department, 
         description: table.value.filters.description, 
         date_required: table.value.filters.date_required,
@@ -222,6 +234,7 @@ const breadcrumbs = [
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="approval in purchase_order_approvals.data" :key="approval.id">
+                                    <td class="p-2 text-right">{{ approval.purchase_order.id }}</td>
                                     <td class="p-2 text-left">
                                         <Link :href="($page.props.auth.user.role?.permissions?.['department'] ?? 0 >= 1 ? route('department.show', approval.department.id) : '')" v-if="approval.department">
                                             {{ approval.department.name }}

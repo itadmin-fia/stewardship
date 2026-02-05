@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Http;
 
-class XeroCredentials extends Model
+class XeroApi extends Model
 {
     use HasFactory;
 
@@ -125,7 +125,7 @@ class XeroCredentials extends Model
         $this->refresh_expires = $refresh_expire->format('Y-m-d H:i:s');
 
         $this->save();
-        CacheHelper::CacheObj('xeroCreds', false, $this);
+        CacheHelper::CacheObj('xeroApi', false, $this);
         return true;
     }
 

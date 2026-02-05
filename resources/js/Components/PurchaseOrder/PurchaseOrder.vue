@@ -4,8 +4,9 @@ import TH from '@/Components/TH.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { formatDateTZ } from '@/helpers/dates';
 
-defineProps({
+const props = defineProps({
     purchase_order: Object,
+    supplier: String,
 });
 
 const page = usePage();
@@ -37,7 +38,7 @@ const page = usePage();
         <div class="flex-1"> 
             <h3 class="uppercase text-xs font-bold text-primary-500">Supplier</h3>
             <p>
-                {{ purchase_order.supplier }}
+                {{ props.supplier }}
             </p>
         </div>
     </div>

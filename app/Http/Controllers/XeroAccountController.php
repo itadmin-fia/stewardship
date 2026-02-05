@@ -41,6 +41,7 @@ class XeroAccountController extends Controller
         return Inertia::render('XeroAccount/Index', [
             'accounts' => $accounts,
             'departments' => CacheHelper::Cache('departments'),
+            'xero_api' => CacheHelper::CacheObj('xeroApi'),
         ]);
     }
 

@@ -29,7 +29,7 @@ class PurchaseOrderApprovalController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] === 5;
+        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] > 4;
         $sort = $request->input('sort', 'description');
         $sort_direction = $request->input('sort_direction', 'asc');
         $page = $request->query('page', 1);
@@ -102,6 +102,7 @@ class PurchaseOrderApprovalController extends Controller
         return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
+            'supplier' => CacheHelper::CacheFindObj('xeroContacts', 'contactid', $purchase_order_approval->purchase_order->xero_contact_id)['name'],
             'currentPage' => $page,
         ]);
     }
