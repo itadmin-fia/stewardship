@@ -16,6 +16,7 @@ use Inertia\Inertia;
 use App\Helpers\CacheHelper;
 use App\Helpers\DBHelper;
 use App\Helpers\MailHelper;
+use App\Models\XeroAccount;
 use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -79,6 +80,7 @@ class PurchaseOrderController extends Controller
             ->join('departments as department', 'purchase_orders.department_id', 'department.id')
             ->join('categories as priority', 'purchase_orders.priority_id', 'priority.id')
             ->join('categories as status', 'purchase_orders.status_id', 'status.id')
+            ->when($request->filled('id'), fn($q) => $q->where('id', '=', $request->id))
             ->when($request->filled('department'), fn($q) => $q->where('department_id', '=', $request->department))
             ->when($request->filled('description'), fn($q) => $q->where('description', 'LIKE', '%' . $request->description . '%'))
             ->when($request->filled('status'), fn($q) => $q->where('status_id', '=', $request->status))
@@ -212,12 +214,35 @@ class PurchaseOrderController extends Controller
     public function destroy(Request $request, PurchaseOrder $purchase_order)
     {       
         $page = session('currentPage');
+
         if($purchase_order->approval_id != null)
         {
             $purchase_order->update([
                 'approval_id' => null
             ]);
         }
+
+        $update_accounts = [];
+
+         //Set Status and Update Budget Spent in Cache
+        foreach($purchase_order->details as $det)
+        {
+            $xero_account = CacheHelper::CacheFindObj('xeroAccounts', 'id', $det->xero_account_id);
+            if($xero_account != null)
+            {
+                $xero_account['pending_budget'] -= $det->amount;
+                $update_accounts[$xero_account['id']] = $xero_account;
+
+                CacheHelper::Cache('xeroAccounts', false, $xero_account);
+            }
+        }
+
+        //Update Budget Spent in Database
+        if($update_accounts != [])
+        {
+            DBHelper::BulkUpdateTable('xero_accounts', array_values($update_accounts), ['code', 'name', 'department_id', 'annual_budget', 'used_budget', 'pending_budget']);
+        }
+
         $purchase_order->delete();
 
         session()->flash('success', "Purchase Order was deleted");
@@ -264,6 +289,7 @@ class PurchaseOrderController extends Controller
             if($xero_account != null)
             {
                 $xero_account['used_budget'] += $det->amount;
+                $xero_account['pending_budget'] -= $det->amount;
                 $update_accounts[$xero_account['id']] = $xero_account;
 
                 CacheHelper::Cache('xeroAccounts', false, $xero_account);
@@ -276,7 +302,7 @@ class PurchaseOrderController extends Controller
         //Update Budget Spent in Database
         if($update_accounts != [])
         {
-            DBHelper::BulkUpdateTable('xero_accounts', array_values($update_accounts), ['code', 'name', 'department_id', 'annual_budget', 'used_budget']);
+            DBHelper::BulkUpdateTable('xero_accounts', array_values($update_accounts), ['code', 'name', 'department_id', 'annual_budget', 'used_budget', 'pending_budget']);
         }
     }
 
@@ -310,9 +336,14 @@ class PurchaseOrderController extends Controller
             'details.*.amount' => 'required|numeric|gt:0',
         ], $messages);
 
+        $old_details = [];
         $old_detail_ids = [];
         if($purchase_order !== null)
-            $old_detail_ids = PurchaseOrderDetail::where('purchase_order_id', $purchase_order->id)->pluck('id')->toArray();
+        {
+            $old_details = PurchaseOrderDetail::where('purchase_order_id', $purchase_order->id);
+            $old_detail_ids = $old_details->pluck('id')->toArray();
+            $old_details = $old_details->get(['id', 'xero_account_id', 'amount'])->toArray();
+        }
 
         $app = null;
 
@@ -351,6 +382,13 @@ class PurchaseOrderController extends Controller
             ]);
         }
 
+        $xero_accounts = [];
+
+        foreach($old_details as $old_det)
+        {
+            $xero_accounts[$old_det['xero_account_id']] = (array_key_exists($old_det['xero_account_id'], $xero_accounts) === false ? 0 : $xero_accounts[$old_det['xero_account_id']]) - $old_det['amount'];  
+        }
+
         foreach($request->details as $det)
         {
             if($det['id'] > 0)
@@ -380,10 +418,20 @@ class PurchaseOrderController extends Controller
                     'status_id' => $det['status_id'],
                     'amount' => $det['amount'],
                 ]);
-            }      
+            }
+            $xero_accounts[$det['xero_account_id']] = (array_key_exists($det['xero_account_id'], $xero_accounts) === false ? 0 : $xero_accounts[$det['xero_account_id']]) + $det['amount'];  
         }
 
         PurchaseOrderDetail::destroy($old_detail_ids);
+
+        foreach($xero_accounts as $xero_account_id => $pending_amount)
+        {
+            $xero_account = XeroAccount::where('id', $xero_account_id);
+            $xero_account->pending_budget + $pending_amount;
+            $xero_account->save();
+
+            CacheHelper::Cache('xeroAccounts', false, $xero_account->toArray());
+        }
 
         if($app === null)
         {

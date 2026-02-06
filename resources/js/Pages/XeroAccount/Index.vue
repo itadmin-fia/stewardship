@@ -50,7 +50,13 @@ const table = ref({
             sortable: true,
             sort_label: 'total',
             width: 'w-36'
-        },         
+        },     
+        {
+            label: 'Pending Budget',
+            sortable: true,
+            sort_label: 'total',
+            width: 'w-36'
+        },     
     ],
     filter_columns: [
         {
@@ -76,6 +82,10 @@ const table = ref({
             filter_type: 'number_input',
             filter_name: 'annual_budget'
         },
+        {
+            filter_type: 'number_input',
+            filter_name: 'pending_budget'
+        },
     ],
     filters: {
         code: route().params.code ?? '',
@@ -83,6 +93,7 @@ const table = ref({
         department: route().params.department ?? '',
         annual_budget: route().params.annual_budget ?? '',
         used_budget: route().params.used_budget ?? '',
+        pending_budget: route().params.pending_budget ?? '',
     },
     sort: route().params.sort ?? 'name',
     sort_direction: route().params.sort_direction ?? 'asc',
@@ -190,6 +201,7 @@ const process_sync = () => {
         var balance = expenses.Rows.find(exp => exp.Cells[0].Value.includes(account.code))
         account.annual_budget = 0.00;
         account.used_budget = 0.00;
+        account.pending_budget = 0.00;
         if(budget != undefined)
         {
             var annual = 0.00;
@@ -210,6 +222,7 @@ const process_sync = () => {
     });    
     axios.post(route('xero_account.bulk_update'), { xero_accounts: props.accounts.data } )
         .then((response) => {
+            props.accounts.data = response.data.accounts;
             progressText.value = response.data.updated.toString() + ' Xero Accounts were updated.';
             setTimeout(() => loading.value = false, 2000);
         })
@@ -267,6 +280,9 @@ const process_sync = () => {
                                         </td>
                                         <td class="p-2 text-right">
                                                 {{ $format.php(xero_account.annual_budget) }}
+                                        </td>
+                                        <td class="p-2 text-right">
+                                                {{ $format.php(xero_account.pending_budget) }}
                                         </td>
                                         <td class="p-2 text-right ">
                                             <span class="flex gap-2 items-center justify-end">

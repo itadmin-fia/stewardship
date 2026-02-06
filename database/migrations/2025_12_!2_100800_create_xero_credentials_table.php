@@ -42,6 +42,11 @@ return new class extends Migration
                 $table->uuid('xero_contact_id')->nullable();
             });
         }
+        if(!Schema::hasColumn('xero_accounts', 'pending_budget')){
+            Schema::table('xero_accounts', function (Blueprint $table){
+                $table->bigInteger('pending_budget');
+            });
+        }
 
         XeroApi::create([
             'token' => null,

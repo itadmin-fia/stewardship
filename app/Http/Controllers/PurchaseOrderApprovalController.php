@@ -62,6 +62,7 @@ class PurchaseOrderApprovalController extends Controller
             ->join('categories as business_status', 'purchase_order_approvals.business_status_id', 'business_status.id')
             ->join('users as department_user', 'purchase_order_approvals.department_user_id', 'department_user.id')
             ->join('users as business_user', 'purchase_order_approvals.business_user_id', 'business_user.id')
+            ->when($request->filled('id'), fn($q) => $q->where('purchase_orders.id', '=', $request->id))
             ->when($request->filled('department'), fn($q) => $q->where('purchase_order_approvals.department_id', '=', $request->department))
             ->when($request->filled('description'), fn($q) => $q->where('purchase_orders.description', 'LIKE', '%' . $request->description . '%'))
             ->when($request->filled('department_status'), fn($q) => $q->where('department_status_id', '=', $request->department_status))

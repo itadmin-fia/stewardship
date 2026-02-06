@@ -8,6 +8,8 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
 use App\Helpers\DBHelper;
+use App\Models\PurchaseOrderDetail;
+use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Support\Carbon;
 
 class XeroAccountController extends Controller
@@ -33,6 +35,7 @@ class XeroAccountController extends Controller
             ->when($request->filled('department'), fn($q) => $q->where('xero_accounts.department_id', $request->department))
             ->when($request->filled('annual_budget'), fn($q) => $q->where('annual_budget', '>=', $request->annual_budget))
             ->when($request->filled('used_budget'), fn($q) => $q->where('used_budget', '>=', $request->used_budget))
+            ->when($request->filled('pending_budget'), fn($q) => $q->where('pending_budget', '>=', $request->pending_budget))
             ->select('xero_accounts.*')
             ->with('department:id,name')
             ->orderBy($sort, $sort_direction)
@@ -134,6 +137,7 @@ class XeroAccountController extends Controller
             'department_id' => 'required|int',
             'annual_budget' => 'numeric|min:0|max:9223372036854775807',
             'used_budget' => 'numeric|min:0|max:9223372036854775807',
+            'pending_budget' => 'numeric|min:0|max:9223372036854775807',
         ]);
         $date = Carbon::now();
         
@@ -143,6 +147,7 @@ class XeroAccountController extends Controller
             'department_id' => $request->department_id,
             'annual_budget' => $request->annual_budget ?? 0.00,
             'used_budget' => $request->used_budget ?? 0.00,
+            'pending_budget' => $request->pending_budget ?? 0.00,
             'updated_at' => $date
         ]);
 
@@ -158,9 +163,45 @@ class XeroAccountController extends Controller
             'xero_accounts.*.department_id' => 'required|int',
             'xero_accounts.*.annual_budget' => 'numeric|min:0|max:9223372036854775807',
             'xero_accounts.*.used_budget' => 'numeric|min:0|max:9223372036854775807',
-        ]);
+        ]);        
         
-        return DBHelper::BulkUpdateTable('xero_accounts', $request->xero_accounts, ['code', 'name', 'department_id', 'annual_budget', 'used_budget']);
+        $xero_account_ids = [];
+
+        //Xero Account IDs to Update
+        foreach($request->xero_accounts as $xero_account)
+        {
+            array_push($xero_account_ids, $xero_account['id']);
+        }
+
+        //Find incomplete Details & Group By xero_account_id
+        $complete_id = CacheHelper::CacheFindObj('statuses', 'name', 'Complete')['id'];
+        $details = PurchaseOrderDetail::join('purchase_orders as po', 'purchase_order_details.purchase_order_id', 'po.id')
+        ->where('po.status_id', '!=', $complete_id)
+        ->whereIn('xero_account_id', $xero_account_ids)
+        ->get(['xero_account_id', 'amount'])
+        ->toArray();
+        $xero_accounts = [];
+
+        //Combine Details on xero_account_id to get the sum of pending
+        foreach($details as $det)
+        {
+            $xero_accounts[$det['xero_account_id']] = (array_key_exists($det['xero_account_id'], $xero_accounts) === false ? 0 : $xero_accounts[$det['xero_account_id']]) + $det['amount'];
+        }
+
+        $upd_accounts = [];
+
+        //Set pending_budget for Each Account Update
+        foreach($request->xero_accounts as $xero_account)
+        {
+            $xero_account['pending_budget'] = (array_key_exists($xero_account['id'], $xero_accounts) === false ? 0 : $xero_accounts[$xero_account['id']]);
+            array_push($upd_accounts, $xero_account);
+
+            CacheHelper::Cache('xeroAccounts', false, $xero_account);
+        }
+        
+        $ret = DBHelper::BulkUpdateTable('xero_accounts', $upd_accounts, ['code', 'name', 'department_id', 'annual_budget', 'used_budget', 'pending_budget']);
+
+        return ['updated' => $ret['updated'], 'accounts' => $upd_accounts];
     }
 
     /**
