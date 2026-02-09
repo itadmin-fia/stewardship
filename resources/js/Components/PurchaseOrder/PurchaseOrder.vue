@@ -3,6 +3,7 @@ import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { formatDateTZ } from '@/helpers/dates';
+import XeroAccountSummary from './XeroAccountSummary.vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -80,12 +81,12 @@ const page = usePage();
                     {{ order_detail.item_description }}
                 </p>
             </td>   
-            <td class="p-2 text-left">
+            <td class="p-2 text-right">
                 <p>
                     {{ order_detail.qty }}
                 </p>
             </td>                                           
-            <td class="p-2 text-left">
+            <td class="p-2 text-right">
                 <p>
                     {{ $format.php(order_detail.price) }}
                 </p>
@@ -100,16 +101,16 @@ const page = usePage();
                     {{ order_detail.status.name }}
                 </p>
             </td>
-            <td class="p-2 text-left">
+            <td class="p-2 text-right">
                 <p>
-                    {{ $format.php(order_detail.amount) }}
+                    <XeroAccountSummary :xero_account="order_detail.xero_account" :amount="order_detail.amount" :pending="(order_detail.id > 0 ? -order_detail.amount : 0)"></XeroAccountSummary>
                 </p>
             </td>
         </tr>
     </Table>
     <div class="flex flex-col gap-4"> 
         <div class="flex justify-end py-2 px-8">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight text-right">
                 Total: {{ $format.php(purchase_order.total) }}
             </h2>
         </div>

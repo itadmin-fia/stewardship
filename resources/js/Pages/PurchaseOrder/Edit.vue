@@ -13,6 +13,7 @@ import { PlusIcon } from '@heroicons/vue/24/outline';
 import { TrashIcon } from '@heroicons/vue/24/outline';
 import CommentBox from '@/Components/CommentBox.vue';
 import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderApproval.vue';
+import XeroAccountSummary from '@/Components/PurchaseOrder/XeroAccountSummary.vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -135,6 +136,7 @@ const updateDetail = (detail, label, event) =>
         var $total = form.total - detail.amount;
         detail.amount = detail.qty * detail.price;
         form.total = $total + detail.amount;
+        detail.xero_account = props.accounts.find(a=> detail.xero_account_id == a.id);
     }
 }
 
@@ -290,7 +292,8 @@ const filter_accounts = () =>
                                     <td class="p-2 text-left"> 
                                         <select
                                             class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                            :id="order_detail.id + '_xero_account'" :name="order_detail.id + '_xero_account_id'" v-model.number="order_detail.xero_account_id">
+                                            :id="order_detail.id + '_xero_account'" :name="order_detail.id + '_xero_account_id'" v-model.number="order_detail.xero_account_id"
+                                            v-on:change="updateDetail(order_detail, 'Account', $event)">
                                             <option value="0">- Select -</option>
                                             <option :value="account.id" v-for="account in rAccounts">{{
                                                 account.name }}
@@ -313,7 +316,7 @@ const filter_accounts = () =>
                                     </td>
                                     <td class="p-2 text-right">
                                         <p>
-                                            {{ $format.php(order_detail.amount) }}
+                                            <XeroAccountSummary :xero_account="order_detail.xero_account" :amount="order_detail.amount" :pending="(order_detail.id > 0 ? -order_detail.amount : 0)"></XeroAccountSummary>
                                         </p>
                                     </td>
                                     <td class="p-2 text-right ">

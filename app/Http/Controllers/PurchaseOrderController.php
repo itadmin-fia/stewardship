@@ -152,14 +152,14 @@ class PurchaseOrderController extends Controller
         $page = session('currentPage');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',        
             'details:id,purchase_order_id,item_description,qty,price,xero_account_id,status_id,amount', 
-            'details.xero_account:id,name', 'details.status:id,name', 'approval',
+            'details.xero_account:id,name,annual_budget,used_budget,pending_budget', 'details.status:id,name', 'approval',
             'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
             'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name', 'approval.purchase_order:id,description' );
 
         return Inertia::render('PurchaseOrder/Show', [
             'purchase_order' => $purchase_order,
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
-            'supplier' => CacheHelper::CacheFindObj('xeroContacts', 'contactid', $purchase_order->xero_contact_id)['name'],
+            'supplier' => $purchase_order->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $purchase_order->xero_contact_id)['name'] : '',
             'currentPage' => $page,
         ]);
     }
@@ -172,7 +172,7 @@ class PurchaseOrderController extends Controller
         $page = session('currentPage');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
             'details:id,purchase_order_id,item_description,qty,price,xero_account_id,status_id,amount', 
-            'details.xero_account:id,name', 'details.status:id,name', 'approval',
+            'details.xero_account:id,name,annual_budget,used_budget,pending_budget', 'details.status:id,name', 'approval',
             'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
             'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name' );
         $user = CacheHelper::User();;
