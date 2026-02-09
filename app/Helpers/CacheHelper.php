@@ -59,7 +59,7 @@ class CacheHelper
                 case 'statuses': $cache = Category::where('type', 'status')->select('id', 'name')->get()->toArray(); break;
                 case 'priorities': $cache = Category::where('type', 'priority')->select('id', 'name')->get()->toArray(); break;
                 case 'departments': $cache = Department::select('id', 'name', 'head_id', 'acting_head_id')->get()->toArray(); break;
-                case 'xeroAccounts': $cache = XeroAccount::select('id', 'code', 'name', 'department_id', 'used_budget', 'annual_budget')->get()->toArray(); break;
+                case 'xeroAccounts': $cache = XeroAccount::select('id', 'code', 'name', 'department_id', 'used_budget', 'annual_budget', 'pending_budget')->get()->toArray(); break;
                 case 'xeroApi': $cache = XeroApi::first(); break;
                 case 'xeroContacts': $cache = new XeroApiController()->get_contacts(); $ttl = 300; break;
                 case 'deptHeads': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_heads();")), true); break;
