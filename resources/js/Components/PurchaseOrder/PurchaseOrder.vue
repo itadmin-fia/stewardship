@@ -4,6 +4,7 @@ import TH from '@/Components/TH.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { formatDateTZ } from '@/helpers/dates';
 import XeroAccountSummary from './XeroAccountSummary.vue';
+import { ref, onBeforeMount } from 'vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -11,6 +12,78 @@ const props = defineProps({
 });
 
 const page = usePage();
+
+const getPendingBudget = (detail_id, account_id) =>{
+    var $pending = 0;
+    for(let i = 0; i < props.purchase_order.details.length; i++)
+    {
+        if(props.purchase_order.details[i].id != detail_id && props.purchase_order.details[i].xero_account_id == account_id && props.purchase_order.details[i].amount !== undefined)
+        {
+            $pending += Number(props.purchase_order.details[i].amount);
+        }
+    }
+    return $pending;
+}
+
+const overBudget = ref(false);
+const handleBudgetCheck = (event) => {
+  // 1. event.source is the 'trigger' div/ref from the component
+  var $det = props.purchase_order.details.find(d => d.id == event.detail_id)
+  if(event.remaining < 0)
+  {
+    overBudget.value = true;    
+    $det.over_budget = true;
+    const element = event.source;
+    
+    if (element) {
+        // 2. Find the nearest table row
+        const row = element.closest('tr');
+        
+        if (row) {
+        // 3. Add the animation class
+        row.classList.add('animate-shake-row');
+        
+        // 4. Remove it after 1 second so it can be re-triggered
+        setTimeout(() => {
+            row.classList.remove('animate-shake-row');
+        }, 500);
+        }
+    }
+  }
+  else
+  {
+    overBudget.value = false;
+    $det.over_budget = false;
+    for(let i = 0; i < props.purchase_order.details.length; i++)
+    {
+        if(props.purchase_order.details[i].over_budget)
+        {
+            overBudget.value = true;
+            break;
+        }
+    }
+  }
+};
+
+const setAccountTotals = () => {
+    var $budgets = [];
+    for(let i = 0; i < props.purchase_order.details.length; i++)
+    {
+        if($budgets[props.purchase_order.details[i].xero_account_id] === undefined)
+            $budgets[props.purchase_order.details[i].xero_account_id] = 0;
+
+        $budgets[props.purchase_order.details[i].xero_account_id] += Number(props.purchase_order.details[i].amount);
+    }
+    for(let i = 0; i < props.purchase_order.details.length; i++)
+    {
+        props.purchase_order.details[i].account_total = $budgets[props.purchase_order.details[i].xero_account_id];
+    }
+}
+
+onBeforeMount(() => {
+    setAccountTotals();
+});
+
 </script>
 
 <template>
@@ -103,15 +176,15 @@ const page = usePage();
             </td>
             <td class="p-2 text-right">
                 <p>
-                    <XeroAccountSummary :xero_account="order_detail.xero_account" :amount="order_detail.amount" :pending="(order_detail.id > 0 ? -order_detail.amount : 0)"></XeroAccountSummary>
+                    <XeroAccountSummary @budget_check="handleBudgetCheck" :detail_id="order_detail.id" :xero_account="order_detail.xero_account" :amount="order_detail.amount" :pending="getPendingBudget(order_detail.id, order_detail.xero_account_id)" :account_total="order_detail.account_total"></XeroAccountSummary>
                 </p>
             </td>
         </tr>
     </Table>
     <div class="flex flex-col gap-4"> 
         <div class="flex justify-end py-2 px-8">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight text-right">
-                Total: {{ $format.php(purchase_order.total) }}
+            <h2 :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
+                Total: {{ $format.php(purchase_order.total) }} 
             </h2>
         </div>
     </div>

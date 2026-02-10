@@ -13,7 +13,7 @@ const minWidth = props.min_width > 0 ? (props.min_width + 'px') : 'none';
 
 <template>
     <div class="overflow-x-auto">
-        <table :class="'table-fixed border-collapse w-full freeze-' + freezeClass" :style="'min-width: ' + minWidth + ';'">
+        <table :class="'table-fixed border-collapse w-full overflow-hidden freeze-' + freezeClass" :style="'min-width: ' + minWidth + ';'">
             <thead>
                 <slot name="head"></slot>
             </thead>

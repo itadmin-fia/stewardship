@@ -125,6 +125,19 @@ min-width: 100px;
         transform: rotate(360deg);  /* Firefox 16+, IE 10+, Opera */
     }
 }
+@keyframes shake-decay {
+  0% { transform: translateX(0); }
+  15% { transform: translateX(-8px); background-color: rgba(239, 68, 68, 0.2);}
+  30% { transform: translateX(7px); background-color: rgba(239, 68, 68, 0.15);}
+  45% { transform: translateX(-5px); background-color: rgba(239, 68, 68, 0.10);}
+  60% { transform: translateX(3px); background-color: rgba(239, 68, 68, 0.05);}
+  75% { transform: translateX(-1px); background-color: rgba(239, 68, 68, 0.025);}
+  100% { transform: translateX(0); background-color: transparent;}
+}
+
+.animate-shake-row {
+  animation: shake-decay 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
 
 table.freeze-1 > thead:first-child > tr:first-child > th:first-child {
     position: absolute;

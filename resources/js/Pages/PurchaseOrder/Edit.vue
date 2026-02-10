@@ -114,8 +114,11 @@ const addDetail = (event) =>
 const removeDetail = (detail_id, event) =>
 {
     event.preventDefault();
+    var $detail = form.details.find(d => d.id === detail_id);
+    form.total = form.total - $detail.amount;
     form.details = form.details.filter(p => p.id !== detail_id);
-    $cnt = 0;
+    
+    var $cnt = 0;
     for(let i = 0; i < form.details.length; i++)
     {
         if(form.details[i].id < 0)
@@ -132,15 +135,86 @@ const updateDetail = (detail, label, event) =>
         event.target.setCustomValidity(label + ' must be greater than 0.');
     else
     {
-            event.target.setCustomValidity('');
+        event.target.setCustomValidity('');
         var $total = form.total - detail.amount;
         detail.amount = detail.qty * detail.price;
         form.total = $total + detail.amount;
         detail.xero_account = props.accounts.find(a=> detail.xero_account_id == a.id);
+        detail.account_total = accountTotals.value[detail.xero_account_id];
     }
 }
 
+const getPendingBudget = (detail_id, account_id) =>{
+    var $pending = 0;
+    for(let i = 0; i < form.details.length; i++)
+    {
+        if(form.details[i].id != detail_id && form.details[i].xero_account_id == account_id && form.details[i].amount !== undefined)
+        {
+            $pending += Number(form.details[i].amount);
+        }
+    }
+    return $pending;
+}
+
+const overBudget = ref(false);
+const handleBudgetCheck = (event) => {
+  // 1. event.source is the 'trigger' div/ref from the component
+  var $det = form.details.find(d => d.id == event.detail_id)
+  if(event.remaining < 0)
+  {
+    overBudget.value = true;    
+    $det.over_budget = true;
+    const element = event.source;
+    
+    if (element) {
+        // 2. Find the nearest table row
+        const row = element.closest('tr');
+        
+        if (row) {
+        // 3. Add the animation class
+        row.classList.add('animate-shake-row');
+        
+        // 4. Remove it after 1 second so it can be re-triggered
+        setTimeout(() => {
+            row.classList.remove('animate-shake-row');
+        }, 500);
+        }
+    }
+  }
+  else
+  {
+    overBudget.value = false;
+    $det.over_budget = false;
+    for(let i = 0; i < form.details.length; i++)
+    {
+        if(form.details[i].over_budget)
+        {
+            overBudget.value = true;
+            break;
+        }
+    }
+  }
+};
+
+const accountTotals = ref([]);
+const setAccountTotals = () => {
+    var $budgets = [];
+    for(let i = 0; i < form.details.length; i++)
+    {
+        if($budgets[form.details[i].xero_account_id] === undefined)
+            $budgets[form.details[i].xero_account_id] = 0;
+
+        $budgets[form.details[i].xero_account_id] += Number(form.details[i].amount);
+    }
+    for(let i = 0; i < form.details.length; i++)
+    {
+        form.details[i].account_total = $budgets[form.details[i].xero_account_id];
+    }
+    return $budgets;
+}
+
 onBeforeMount(() => {
+    accountTotals.value = setAccountTotals();
     if(form.details.length < 3)
     {
         var cnt = 3 - form.details.length;
@@ -316,7 +390,7 @@ const filter_accounts = () =>
                                     </td>
                                     <td class="p-2 text-right">
                                         <p>
-                                            <XeroAccountSummary :xero_account="order_detail.xero_account" :amount="order_detail.amount" :pending="(order_detail.id > 0 ? -order_detail.amount : 0)"></XeroAccountSummary>
+                                            <XeroAccountSummary @budget_check="handleBudgetCheck" :detail_id="order_detail.id" :xero_account="order_detail.xero_account" :amount="order_detail.amount" :pending="getPendingBudget(order_detail.id, order_detail.xero_account_id)" :account_total="order_detail.account_total"></XeroAccountSummary>
                                         </p>
                                     </td>
                                     <td class="p-2 text-right ">
@@ -328,7 +402,7 @@ const filter_accounts = () =>
                             </Table>
                             <div class="flex flex-col gap-4"> 
                                 <div class="flex justify-end py-2 px-8">
-                                    <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                                    <h2 :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
                                         Total: {{ $format.php(form.total) }} 
                                     </h2>
                                 </div>
