@@ -8,9 +8,10 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
-import TableHead from '@/Components/TableHead.vue';
 import { formatDateTZ } from '@/helpers/dates';
 import CompleteButton from '@/Components/CompleteButton.vue';
+import SmartTH from '@/Components/SmartTH.vue';
+import SmartSearch from '@/Components/SmartSearch.vue';
 
 const props = defineProps({
     purchase_orders: Object,
@@ -70,58 +71,8 @@ const table = ref({
             width: 'w-36'
         }, 
     ],
-    filter_columns: [
-        {
-            filter_type: 'text_input',
-            filter_name: 'id'
-        },
-        {
-            filter_type: 'object_select',
-            filter_name: 'department',
-            items: props.departments,
-            item_value: 'id',
-            item_label: 'name',
-        },
-        {
-            filter_type: 'text_input',
-            filter_name: 'description'
-        },
-        {
-            filter_type: 'date_input',
-            filter_name: 'date'
-        },
-        {
-            filter_type: 'date_input',
-            filter_name: 'date_required'
-        },
-        {
-            filter_type: 'object_select',
-            filter_name: 'priority',
-            items: props.priorities,
-            item_value: 'id',
-            item_label: 'name',
-        },
-        {
-            filter_type: 'object_select',
-            filter_name: 'status',
-            items: props.statuses,
-            item_value: 'id',
-            item_label: 'name',
-        },
-        {
-            filter_type: 'number_input',
-            filter_name: 'total'
-        },
-    ],
     filters: {
-        id: route().params.id ?? '',
-        department: route().params.department ?? '',
-        description: route().params.description ?? '',
-        date: route().params.date ?? '',
-        date_required: route().params.date_required ?? '',
-        priority: route().params.priority ?? '',
-        status: route().params.status ?? '',
-        total: route().params.total ?? '',
+        search: route().params.search ?? '',
     },
     sort: route().params.sort ?? 'description',
     sort_direction: route().params.sort_direction ?? 'asc',
@@ -139,19 +90,34 @@ const table = ref({
     }
 })
 
+const buildSmartDB = () => {
+    var $db = [];
+    props.departments.forEach(function(item) {
+        $db.push(item.name);
+    });
+    props.priorities.forEach(function(item) {
+        $db.push(item.name);
+    });
+    props.statuses.forEach(function(item) {
+        $db.push(item.name);
+    });
+    props.purchase_orders.forEach(function(item) {
+        $db.push(String(item.id));
+        $db.push(item.description);
+        $db.push(String(item.date));
+        $db.push(String(item.date_required));
+        $db.push(String(item.total));
+    });
+
+    return $db;
+}
+
 const loading = ref(false)
 const refreshList = () => {
     loading.value = true
     router.get(route('purchase_order.index'), { 
         only: ['purchase_orders'],
-        id: table.value.filters.id, 
-        department: table.value.filters.department, 
-        description: table.value.filters.description, 
-        date: table.value.filters.date,
-        date_required: table.value.filters.date_required,
-        priority: table.value.filters.priority, 
-        status: table.value.filters.status,
-        total: table.value.filters.total,
+        search: table.value.filters.search, 
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
     }, {
@@ -193,9 +159,10 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
+                        <SmartSearch v-model="table.filters.search" :buildDbMethod="buildSmartDB"></SmartSearch>
                         <Table  :loading="loading" :columns="table.columns.length" :items_length="props.purchase_orders.data.length" :min_width="1500">
                             <template v-slot:head>
-                                <TableHead 
+                                <SmartTH 
                                 :table="table" 
                                 @refresh="refreshList"
                                 />

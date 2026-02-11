@@ -1,8 +1,7 @@
 <script setup>
-    import { ref } from 'vue';
+    import { ref, watch } from 'vue';
     import { useForm } from '@inertiajs/vue3';
     import Modal from '@/Components/Modal.vue';
-    import { TrashIcon } from '@heroicons/vue/24/outline';
     import { ClipboardDocumentCheckIcon } from "@heroicons/vue/24/outline"
 
     const props = defineProps({
@@ -18,7 +17,16 @@
     });
 
     const showMessage = props.message != undefined ? props.message : 'Completing will set the status to Complete and submit/sync to Xero.';
-    const canComplete = props.block ? false : props.admin ? true : props.permission >= 6;
+    const canComplete = ref(props.block ? false : props.admin ? true : props.permission >= 6);
+
+    const complete = () => {
+        return props.block ? false : props.admin ? true : props.permission >= 6;
+    }
+
+    // Watch for changes to the budget/amounts
+    watch(() => props.block, () => {
+        canComplete.value = complete();
+    });
 
     const modal = ref(null)
 

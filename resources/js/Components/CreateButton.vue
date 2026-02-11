@@ -8,7 +8,7 @@ import { Link } from '@inertiajs/vue3';
         admin: Boolean,
     });
 
-    const canEdit = props.admin ? true : props.permission >= 2
+    const canEdit = props.admin ? true : props.permission >= 2;
 
 </script>
 

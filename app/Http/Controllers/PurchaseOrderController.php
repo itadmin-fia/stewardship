@@ -64,13 +64,13 @@ class PurchaseOrderController extends Controller
         $date = $days90;
         $date_required = $days90;
         try{
-            $date = Carbon::createFromFormat('Y-m-d', $request->date);
+            $date = Carbon::createFromFormat('Y-m-d', $request->search);
         }
         catch(\Exception $e){
             //echo $e;
         }
         try{
-            $date_required = Carbon::createFromFormat('Y-m-d', $request->date_required);
+            $date_required = Carbon::createFromFormat('Y-m-d', $request->search);
         }
         catch(\Exception $e){
             //echo $e;

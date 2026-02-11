@@ -1,6 +1,7 @@
 <script setup>
-import { PencilIcon } from '@heroicons/vue/24/outline';
-import { Link } from '@inertiajs/vue3';
+    import { ref, watch } from 'vue';
+    import { PencilIcon } from '@heroicons/vue/24/outline';
+    import { Link } from '@inertiajs/vue3';
 
     const props = defineProps({
         href: String,
@@ -12,8 +13,16 @@ import { Link } from '@inertiajs/vue3';
         },
     });
 
-    const canEdit = props.block ? false : props.admin ? true : props.permission >= 2
+    const canEdit = ref(props.block ? false : props.admin ? true : props.permission >= 2);
 
+    const edit = () => {
+        return props.block ? false : props.admin ? true : props.permission >= 2;
+    }
+
+    // Watch for changes to the budget/amounts
+    watch(() => props.block, () => {
+        canEdit.value = edit();
+    });   
 </script>
 
 <template>

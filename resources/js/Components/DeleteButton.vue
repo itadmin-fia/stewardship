@@ -1,5 +1,5 @@
 <script setup>
-    import { ref } from 'vue';
+    import { ref, watch } from 'vue';
     import { useForm } from '@inertiajs/vue3';
     import Modal from '@/Components/Modal.vue';
     import { TrashIcon } from '@heroicons/vue/24/outline';
@@ -20,7 +20,16 @@
 
     const dconfirm = props.confirm != undefined ? props.confirm : '';
     const showMessage = props.message != undefined ? props.message : 'Are you sure you want to delete this?';
-    const canDelete = props.block ? false : props.admin ? true : props.permission >= 4;
+    const canDelete = ref(props.block ? false : props.admin ? true : props.permission >= 4);
+
+    const chk_delete = () => {
+        return props.block ? false : props.admin ? true : props.permission >= 4;
+    }
+
+    // Watch for changes to the budget/amounts
+    watch(() => props.block, () => {
+        canDelete.value = chk_delete();
+    });   
 
     const modal = ref(null)
 
