@@ -48,12 +48,16 @@ class PurchaseOrderApprovalController extends Controller
 
         $days90 = Carbon::now()->subDays(90);
         $date_required = $days90;
-        try{
-            $date_required = Carbon::createFromFormat('Y-m-d', $request->date_required);
-        }
-        catch(\Exception $e){
-            //echo $e;
-        }        
+        $field = str_replace(' ', '_', strtolower($request->field));
+        if($field === 'date_required')
+        {
+            try{
+                $date_required = Carbon::createFromFormat('Y-m-d', $request->date_required);
+            }
+            catch(\Exception $e){
+                //echo $e;
+            }      
+        }  
         
         $purchase_order_approvals = PurchaseOrderApproval::where('purchase_order_approvals.approved', '=', ($request->approved === 'true' ? 1 : 0))
             ->join('purchase_orders', 'purchase_order_approvals.purchase_order_id', 'purchase_orders.id')
@@ -62,15 +66,15 @@ class PurchaseOrderApprovalController extends Controller
             ->join('categories as business_status', 'purchase_order_approvals.business_status_id', 'business_status.id')
             ->join('users as department_user', 'purchase_order_approvals.department_user_id', 'department_user.id')
             ->join('users as business_user', 'purchase_order_approvals.business_user_id', 'business_user.id')
-            ->when($request->filled('id'), fn($q) => $q->where('purchase_orders.id', '=', $request->id))
-            ->when($request->filled('department'), fn($q) => $q->where('purchase_order_approvals.department_id', '=', $request->department))
-            ->when($request->filled('description'), fn($q) => $q->where('purchase_orders.description', 'LIKE', '%' . $request->description . '%'))
-            ->when($request->filled('department_status'), fn($q) => $q->where('department_status_id', '=', $request->department_status))
-            ->when($request->filled('business_status'), fn($q) => $q->where('business_status_id', '=', $request->business_status))
-            ->when($request->filled('department_user'), fn($q) => $q->where('department_user_id', '=', $request->department_user))
-            ->when($request->filled('business_user'), fn($q) => $q->where('business_user_id', '=', $request->business_user))
-            ->when($request->filled('total'), fn($q) => $q->where('purchase_orders.total', '>=', $request->total))
-            ->whereDate('purchase_orders.date_required', '>=', $date_required)
+            ->when($field === 'po#', fn($q) => $q->where('purchase_orders.id', '=', $request->id))
+            ->when($field === 'department', fn($q) => $q->where('purchase_order_approvals.department_id', '=', $request->id))
+            ->when($field === 'description', fn($q) => $q->where('purchase_orders.description', 'LIKE', '%' . $request->search . '%'))
+            ->when($field === 'department_status', fn($q) => $q->where('department_status_id', '=', $request->id))
+            ->when($field === 'business_status', fn($q) => $q->where('business_status_id', '=', $request->id))
+            ->when($field === 'department_user', fn($q) => $q->where('department_user_id', '=', $request->id))
+            ->when($field === 'business_user', fn($q) => $q->where('business_user_id', '=', $request->id))
+            ->when($field === 'total', fn($q) => $q->where('total', '=', $request->search))
+            ->when($field === 'date_required', fn($q) => $q->whereDate('date_required', '=', $date_required))
             ->when($view_all === false, fn($q) => $q->where('purchase_order_approvals.department_user_id', '=', $user->id)->orWhere('purchase_orders.user_id', '=', $user->id))
             ->select('purchase_order_approvals.*')
             ->with('purchase_order:id,description,date_required,total')
@@ -82,11 +86,16 @@ class PurchaseOrderApprovalController extends Controller
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
 
+        $approvals = PurchaseOrderApproval::when($view_all === false, fn($q) => $q->where('purchase_order_approvals.department_user_id', '=', $user->id)->orWhere('purchase_orders.user_id', '=', $user->id))
+            ->join('purchase_orders', 'purchase_order_approvals.purchase_order_id', 'purchase_orders.id')
+            ->get(['purchase_order_id', 'purchase_orders.description', 'purchase_orders.date_required', 'purchase_orders.total'])->toArray();
+
         return Inertia::render('PurchaseOrderApproval/Index', [
             'purchase_order_approvals' => $purchase_order_approvals,
             'departments' => CacheHelper::Cache('departments'),
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Awaiting Approval', 'Approved', 'Denied']),
             'users' => CacheHelper::Cache('deptHeads'),
+            'approvals' => $approvals,
         ]);
     }
 
@@ -103,7 +112,7 @@ class PurchaseOrderApprovalController extends Controller
         return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
-            'supplier' => CacheHelper::CacheFindObj('xeroContacts', 'contactid', $purchase_order_approval->purchase_order->xero_contact_id)['name'],
+            'supplier' => $purchase_order_approval->purchase_order->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $purchase_order_approval->purchase_order->xero_contact_id)['name'] : '',
             'currentPage' => $page,
         ]);
     }

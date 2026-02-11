@@ -18,6 +18,7 @@ const props = defineProps({
     departments: Array,
     priorities: Array,
     statuses: Array,
+    orders: Array,
 });
 
 const table = ref({
@@ -73,40 +74,30 @@ const table = ref({
     ],
     filters: {
         search: route().params.search ?? '',
+        field: route().params.field ?? '',
+        id: route().params.id ?? '',
     },
     sort: route().params.sort ?? 'description',
     sort_direction: route().params.sort_direction ?? 'asc',
-    set_filters_value: (key, id = null) => {
-        switch (key) {
-            case 'department':
-                return props.departments.find(cs => cs.id == table.value.filters[key])?.name
-            case 'priority':
-                return props.priorities.find(cs => cs.id == table.value.filters[key])?.name
-            case 'status':
-                return props.statuses.find(cs => cs.id == table.value.filters[key])?.name
-            default:
-                return '';
-        }
-    }
 })
 
 const buildSmartDB = () => {
     var $db = [];
     props.departments.forEach(function(item) {
-        $db.push(item.name);
+        $db.push({id: item.id, text: item.name, field: 'Department'});
     });
     props.priorities.forEach(function(item) {
-        $db.push(item.name);
+        $db.push({id: item.id, text: item.name, field: 'Priority'});
     });
     props.statuses.forEach(function(item) {
-        $db.push(item.name);
+        $db.push({id: item.id, text: item.name, field: 'Status'});
     });
-    props.purchase_orders.forEach(function(item) {
-        $db.push(String(item.id));
-        $db.push(item.description);
-        $db.push(String(item.date));
-        $db.push(String(item.date_required));
-        $db.push(String(item.total));
+    props.orders.forEach(function(item) {
+        $db.push({id: item.id, text: String(item.id), field: 'PO#'});
+        $db.push({id: -1, text: item.description, field: 'Description'});
+        $db.push({id: -1, text: String(item.date), field: 'Date'});
+        $db.push({id: -1, text: String(item.date_required), field: 'Date Required'});
+        $db.push({id: -1, text: String(item.total), field: 'Total'});
     });
 
     return $db;
@@ -118,6 +109,8 @@ const refreshList = () => {
     router.get(route('purchase_order.index'), { 
         only: ['purchase_orders'],
         search: table.value.filters.search, 
+        field: table.value.filters.field,
+        id: table.value.filters.id,
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
     }, {
@@ -159,7 +152,7 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <SmartSearch v-model="table.filters.search" :buildDbMethod="buildSmartDB"></SmartSearch>
+                        <SmartSearch :table="table" :buildDbMethod="buildSmartDB" @refresh="refreshList" v-model="table.filters.search"></SmartSearch>
                         <Table  :loading="loading" :columns="table.columns.length" :items_length="props.purchase_orders.data.length" :min_width="1500">
                             <template v-slot:head>
                                 <SmartTH 

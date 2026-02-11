@@ -9,12 +9,15 @@ import Table from '@/Components/Table.vue';
 import TableHead from '@/Components/TableHead.vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import { formatDateTZ } from '@/helpers/dates';
+import SmartTH from '@/Components/SmartTH.vue';
+import SmartSearch from '@/Components/SmartSearch.vue';
 
 const props = defineProps({
     purchase_order_approvals: Object,
     departments: Array,
     statuses: Array,
     users: Array,
+    approvals: Array,
 });
 
 const page = usePage();
@@ -78,105 +81,47 @@ const table = ref({
             width: 'w-36'
         },  
     ],
-    filter_columns: [
-        {
-            filter_type: 'text_input',
-            filter_name: 'id'
-        },
-        {
-            filter_type: 'object_select',
-            filter_name: 'department',
-            items: props.departments,
-            item_value: 'id',
-            item_label: 'name',
-        },
-        {
-            filter_type: 'text_input',
-            filter_name: 'description'
-        },
-        {
-            filter_type: 'date_input',
-            filter_name: 'date_required'
-        },
-        {
-            filter_type: 'object_select',
-            filter_name: 'department_user',
-            items: props.users,
-            item_value: 'id',
-            item_label: 'full_name',
-        },
-        {
-            filter_type: 'object_select',
-            filter_name: 'department_status',
-            items: props.statuses,
-            item_value: 'id',
-            item_label: 'name',
-        },
-        {
-            filter_type: 'object_select',
-            filter_name: 'business_user',
-            items: props.users,
-            item_value: 'id',
-            item_label: 'full_name',
-        },
-        {
-            filter_type: 'object_select',
-            filter_name: 'business_status',
-            items: props.statuses,
-            item_value: 'id',
-            item_label: 'name',
-        },
-        {
-            filter_type: 'number_input',
-            filter_name: 'total'
-        },
-    ],
     filters: {
+        search: route().params.search ?? '',
+        field: route().params.field ?? '',
         id: route().params.id ?? '',
-        department: route().params.department ?? '',
-        description: route().params.description ?? '',
-        date_required: route().params.date_required ?? '',
-        department_user: route().params.department_user ?? '',
-        department_status: route().params.department_status ?? '',
-        business_user: route().params.business_user ?? '',
-        business_status: route().params.business_status ?? '',
-        total: route().params.total ?? '',
         approved: approved,
     },
     sort: route().params.sort ?? 'description',
     sort_direction: route().params.sort_direction ?? 'asc',
-    set_filters_value: (key, id = null) => {
-        switch (key) {
-            case 'department':
-                return props.departments.find(cs => cs.id == table.value.filters[key])?.name
-            case 'department_user':
-                return props.users.find(cs => cs.id == table.value.filters[key])?.full_name
-            case 'department_status':
-                return props.statuses.find(cs => cs.id == table.value.filters[key])?.name
-            case 'business_user':
-                return props.users.find(cs => cs.id == table.value.filters[key])?.full_name
-            case 'business_status':
-                return props.statuses.find(cs => cs.id == table.value.filters[key])?.name
-            default:
-                return '';
-        }
-    }
 })
+
+const buildSmartDB = () => {
+    var $db = [];
+    props.departments.forEach(function(item) {
+        $db.push({id: item.id, text: item.name, field: 'Department'});
+    });
+    props.users.forEach(function(item) {
+        $db.push({id: item.id, text: item.full_name, field: 'Head of Dept'});
+        $db.push({id: item.id, text: item.full_name, field: 'Business Mgr'});
+    });
+    props.statuses.forEach(function(item) {
+        $db.push({id: item.id, text: item.name, field: 'Dept Status'});
+        $db.push({id: item.id, text: item.name, field: 'Business Status'});
+    });
+    props.approvals.forEach(function(item) {
+        $db.push({id: item.purchase_order_id, text: String(item.purchase_order_id), field: 'PO#'});
+        $db.push({id: -1, text: item.description, field: 'Description'});
+        $db.push({id: -1, text: String(item.date_required), field: 'Date Required'});
+        $db.push({id: -1, text: String(item.total), field: 'Total'});
+    });
+
+    return $db;
+}
 
 const loading = ref(false)
 const refreshList = () => {
     loading.value = true
     router.get(route('purchase_order_approval.index'), { 
         only: ['purchase_order_approvals'],
+        search: table.value.filters.search, 
+        field: table.value.filters.field,
         id: table.value.filters.id,
-        department: table.value.filters.department, 
-        description: table.value.filters.description, 
-        date_required: table.value.filters.date_required,
-        department_user: table.value.filters.department_user, 
-        department_status: table.value.filters.department_status, 
-        business_user: table.value.filters.business_user,
-        business_status: table.value.filters.business_status,
-        total: table.value.filters.total,
         approved: table.value.filters.approved,
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
@@ -225,9 +170,10 @@ const breadcrumbs = [
             <div class="py-4">                
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
+                        <SmartSearch :table="table" :buildDbMethod="buildSmartDB" @refresh="refreshList" v-model="table.filters.search"></SmartSearch>
                         <Table  :loading="loading" :columns="table.columns.length" :items_length="props.purchase_order_approvals.data.length" :min_width="1500">
                             <template v-slot:head>
-                                <TableHead 
+                                <SmartTH 
                                 :table="table" 
                                 @refresh="refreshList"
                                 />

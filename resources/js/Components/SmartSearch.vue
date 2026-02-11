@@ -2,15 +2,16 @@
 import { onMounted, ref } from 'vue';
 
 const props = defineProps({
-    modelValue: String,
+    table: Object,
     buildDbMethod: {
         type: Function,
         default: null
     }
 });
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['refresh'])
 
+const search = ref('');
 const input = ref(null);
 const suggestions = ref([]);
 const searchDB = ref([]);
@@ -21,22 +22,21 @@ let debounceTimeout = null;
 onMounted(async() => {
     if(searchDB.value.length === 0)
         searchDB.value = await props.buildDbMethod();
-    if (input.value.hasAttribute('autofocus')) {
-        input.value.focus();
-    }
+    input.value.focus();
 });
 
 const fetchSuggestions = async (query) => {
     if(searchDB.value.length === 0)
         searchDB.value = await props.buildDbMethod();
+    const $search = query.toLowerCase();
     
-    return searchDB.value.filter(item => item.toLowerCase().includes(query.toLowerCase()));
+    return searchDB.value.filter(item => item.text.toLowerCase().includes($search));
 };
 
 const handleInput = (event) => {
     const value = event.target.value;
 
-    if (!props.buildDBMethod) return;
+    if (!props.buildDbMethod) return;
 
     clearTimeout(debounceTimeout);
     highlightedIndex.value = -1; // Reset highlight on new input
@@ -48,6 +48,7 @@ const handleInput = (event) => {
     }
 
     debounceTimeout = setTimeout(async () => {
+        search.value = value;
         const results = await fetchSuggestions(value);
         suggestions.value = results.slice(0, 5);
         showSuggestions.value = suggestions.value.length > 0;
@@ -56,7 +57,11 @@ const handleInput = (event) => {
 
 const selectSuggestion = (suggestion) => {
     if (!suggestion) return;
-    emit('update:modelValue', suggestion);
+    props.table.filters.search = suggestion.text;
+    props.table.filters.field = suggestion.field;
+    props.table.filters.id = suggestion.id;
+    search.value = suggestion.text;
+    emit('refresh');
     showSuggestions.value = false;
     suggestions.value = [];
     highlightedIndex.value = -1;
@@ -94,36 +99,39 @@ const closeSuggestions = () => {
         highlightedIndex.value = -1;
     }, 200);
 };
-
-defineExpose({ focus: () => input.value.focus() });
 </script>
 
 <template>
-    <div class="relative inline-block w-full">
-        <input
-            ref="input"
-            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm w-full"
-            :value="modelValue"
-            @input="handleInput"
-            @keydown="onKeyDown"
-            @blur="closeSuggestions"
-            autocomplete="off"
-        >
-
-        <ul v-if="showSuggestions" 
-            class="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg overflow-hidden max-h-60 overflow-y-auto">
-            <li 
-                v-for="(suggestion, index) in suggestions" 
-                :key="index"
-                @mousedown="selectSuggestion(suggestion)"
-                @mouseover="highlightedIndex = index"
-                :class="[
-                    'px-4 py-2 cursor-pointer text-sm transition-colors',
-                    highlightedIndex === index ? 'bg-indigo-600 text-white' : 'text-gray-700 hover:bg-indigo-50'
-                ]"
+    <div class="p-4 flex">
+        <label class="block font-bold inline-flex items-center text-primary-900">
+            <span>Search: </span>
+        </label>
+        <div class="relative inline-block w-full p-4">
+            <input
+                ref="input"
+                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm w-full"
+                :value="search"
+                @input="handleInput"
+                @keydown="onKeyDown"
+                @blur="closeSuggestions"
+                autocomplete="off"
             >
-                {{ suggestion }}
-            </li>
-        </ul>
+
+            <ul v-if="showSuggestions" 
+                class="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg overflow-hidden max-h-60 overflow-y-auto">
+                <li 
+                    v-for="(suggestion, index) in suggestions" 
+                    :key="index"
+                    @mousedown="selectSuggestion(suggestion)"
+                    @mouseover="highlightedIndex = index"
+                    :class="[
+                        'px-4 py-2 cursor-pointer text-sm transition-colors flex',
+                        highlightedIndex === index ? 'bg-indigo-200' : 'text-gray-700 hover:bg-indigo-50'
+                    ]"
+                >
+                    {{ suggestion.text }}&nbsp;&nbsp;<p class="bg-gray-500 text-white font-bold px-4 overflow-hidden">{{ suggestion.field }}</p>
+                </li>
+            </ul>
+        </div>
     </div>
 </template>

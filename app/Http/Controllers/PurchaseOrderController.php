@@ -63,30 +63,38 @@ class PurchaseOrderController extends Controller
         $days90 = Carbon::now()->subDays(90);
         $date = $days90;
         $date_required = $days90;
-        try{
-            $date = Carbon::createFromFormat('Y-m-d', $request->search);
+        $field = str_replace(' ', '_', strtolower($request->field));
+        if($field === 'date')
+        {
+            try{
+                $date = Carbon::createFromFormat('Y-m-d', $request->search);
+            }
+            catch(\Exception $e){
+                //echo $e;
+            }
         }
-        catch(\Exception $e){
-            //echo $e;
+        else if($field === 'date_required')
+        {
+            try{
+                $date_required = Carbon::createFromFormat('Y-m-d', $request->search);
+            }
+            catch(\Exception $e){
+                //echo $e;
+            }        
         }
-        try{
-            $date_required = Carbon::createFromFormat('Y-m-d', $request->search);
-        }
-        catch(\Exception $e){
-            //echo $e;
-        }        
         
         $purchase_orders = PurchaseOrder::whereDate('date', '>=', $date)
             ->join('departments as department', 'purchase_orders.department_id', 'department.id')
             ->join('categories as priority', 'purchase_orders.priority_id', 'priority.id')
             ->join('categories as status', 'purchase_orders.status_id', 'status.id')
-            ->when($request->filled('id'), fn($q) => $q->where('id', '=', $request->id))
-            ->when($request->filled('department'), fn($q) => $q->where('department_id', '=', $request->department))
-            ->when($request->filled('description'), fn($q) => $q->where('description', 'LIKE', '%' . $request->description . '%'))
-            ->when($request->filled('status'), fn($q) => $q->where('status_id', '=', $request->status))
-            ->when($request->filled('priority'), fn($q) => $q->where('priority_id', '=', $request->priority))
-            ->when($request->filled('total'), fn($q) => $q->where('total', '>=', $request->total))
-            ->when($request->filled('date_required'), fn($q) => $q->whereDate('date_required', '>=', $date_required))
+            ->when($field === 'po#', fn($q) => $q->where('purchase_orders.id', '=', $request->id))
+            ->when($field === 'department', fn($q) => $q->where('department_id', '=', $request->id))
+            ->when($field === 'description', fn($q) => $q->where('description', 'LIKE', '%' . $request->search . '%'))
+            ->when($field === 'status', fn($q) => $q->where('status_id', '=', $request->id))
+            ->when($field === 'priority', fn($q) => $q->where('priority_id', '=', $request->id))
+            ->when($field === 'total', fn($q) => $q->where('total', '=', $request->search))
+            ->when($field === 'date', fn($q) => $q->whereDate('date', '=', $date))
+            ->when($field === 'date_required', fn($q) => $q->whereDate('date_required', '=', $date_required))
             ->when($view_all === false, fn($q) => $q->where('user_id', '=', $user->id)->orWhere('department_id', '=', $dept_id))
             ->select('purchase_orders.*')
             ->with('department:id,name')
@@ -95,11 +103,15 @@ class PurchaseOrderController extends Controller
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
 
+        $orders = PurchaseOrder::when($view_all === false, fn($q) => $q->where('user_id', '=', $user->id)->orWhere('department_id', '=', $dept_id))
+            ->get(['id', 'description', 'date', 'date_required', 'total'])->toArray();
+
         return Inertia::render('PurchaseOrder/Index', [
             'purchase_orders' => $purchase_orders,
             'departments' => CacheHelper::Cache('departments'),
             'priorities' => CacheHelper::Cache('priorities'),
             'statuses' => CacheHelper::Cache('statuses'),
+            'orders' => $orders,
         ]);
     }
 
