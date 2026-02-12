@@ -67,7 +67,7 @@ class PurchaseOrderController extends Controller
         if($field === 'date')
         {
             try{
-                $date = Carbon::createFromFormat('Y-m-d', $request->search);
+                $date = Carbon::createFromFormat('m/d/Y', $request->search);
             }
             catch(\Exception $e){
                 //echo $e;
@@ -76,7 +76,7 @@ class PurchaseOrderController extends Controller
         else if($field === 'date_required')
         {
             try{
-                $date_required = Carbon::createFromFormat('Y-m-d', $request->search);
+                $date_required = Carbon::createFromFormat('m/d/Y', $request->search);
             }
             catch(\Exception $e){
                 //echo $e;
