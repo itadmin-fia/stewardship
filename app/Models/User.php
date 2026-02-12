@@ -111,6 +111,30 @@ class User extends Authenticatable
         return $this->belongsToMany(Notification::class, 'user_notifications', 'user_id', 'notification_id');
     }
 
+    /**
+     * Get all leave entitlements for the user.
+     */
+    public function leaveEntitlements(): HasMany
+    {
+        return $this->hasMany(LeaveEntitlement::class);
+    }
+
+    /**
+     * Get all leave requests submitted by the user.
+     */
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class);
+    }
+
+    /**
+     * Get the leave requests this user has approved (for managers).
+     */
+    public function managedRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class, 'approved_by');
+    }
+
     public static function generateHashedPassword($password = null)
     {
         $random = str_shuffle('abcdefghjklmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ234567890!$%^&!$%^&');
