@@ -24,6 +24,11 @@ onMounted(async() => {
     if(searchDB.value.length === 0)
         searchDB.value = await props.buildDbMethod();
     input.value.focus();
+    const filters = new URLSearchParams(window.location.search);
+    if(filters.get('search'))
+    {
+        lastSearch.value = {id: filters.get('id'), text: filters.get('search'), field: filters.get('field')};
+    }
 });
 
 const fetchSuggestions = async (query) => {
@@ -102,6 +107,10 @@ const closeSuggestions = () => {
         highlightedIndex.value = -1;
     }, 200);
 };
+
+const clearFilter = () => {
+    selectSuggestion({id: -1, text: 'No Filter', field: 'No Filter'});
+}
 </script>
 
 <template>
@@ -139,7 +148,7 @@ const closeSuggestions = () => {
                 </ul>
             </div>
             <div class="inline-block flex-1">
-                <span class="py-2 cursor-pointer text-sm transition-colors flex text-gray-700 hover:bg-indigo-50">
+                <span class="py-2 cursor-pointer text-sm transition-colors flex text-gray-700 hover:bg-indigo-50" @mousedown="clearFilter">
                     {{ lastSearch.text }}&nbsp;&nbsp;<p class="bg-gray-500 text-white font-bold px-4 overflow-hidden">{{ lastSearch.field }}</p>
                 </span>
             </div>

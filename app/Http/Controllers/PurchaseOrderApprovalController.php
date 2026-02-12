@@ -62,7 +62,7 @@ class PurchaseOrderApprovalController extends Controller
         
         $purchase_order_approvals = PurchaseOrderApproval::where('purchase_order_approvals.approved', '=', ($request->approved === 'true' ? 1 : 0))
             ->join('purchase_orders', 'purchase_order_approvals.purchase_order_id', 'purchase_orders.id')
-            ->where('purchase_orders.status_id', $request->complete ? '=': '<>'), $complete_id)
+            ->where('purchase_orders.status_id', ($request->complete ? '=': '<>'), $complete_id)
             ->join('departments as department', 'purchase_order_approvals.department_id', 'department.id')
             ->join('categories as department_status', 'purchase_order_approvals.department_status_id', 'department_status.id')
             ->join('categories as business_status', 'purchase_order_approvals.business_status_id', 'business_status.id')
