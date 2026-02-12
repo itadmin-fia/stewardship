@@ -12,6 +12,7 @@ const props = defineProps({
 const emit = defineEmits(['refresh'])
 
 const search = ref('');
+const lastSearch = ref({id: -1, text: 'No Filter', field: 'No Filter'});
 const input = ref(null);
 const suggestions = ref([]);
 const searchDB = ref([]);
@@ -51,6 +52,7 @@ const handleInput = (event) => {
         search.value = value;
         const results = await fetchSuggestions(value);
         suggestions.value = results.slice(0, 5);
+        suggestions.value.unshift({id: -1, text: value, field: 'Text'});
         showSuggestions.value = suggestions.value.length > 0;
     }, 500);
 };
@@ -60,7 +62,8 @@ const selectSuggestion = (suggestion) => {
     props.table.filters.search = suggestion.text;
     props.table.filters.field = suggestion.field;
     props.table.filters.id = suggestion.id;
-    search.value = suggestion.text;
+    search.value = '';
+    lastSearch.value = suggestion;
     emit('refresh');
     showSuggestions.value = false;
     suggestions.value = [];
@@ -102,36 +105,44 @@ const closeSuggestions = () => {
 </script>
 
 <template>
-    <div class="p-4 flex">
-        <label class="block font-bold inline-flex items-center text-primary-900">
+    <div class="p-4 inline">
+        <label class="font-bold inline items-center text-primary-900" style="padding-right: 1rem;">
             <span>Search: </span>
         </label>
-        <div class="relative inline-block w-full p-4">
-            <input
-                ref="input"
-                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm w-full"
-                :value="search"
-                @input="handleInput"
-                @keydown="onKeyDown"
-                @blur="closeSuggestions"
-                autocomplete="off"
-            >
-
-            <ul v-if="showSuggestions" 
-                class="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg overflow-hidden max-h-60 overflow-y-auto">
-                <li 
-                    v-for="(suggestion, index) in suggestions" 
-                    :key="index"
-                    @mousedown="selectSuggestion(suggestion)"
-                    @mouseover="highlightedIndex = index"
-                    :class="[
-                        'px-4 py-2 cursor-pointer text-sm transition-colors flex',
-                        highlightedIndex === index ? 'bg-indigo-200' : 'text-gray-700 hover:bg-indigo-50'
-                    ]"
+        <div class="inline">
+            <div class="relative inline-block flex-1" style="padding-right: 1rem;">
+                <input
+                    ref="input"
+                    class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm w-full"
+                    :value="search"
+                    @input="handleInput"
+                    @keydown="onKeyDown"
+                    @blur="closeSuggestions"
+                    autocomplete="off"
+                    style="width: 300px;"
                 >
-                    {{ suggestion.text }}&nbsp;&nbsp;<p class="bg-gray-500 text-white font-bold px-4 overflow-hidden">{{ suggestion.field }}</p>
-                </li>
-            </ul>
+
+                <ul v-if="showSuggestions" 
+                    class="absolute z-50 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg overflow-hidden overflow-y-auto">
+                    <li 
+                        v-for="(suggestion, index) in suggestions" 
+                        :key="index"
+                        @mousedown="selectSuggestion(suggestion)"
+                        @mouseover="highlightedIndex = index"
+                        :class="[
+                            'px-4 py-2 cursor-pointer text-sm transition-colors flex',
+                            highlightedIndex === index ? 'bg-indigo-200' : 'text-gray-700 hover:bg-indigo-50'
+                        ]"
+                    >
+                        {{ suggestion.text }}&nbsp;&nbsp;<p class="bg-gray-500 text-white font-bold px-4 overflow-hidden">{{ suggestion.field }}</p>
+                    </li>
+                </ul>
+            </div>
+            <div class="inline-block flex-1">
+                <span class="py-2 cursor-pointer text-sm transition-colors flex text-gray-700 hover:bg-indigo-50">
+                    {{ lastSearch.text }}&nbsp;&nbsp;<p class="bg-gray-500 text-white font-bold px-4 overflow-hidden">{{ lastSearch.field }}</p>
+                </span>
+            </div>
         </div>
     </div>
 </template>

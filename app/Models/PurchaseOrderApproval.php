@@ -89,6 +89,10 @@ class PurchaseOrderApproval extends Model
 
     protected $casts = [
         'date_department_approved' => 'datetime:m/d/Y',
-        'date_business_approved' => 'datetime:m/d/Y'
+        'date_business_approved' => 'datetime:m/d/Y',
+        'date' => 'datetime:m/d/Y',
+        'date_required' => 'datetime:m/d/Y',
+        'purchase_order.date' => 'datetime:m/d/Y',
+        'purchase_order.date_required' => 'datetime:m/d/Y',
     ];
 }

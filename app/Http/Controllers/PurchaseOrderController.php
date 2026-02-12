@@ -82,8 +82,10 @@ class PurchaseOrderController extends Controller
                 //echo $e;
             }        
         }
+        $complete_id = CacheHelper::CacheFindObj('statuses', 'name', 'Complete')['id'];
         
         $purchase_orders = PurchaseOrder::whereDate('date', '>=', $date)
+            ->where('status_id', ($request->complete ? '=': '<>'), $complete_id)
             ->join('departments as department', 'purchase_orders.department_id', 'department.id')
             ->join('categories as priority', 'purchase_orders.priority_id', 'priority.id')
             ->join('categories as status', 'purchase_orders.status_id', 'status.id')
@@ -95,6 +97,7 @@ class PurchaseOrderController extends Controller
             ->when($field === 'total', fn($q) => $q->where('total', '=', $request->search))
             ->when($field === 'date', fn($q) => $q->whereDate('date', '=', $date))
             ->when($field === 'date_required', fn($q) => $q->whereDate('date_required', '=', $date_required))
+            ->when($field === 'text', fn($q) => $q->where('purchase_orders.id', '=', $request->search)->orWhere('description', 'LIKE', '%' . $request->search . '%'))
             ->when($view_all === false, fn($q) => $q->where('user_id', '=', $user->id)->orWhere('department_id', '=', $dept_id))
             ->select('purchase_orders.*')
             ->with('department:id,name')
@@ -104,6 +107,8 @@ class PurchaseOrderController extends Controller
             ->paginate(30)->withQueryString();
 
         $orders = PurchaseOrder::when($view_all === false, fn($q) => $q->where('user_id', '=', $user->id)->orWhere('department_id', '=', $dept_id))
+            ->orderBy('date', 'desc')
+            ->take(100)
             ->get(['id', 'description', 'date', 'date_required', 'total'])->toArray();
 
         return Inertia::render('PurchaseOrder/Index', [

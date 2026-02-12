@@ -21,6 +21,8 @@ const props = defineProps({
     orders: Array,
 });
 
+const complete = route().params.complete == 'true' ? true : false;
+
 const table = ref({
     columns: [
         {
@@ -111,6 +113,7 @@ const refreshList = () => {
         search: table.value.filters.search, 
         field: table.value.filters.field,
         id: table.value.filters.id,
+        complete: complete,
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
     }, {

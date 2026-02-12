@@ -145,8 +145,8 @@ const adminNavigation = [
             {
                 type: 'link',
                 heading: 'View Orders',
-                href: route('purchase_order.index'),
-                active: route().current('purchase_order.*') && !route().current('purchase_order.create'),
+                href: route('purchase_order.index', {'complete': ''}),
+                active: route().current('purchase_order.index', {'complete': ''}),
                 show: canView(permissions.value?.purchase_order),
             },
             {
@@ -161,6 +161,13 @@ const adminNavigation = [
                 heading: 'Approved Orders',
                 href: route('purchase_order_approval.index', {'approved': 'true'}),
                 active: route().current('purchase_order_approval.*', {'approved': 'true'}),
+                show: canComplete(permissions.value?.purchase_order),
+            },
+            {
+                type: 'link',
+                heading: 'Completed Orders',
+                href: route('purchase_order.index', {'complete': 'true'}),
+                active: route().current('purchase_order.index', {'complete': 'true'}),
                 show: canComplete(permissions.value?.purchase_order),
             },
         ]

@@ -23,7 +23,8 @@ const props = defineProps({
 const page = usePage();
 const canComplete = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] >= 5;
 
-const approved = ref(route().params.approved == 'true' ? true : false)
+const approved = route().params.approved == 'true' ? true : false;
+const complete = route().params.complete == 'true' ? true : false;
 const table = ref({
     columns: [
         {
@@ -85,7 +86,6 @@ const table = ref({
         search: route().params.search ?? '',
         field: route().params.field ?? '',
         id: route().params.id ?? '',
-        approved: approved,
     },
     sort: route().params.sort ?? 'description',
     sort_direction: route().params.sort_direction ?? 'asc',
@@ -122,7 +122,8 @@ const refreshList = () => {
         search: table.value.filters.search, 
         field: table.value.filters.field,
         id: table.value.filters.id,
-        approved: table.value.filters.approved,
+        approved: approved,
+        complete: complete,
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
     }, {
@@ -162,9 +163,6 @@ const breadcrumbs = [
             <div class="flex flex-col md:flex-row gap-4">
                 <div class="flex-1 justify-content-start">
                     <Breadcrumbs :breadcrumbs="breadcrumbs" />
-                </div>
-                <div class="flex justify-end pt-4 px-8">
-                    <Checkbox v-model:checked="approved" label="Approved?" v-if="canComplete" />
                 </div>
             </div>
             <div class="py-4">                

@@ -52,15 +52,17 @@ class PurchaseOrderApprovalController extends Controller
         if($field === 'date_required')
         {
             try{
-                $date_required = Carbon::createFromFormat('Y-m-d', $request->date_required);
+                $date_required = Carbon::createFromFormat('Y-m-d', $request->search);
             }
             catch(\Exception $e){
                 //echo $e;
             }      
         }  
+        $complete_id = CacheHelper::CacheFindObj('statuses', 'name', 'Complete')['id'];
         
         $purchase_order_approvals = PurchaseOrderApproval::where('purchase_order_approvals.approved', '=', ($request->approved === 'true' ? 1 : 0))
             ->join('purchase_orders', 'purchase_order_approvals.purchase_order_id', 'purchase_orders.id')
+            ->where('purchase_orders.status_id', $request->complete ? '=': '<>'), $complete_id)
             ->join('departments as department', 'purchase_order_approvals.department_id', 'department.id')
             ->join('categories as department_status', 'purchase_order_approvals.department_status_id', 'department_status.id')
             ->join('categories as business_status', 'purchase_order_approvals.business_status_id', 'business_status.id')
@@ -75,6 +77,7 @@ class PurchaseOrderApprovalController extends Controller
             ->when($field === 'business_user', fn($q) => $q->where('business_user_id', '=', $request->id))
             ->when($field === 'total', fn($q) => $q->where('total', '=', $request->search))
             ->when($field === 'date_required', fn($q) => $q->whereDate('date_required', '=', $date_required))
+            ->when($field === 'text', fn($q) => $q->where('purchase_orders.id', '=', $request->search)->orWhere('purchase_orders.description', 'LIKE', '%' . $request->search . '%'))
             ->when($view_all === false, fn($q) => $q->where('purchase_order_approvals.department_user_id', '=', $user->id)->orWhere('purchase_orders.user_id', '=', $user->id))
             ->select('purchase_order_approvals.*')
             ->with('purchase_order:id,description,date_required,total')
@@ -88,6 +91,8 @@ class PurchaseOrderApprovalController extends Controller
 
         $approvals = PurchaseOrderApproval::when($view_all === false, fn($q) => $q->where('purchase_order_approvals.department_user_id', '=', $user->id)->orWhere('purchase_orders.user_id', '=', $user->id))
             ->join('purchase_orders', 'purchase_order_approvals.purchase_order_id', 'purchase_orders.id')
+            ->orderBy('purchase_orders.date', 'desc')
+            ->take(100)
             ->get(['purchase_order_id', 'purchase_orders.description', 'purchase_orders.date_required', 'purchase_orders.total'])->toArray();
 
         return Inertia::render('PurchaseOrderApproval/Index', [
