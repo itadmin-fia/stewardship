@@ -18,7 +18,7 @@ class Holiday extends Model
      * and is_recurring is treated as a boolean.
      */
     protected $casts = [
-        'holiday_date' => 'date',
+        'holiday_date' => 'date:Y-m-d',
         'is_recurring' => 'boolean',
     ];
 

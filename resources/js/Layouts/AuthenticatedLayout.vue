@@ -11,7 +11,8 @@ import Footer from './Partials/Footer.vue';
 import Toast from '@/Components/Toast.vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
 import { PhoneIcon, AtSymbolIcon } from '@heroicons/vue/24/outline'
-   import { formatDateForUrlParameter } from '@/helpers/dates'
+import { formatDateForUrlParameter } from '@/helpers/dates'
+import ModalListener from '@/Components/ModalListener.vue';
 
 const showingNavigationDropdown = ref(false);
 
@@ -169,6 +170,35 @@ const adminNavigation = [
                 href: route('purchase_order.index', {'complete': 'true'}),
                 active: route().current('purchase_order.index', {'complete': 'true'}),
                 show: canComplete(permissions.value?.purchase_order),
+            },
+        ]
+    },
+    {
+        type: 'expandable',
+        heading: 'Leave Balances',
+        active: route().current('holiday.*') || route().current('leave_request.*'),
+        show: canView(permissions.value?.holiday),
+        children: [
+            {
+                type: 'link',
+                heading: 'Holiday Calendar',
+                href: route('holiday.index'),
+                active: route().current('holiday.index'),
+                show: canView(permissions.value?.holiday),
+            },
+            {
+                type: 'link',
+                heading: 'Leave Requests',
+                href: route('leave_request.index'),
+                active: route().current('leave_request.index'),
+                show: canView(permissions.value?.leave_request),
+            },
+            {
+                type: 'link',
+                heading: 'Leave Approvals',
+                href: route('leave_request.approve'),
+                active: route().current('leave_request.approve'),
+                show: canComplete(permissions.value?.leave_request),
             },
         ]
     },
@@ -503,7 +533,7 @@ const adminNavigation = [
                     </div>
                 </div>
             </main>
-
+            <ModalListener />
             <Toast :success="$page.props.flash.success" :error="$page.props.flash.error" :status="$page.props.flash.status" />
         </div>
         <Footer :version="version"></Footer>

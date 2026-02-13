@@ -41,7 +41,7 @@ const daysInMonth = computed(() => {
         days.push({ 
             day: d, 
             date: dateStr, 
-            holiday,
+            holiday: holiday,
             isToday: dateStr === today.format('YYYY-MM-DD'),
             isPast: isPast
         });
@@ -82,12 +82,6 @@ const breadcrumbs = [
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Holiday Calendar
-                <CreateButton 
-                    :admin="$page.props.auth.user.admin" 
-                    :permission="$page.props.auth.user.role?.permissions?.['holiday'] ?? 0" 
-                    :href="route('holiday.create')" 
-                    :dynamic="true"
-                />
             </h2>
         </template>
 
@@ -132,10 +126,9 @@ const breadcrumbs = [
                                         <span v-if="cell.holiday.is_recurring" class="block italic text-[9px] opacity-70">Annual</span>
                                     </div>
 
-                                    <div v-if="!cell.padding" class="absolute top-1 right-1 flex opacity-0 group-hover:opacity-100 transition-opacity bg-white/80 rounded shadow-sm">
+                                    <div v-if="!cell.padding" class="absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 p-0.5 rounded shadow-sm z-20">
                                         <template v-if="cell.holiday">
                                             <EditButton 
-                                                class="scale-75" 
                                                 :admin="$page.props.auth.user.admin" 
                                                 :permission="$page.props.auth.user.role?.permissions?.['holiday'] ?? 0" 
                                                 :block="cell.isPast" 
@@ -143,7 +136,6 @@ const breadcrumbs = [
                                                 :dynamic="true" 
                                             />
                                             <DeleteButton 
-                                                class="scale-75" 
                                                 :heading="`Delete ${cell.holiday.name}`" 
                                                 :admin="$page.props.auth.user.admin" 
                                                 :permission="$page.props.auth.user.role?.permissions?.['holiday'] ?? 0" 
@@ -151,9 +143,9 @@ const breadcrumbs = [
                                                 :href="route('holiday.destroy', cell.holiday.id)" 
                                             />
                                         </template>
+
                                         <template v-else>
                                             <CreateButton 
-                                                class="scale-75" 
                                                 :admin="$page.props.auth.user.admin" 
                                                 :permission="$page.props.auth.user.role?.permissions?.['holiday'] ?? 0" 
                                                 :block="cell.isPast" 

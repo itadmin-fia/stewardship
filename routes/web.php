@@ -160,6 +160,14 @@ Route::put('/admin/guardians/{guardian}', [GuardianController::class, 'update'])
 Route::post('/admin/guardians', [GuardianController::class, 'store'])->middleware(['auth', 'verified'])->name('guardian.store');
 Route::delete('/admin/guardians/{guardian}', [GuardianController::class, 'destroy'])->middleware(['auth', 'verified'])->name('guardian.destroy');
 
+Route::get('/admin/guests', [GuestController::class, 'index'])->middleware(['auth', 'verified'])->name('guest.index');
+Route::get('/admin/guests/create', [GuestController::class, 'create'])->middleware(['auth', 'verified'])->name('guest.create');
+Route::get('/admin/guests/{guest}', [GuestController::class, 'show'])->middleware(['auth', 'verified'])->name('guest.show');
+Route::get('/admin/guests/{guest}/edit', [GuestController::class, 'edit'])->middleware(['auth', 'verified'])->name('guest.edit');
+Route::put('/admin/guests/{guest}', [GuestController::class, 'update'])->middleware(['auth', 'verified'])->name('guest.update');
+Route::post('/admin/guests', [GuestController::class, 'store'])->middleware(['auth', 'verified'])->name('guest.store');
+Route::delete('/admin/guests/{guest}', [GuestController::class, 'destroy'])->middleware(['auth', 'verified'])->name('guest.destroy');
+
 Route::get('/admin/holidays', [HolidayController::class, 'index'])->middleware(['auth', 'verified'])->name('holiday.index');
 Route::get('/admin/holidays/create', [HolidayController::class, 'create'])->middleware(['auth', 'verified'])->name('holiday.create');
 Route::get('/admin/holidays/{holiday}', [HolidayController::class, 'show'])->middleware(['auth', 'verified'])->name('holiday.show');
@@ -168,13 +176,8 @@ Route::put('/admin/holidays/{holiday}', [HolidayController::class, 'update'])->m
 Route::post('/admin/holidays', [HolidayController::class, 'store'])->middleware(['auth', 'verified'])->name('holiday.store');
 Route::delete('/admin/holidays/{holiday}', [HolidayController::class, 'destroy'])->middleware(['auth', 'verified'])->name('holiday.destroy');
 
-Route::get('/admin/guests', [GuestController::class, 'index'])->middleware(['auth', 'verified'])->name('guest.index');
-Route::get('/admin/guests/create', [GuestController::class, 'create'])->middleware(['auth', 'verified'])->name('guest.create');
-Route::get('/admin/guests/{guest}', [GuestController::class, 'show'])->middleware(['auth', 'verified'])->name('guest.show');
-Route::get('/admin/guests/{guest}/edit', [GuestController::class, 'edit'])->middleware(['auth', 'verified'])->name('guest.edit');
-Route::put('/admin/guests/{guest}', [GuestController::class, 'update'])->middleware(['auth', 'verified'])->name('guest.update');
-Route::post('/admin/guests', [GuestController::class, 'store'])->middleware(['auth', 'verified'])->name('guest.store');
-Route::delete('/admin/guests/{guest}', [GuestController::class, 'destroy'])->middleware(['auth', 'verified'])->name('guest.destroy');
+Route::get('/admin/leave_request', [HolidayController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_request.index');
+Route::get('/admin/leave_request/approve', [HolidayController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_request.approve');
 
 Route::get('/admin/meal_types', [MealTypeController::class, 'index'])->middleware(['auth', 'verified'])->name('meal_type.index');
 Route::get('/admin/meal_types/create', [MealTypeController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_type.create');

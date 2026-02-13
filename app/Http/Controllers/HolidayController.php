@@ -36,31 +36,24 @@ class HolidayController extends Controller
             ->get();
 
         return Inertia::render('Holiday/Index', [
-            'holidays' => $holidays,
+            'holidays' => $holidays->toArray(),
             'past' => $includePast,
         ]);
     }
 
     /**
-     * Triggered dynamically when clicking an empty date on the calendar.
+     * Show the form for creating a new holiday.
+     * Triggered by the dynamic CreateButton.
      */
     public function create(Request $request)
     {
-        $selectedDate = $request->input('date'); 
-
-        return Inertia::render('Holiday/Create', [
+        return back()->with('modal', [
+        'component' => 'Holiday/Create',
+        'props' => [
             'form_input_groups' => Holiday::formInputGroups(),
-            'record_type' => 'Holiday',
             'submit_route' => route('holiday.store'),
-            'cancel_route' => route('holiday.index'),
-            'form_data' => [
-                'initial_date' => $selectedDate
-            ],
-            'breadcrumbs' => [
-                ['label' => 'Leave Management', 'href' => ''],
-                ['label' => 'Holidays', 'href' => route('holiday.index')]
-            ]
-        ]);
+            'initial_date' => $request->query('date', Carbon::today()->format('YYYY-MM-DD')),
+        ]]);
     }
 
     public function store(Request $request)
@@ -78,7 +71,7 @@ class HolidayController extends Controller
             CacheHelper::Cache('holidays', false, $holiday);
         }
 
-        return to_route('holiday.index')->with('success', 'Holiday added successfully.');
+        return back()->with('success', $holiday->name . ' created successfully.');
     }
 
     /**
@@ -86,18 +79,13 @@ class HolidayController extends Controller
      */
     public function edit(Holiday $holiday)
     {
-        return Inertia::render('Holiday/Edit', [
-            'item' => $holiday,
+        return back()->with('modal', [
+        'component' => 'Holiday/Edit',
+        'props' => [
+            'holiday' => $holiday, // Renamed from 'item' to be specific
             'form_input_groups' => Holiday::formInputGroups(),
-            'record_type' => 'Holiday',
             'submit_route' => route('holiday.update', $holiday->id),
-            'cancel_route' => route('holiday.index'),
-            'breadcrumbs' => [
-                ['label' => 'Leave Management', 'href' => ''],
-                ['label' => 'Holidays', 'href' => route('holiday.index')],
-                ['label' => $holiday->name, 'href' => '']
-            ]
-        ]);
+        ]]);
     }
 
     public function update(Request $request, Holiday $holiday)
@@ -115,7 +103,7 @@ class HolidayController extends Controller
             CacheHelper::Cache('holidays', false, $holiday);
         }
 
-        return to_route('holiday.index')->with('success', 'Holiday updated.');
+        return back()->with('success', $holiday->name . ' updated successfully.');
     }
 
     public function destroy(Holiday $holiday)
@@ -129,6 +117,6 @@ class HolidayController extends Controller
             CacheHelper::Cache('holidays', true);
         }
 
-        return to_route('holiday.index')->with('success', 'Holiday removed.');
+        return back()->with('success', 'Holiday removed.');
     }
 }

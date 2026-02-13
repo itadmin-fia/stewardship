@@ -54,6 +54,7 @@ class HandleInertiaRequests extends Middleware
                     'message' => fn () => $request->session()->get('success')
                 ],
             ],
+            'modal' => fn () => $request->session()->get('modal'),
         ]);
     }
 }

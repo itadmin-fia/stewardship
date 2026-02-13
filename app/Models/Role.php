@@ -31,11 +31,14 @@ class Role extends Model
             'guardian',
             'guest',
         ],
+        'leave_requests' => [
+            'holiday',
+            'leave_request',
+        ],
         'administration' => [
             'department',
             'xero_account',
             'category',
-            'holiday',
         ],
         'purchase_orders' => [
             'purchase_order'

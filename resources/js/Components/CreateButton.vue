@@ -17,7 +17,7 @@ const props = defineProps({
     }
 });
 
-const canEdit = props.admin ? true : props.permission >= 2;
+const canEdit = props.admin ? true : props.permission >= 3;
 
 // Logic for Dynamic Modal injection
 const openDynamicModal = () => {
@@ -40,7 +40,7 @@ const openDynamicModal = () => {
 
 <template>
     <template v-if="!dynamic">
-        <Link v-if="canEdit && !block" :href="href" class="inline-flex items-center px-4 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150">
+        <Link v-if="canEdit && !block" :href="href" class="inline-flex items-center px-3 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150">
             <PlusIcon class="h-5 w-5 text-white"/>
         </Link>
     </template>
@@ -50,9 +50,9 @@ const openDynamicModal = () => {
             v-if="canEdit && !block" 
             type="button"
             @click.stop="openDynamicModal" 
-            class="inline-flex items-center p-1 bg-green-800 border border-transparent rounded-md font-semibold text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none transition ease-in-out duration-150"
+            class="inline-flex items-center px-3 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150"
         >
-            <PlusIcon class="h-4 w-4 text-white"/>
+            <PlusIcon class="h-5 w-5 text-white"/>
         </button>
     </template>
 </template>
