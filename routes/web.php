@@ -15,6 +15,7 @@ use App\Http\Controllers\FamilyStaffController;
 use App\Http\Controllers\FamilyStudentController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\GuestController;
+use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\MealOrderController;
@@ -121,6 +122,9 @@ Route::put('/admin/catering_companies/{catering_company}', [CateringCompanyContr
 Route::post('/admin/catering_companies', [CateringCompanyController::class, 'store'])->middleware(['auth', 'verified'])->name('catering_company.store');
 Route::delete('/admin/catering_companies/{catering_company}', [CateringCompanyController::class, 'destroy'])->middleware(['auth', 'verified'])->name('catering_company.destroy');
 
+Route::get('/admin/comments', [ObjectCommentController::class, 'index'])->middleware(['auth', 'verified'])->name('comments.index');
+Route::post('/admin/comments/store', [ObjectCommentController::class, 'store'])->middleware(['auth', 'verified'])->name('comments.store');
+
 Route::post('/admin/departments/{department}/staff', [DepartmentStaffController::class, 'store'])->middleware(['auth', 'verified'])->name('department.staff.store');
 Route::delete('/admin/departments/{department}/staff/{staff}', [DepartmentStaffController::class, 'destroy'])->middleware(['auth', 'verified'])->name('department.staff.destroy');
 Route::get('/admin/departments', [DepartmentController::class, 'index'])->middleware(['auth', 'verified'])->name('department.index');
@@ -130,19 +134,6 @@ Route::get('/admin/departments/{department}/edit', [DepartmentController::class,
 Route::put('/admin/departments/{department}', [DepartmentController::class, 'update'])->middleware(['auth', 'verified'])->name('department.update');
 Route::post('/admin/departments', [DepartmentController::class, 'store'])->middleware(['auth', 'verified'])->name('department.store');
 Route::delete('/admin/departments/{department}', [DepartmentController::class, 'destroy'])->middleware(['auth', 'verified'])->name('department.destroy');
-
-Route::get('/admin/purchase_orders', [PurchaseOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('purchase_order.index');
-Route::get('/admin/purchase_orders/create', [PurchaseOrderController::class, 'create'])->middleware(['auth', 'verified'])->name('purchase_order.create');
-Route::get('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'show'])->middleware(['auth', 'verified'])->name('purchase_order.show');
-Route::get('/admin/purchase_orders/{purchase_order}/edit', [PurchaseOrderController::class, 'edit'])->middleware(['auth', 'verified'])->name('purchase_order.edit');
-Route::put('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'update'])->middleware(['auth', 'verified'])->name('purchase_order.update');
-Route::post('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'complete'])->middleware(['auth', 'verified'])->name('purchase_order.complete');
-Route::post('/admin/purchase_orders', [PurchaseOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('purchase_order.store');
-Route::delete('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'destroy'])->middleware(['auth', 'verified'])->name('purchase_order.destroy');
-
-Route::get('/admin/purchase_order_approvals', [PurchaseOrderApprovalController::class, 'index'])->middleware(['auth', 'verified'])->name('purchase_order_approval.index');
-Route::get('/admin/purchase_order_approvals/{purchase_order_approval}', [PurchaseOrderApprovalController::class, 'show'])->middleware(['auth', 'verified'])->name('purchase_order_approval.show');
-Route::put('/admin/purchase_order_approvals/{purchase_order_approval}', [PurchaseOrderApprovalController::class, 'update'])->middleware(['auth', 'verified'])->name('purchase_order_approval.update');
 
 Route::get('/admin/families', [FamilyController::class, 'index'])->middleware(['auth', 'verified'])->name('family.index');
 Route::get('/admin/families/create', [FamilyController::class, 'create'])->middleware(['auth', 'verified'])->name('family.create');
@@ -169,6 +160,22 @@ Route::put('/admin/guardians/{guardian}', [GuardianController::class, 'update'])
 Route::post('/admin/guardians', [GuardianController::class, 'store'])->middleware(['auth', 'verified'])->name('guardian.store');
 Route::delete('/admin/guardians/{guardian}', [GuardianController::class, 'destroy'])->middleware(['auth', 'verified'])->name('guardian.destroy');
 
+Route::get('/admin/holidays', [HolidayController::class, 'index'])->middleware(['auth', 'verified'])->name('holiday.index');
+Route::get('/admin/holidays/create', [HolidayController::class, 'create'])->middleware(['auth', 'verified'])->name('holiday.create');
+Route::get('/admin/holidays/{holiday}', [HolidayController::class, 'show'])->middleware(['auth', 'verified'])->name('holiday.show');
+Route::get('/admin/holidays/{holiday}/edit', [HolidayController::class, 'edit'])->middleware(['auth', 'verified'])->name('holiday.edit');
+Route::put('/admin/holidays/{holiday}', [HolidayController::class, 'update'])->middleware(['auth', 'verified'])->name('holiday.update');
+Route::post('/admin/holidays', [HolidayController::class, 'store'])->middleware(['auth', 'verified'])->name('holiday.store');
+Route::delete('/admin/holidays/{holiday}', [HolidayController::class, 'destroy'])->middleware(['auth', 'verified'])->name('holiday.destroy');
+
+Route::get('/admin/guests', [GuestController::class, 'index'])->middleware(['auth', 'verified'])->name('guest.index');
+Route::get('/admin/guests/create', [GuestController::class, 'create'])->middleware(['auth', 'verified'])->name('guest.create');
+Route::get('/admin/guests/{guest}', [GuestController::class, 'show'])->middleware(['auth', 'verified'])->name('guest.show');
+Route::get('/admin/guests/{guest}/edit', [GuestController::class, 'edit'])->middleware(['auth', 'verified'])->name('guest.edit');
+Route::put('/admin/guests/{guest}', [GuestController::class, 'update'])->middleware(['auth', 'verified'])->name('guest.update');
+Route::post('/admin/guests', [GuestController::class, 'store'])->middleware(['auth', 'verified'])->name('guest.store');
+Route::delete('/admin/guests/{guest}', [GuestController::class, 'destroy'])->middleware(['auth', 'verified'])->name('guest.destroy');
+
 Route::get('/admin/meal_types', [MealTypeController::class, 'index'])->middleware(['auth', 'verified'])->name('meal_type.index');
 Route::get('/admin/meal_types/create', [MealTypeController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_type.create');
 Route::get('/admin/meal_types/{meal_type}', [MealTypeController::class, 'show'])->middleware(['auth', 'verified'])->name('meal_type.show');
@@ -187,9 +194,6 @@ Route::delete('/admin/menus/{menu}', [MenuController::class, 'destroy'])->middle
 Route::post('/admin/menus/{menu}/families/notification', MenuFamilyNotificationController::class)->middleware(['auth', 'verified'])->name('menu.families.notification');
 Route::post('/admin/menus/{menu}/caterer/notification', MenuCatererNotificationController::class)->middleware(['auth', 'verified'])->name('menu.caterer.notification');
 Route::post('/admin/menus/{menu}/staff/credits', MenuStaffCreditsController::class)->middleware(['auth', 'verified'])->name('menu.staff.credits.store');
-
-Route::get('/admin/comments', [ObjectCommentController::class, 'index'])->middleware(['auth', 'verified'])->name('comments.index');
-Route::post('/admin/comments/store', [ObjectCommentController::class, 'store'])->middleware(['auth', 'verified'])->name('comments.store');
 
 Route::post('/admin/menus/{menu}/order', [MealOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('meal_order.store');
 
@@ -212,20 +216,6 @@ Route::post('/admin/selected_menu_item/{selected_menu_item}/report', [SelectedMe
 Route::post('/admin/menu/{menu}/report', [MenuReportController::class, 'show'])->middleware(['auth', 'verified'])->name('menu.report');
 Route::post('/admin/menu/{menu}/pdf', [MenuPdfController::class, 'show'])->middleware(['auth', 'verified'])->name('menu.pdf');
 
-Route::get('/admin/xero_accounts', [XeroAccountController::class, 'index'])->middleware(['auth', 'verified'])->name('xero_account.index');
-Route::get('/admin/xero_accounts/create', [XeroAccountController::class, 'create'])->middleware(['auth', 'verified'])->name('xero_account.create');
-Route::get('/admin/xero_accounts/{xero_account}', [XeroAccountController::class, 'show'])->middleware(['auth', 'verified'])->name('xero_account.show');
-Route::get('/admin/xero_accounts/{xero_account}/edit', [XeroAccountController::class, 'edit'])->middleware(['auth', 'verified'])->name('xero_account.edit');
-Route::post('/admin/xero_accounts/{xero_account}', [XeroAccountController::class, 'update'])->middleware(['auth', 'verified'])->name('xero_account.update');
-Route::post('/admin/xero_accounts/update/bulk', [XeroAccountController::class, 'bulk_update'])->middleware(['auth', 'verified'])->name('xero_account.bulk_update');
-Route::post('/admin/xero_accounts', [XeroAccountController::class, 'store'])->middleware(['auth', 'verified'])->name('xero_account.store');
-Route::delete('/admin/xero_accounts/{xero_account}', [XeroAccountController::class, 'destroy'])->middleware(['auth', 'verified'])->name('xero_account.destroy');
-Route::get('/admin/xero_auth_request', [XeroApiController::class, 'xero_auth_request'])->middleware(['auth', 'verified'])->name('xero_api.auth');
-Route::get('/admin/xero_refresh', [XeroApiController::class, 'xero_refresh'])->middleware(['auth', 'verified'])->name('xero_api.auth_refresh');
-Route::get('/xero_auth', [XeroApiController::class, 'xero_auth'])->middleware(['auth', 'verified'])->name('xero_api.xero_auth');
-Route::get('/admin/xero_api/{xero_api}', [XeroApiController::class, 'show'])->middleware(['auth', 'verified'])->name('xero_api.get');
-Route::post('/admin/xero_api/{xero_api}', [XeroApiController::class, 'update'])->middleware(['auth', 'verified'])->name('xero_api.post');
-
 Route::get('/admin/menu_items', [MenuItemController::class, 'index'])->middleware(['auth', 'verified'])->name('menu_item.index');
 Route::get('/admin/menu_items/create', [MenuItemController::class, 'create'])->middleware(['auth', 'verified'])->name('menu_item.create');
 Route::get('/admin/menu_items/{menu_item}', [MenuItemController::class, 'show'])->middleware(['auth', 'verified'])->name('menu_item.show');
@@ -233,6 +223,19 @@ Route::get('/admin/menu_items/{menu_item}/edit', [MenuItemController::class, 'ed
 Route::put('/admin/menu_items/{menu_item}', [MenuItemController::class, 'update'])->middleware(['auth', 'verified'])->name('menu_item.update');
 Route::post('/admin/menu_items', [MenuItemController::class, 'store'])->middleware(['auth', 'verified'])->name('menu_item.store');
 Route::delete('/admin/menu_items/{menu_item}', [MenuItemController::class, 'destroy'])->middleware(['auth', 'verified'])->name('menu_item.destroy');
+
+Route::get('/admin/purchase_orders', [PurchaseOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('purchase_order.index');
+Route::get('/admin/purchase_orders/create', [PurchaseOrderController::class, 'create'])->middleware(['auth', 'verified'])->name('purchase_order.create');
+Route::get('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'show'])->middleware(['auth', 'verified'])->name('purchase_order.show');
+Route::get('/admin/purchase_orders/{purchase_order}/edit', [PurchaseOrderController::class, 'edit'])->middleware(['auth', 'verified'])->name('purchase_order.edit');
+Route::put('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'update'])->middleware(['auth', 'verified'])->name('purchase_order.update');
+Route::post('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'complete'])->middleware(['auth', 'verified'])->name('purchase_order.complete');
+Route::post('/admin/purchase_orders', [PurchaseOrderController::class, 'store'])->middleware(['auth', 'verified'])->name('purchase_order.store');
+Route::delete('/admin/purchase_orders/{purchase_order}', [PurchaseOrderController::class, 'destroy'])->middleware(['auth', 'verified'])->name('purchase_order.destroy');
+
+Route::get('/admin/purchase_order_approvals', [PurchaseOrderApprovalController::class, 'index'])->middleware(['auth', 'verified'])->name('purchase_order_approval.index');
+Route::get('/admin/purchase_order_approvals/{purchase_order_approval}', [PurchaseOrderApprovalController::class, 'show'])->middleware(['auth', 'verified'])->name('purchase_order_approval.show');
+Route::put('/admin/purchase_order_approvals/{purchase_order_approval}', [PurchaseOrderApprovalController::class, 'update'])->middleware(['auth', 'verified'])->name('purchase_order_approval.update');
 
 Route::get('/admin/roles', [RoleController::class, 'index'])->middleware(['auth', 'verified'])->name('role.index');
 Route::get('/admin/roles/create', [RoleController::class, 'create'])->middleware(['auth', 'verified'])->name('role.create');
@@ -258,14 +261,6 @@ Route::put('/admin/students/{student}', [StudentController::class, 'update'])->m
 Route::post('/admin/students', [StudentController::class, 'store'])->middleware(['auth', 'verified'])->name('student.store');
 Route::delete('/admin/students/{student}', [StudentController::class, 'destroy'])->middleware(['auth', 'verified'])->name('student.destroy');
 
-Route::get('/admin/guests', [GuestController::class, 'index'])->middleware(['auth', 'verified'])->name('guest.index');
-Route::get('/admin/guests/create', [GuestController::class, 'create'])->middleware(['auth', 'verified'])->name('guest.create');
-Route::get('/admin/guests/{guest}', [GuestController::class, 'show'])->middleware(['auth', 'verified'])->name('guest.show');
-Route::get('/admin/guests/{guest}/edit', [GuestController::class, 'edit'])->middleware(['auth', 'verified'])->name('guest.edit');
-Route::put('/admin/guests/{guest}', [GuestController::class, 'update'])->middleware(['auth', 'verified'])->name('guest.update');
-Route::post('/admin/guests', [GuestController::class, 'store'])->middleware(['auth', 'verified'])->name('guest.store');
-Route::delete('/admin/guests/{guest}', [GuestController::class, 'destroy'])->middleware(['auth', 'verified'])->name('guest.destroy');
-
 Route::get('/admin/users/meal_orders/{date}', [UserMealOrderController::class, 'index'])->middleware(['auth', 'verified'])->name('user_meal_order.index');
 
 Route::get('/admin/users/menu_orders', [UserMenuOrderController::class, 'index'])->middleware(['auth', RequiresFamily::class, 'verified'])->name('user_menu_order.index');
@@ -283,6 +278,20 @@ Route::get('/admin/users/{user}/edit', [UserController::class, 'edit'])->middlew
 Route::put('/admin/users/{user}', [UserController::class, 'update'])->middleware(['auth', 'verified'])->name('user.update');
 Route::post('/admin/users', [UserController::class, 'store'])->middleware(['auth', 'verified'])->name('user.store');
 Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->middleware(['auth', 'verified'])->name('user.destroy');
+
+Route::get('/admin/xero_accounts', [XeroAccountController::class, 'index'])->middleware(['auth', 'verified'])->name('xero_account.index');
+Route::get('/admin/xero_accounts/create', [XeroAccountController::class, 'create'])->middleware(['auth', 'verified'])->name('xero_account.create');
+Route::get('/admin/xero_accounts/{xero_account}', [XeroAccountController::class, 'show'])->middleware(['auth', 'verified'])->name('xero_account.show');
+Route::get('/admin/xero_accounts/{xero_account}/edit', [XeroAccountController::class, 'edit'])->middleware(['auth', 'verified'])->name('xero_account.edit');
+Route::post('/admin/xero_accounts/{xero_account}', [XeroAccountController::class, 'update'])->middleware(['auth', 'verified'])->name('xero_account.update');
+Route::post('/admin/xero_accounts/update/bulk', [XeroAccountController::class, 'bulk_update'])->middleware(['auth', 'verified'])->name('xero_account.bulk_update');
+Route::post('/admin/xero_accounts', [XeroAccountController::class, 'store'])->middleware(['auth', 'verified'])->name('xero_account.store');
+Route::delete('/admin/xero_accounts/{xero_account}', [XeroAccountController::class, 'destroy'])->middleware(['auth', 'verified'])->name('xero_account.destroy');
+Route::get('/admin/xero_auth_request', [XeroApiController::class, 'xero_auth_request'])->middleware(['auth', 'verified'])->name('xero_api.auth');
+Route::get('/admin/xero_refresh', [XeroApiController::class, 'xero_refresh'])->middleware(['auth', 'verified'])->name('xero_api.auth_refresh');
+Route::get('/xero_auth', [XeroApiController::class, 'xero_auth'])->middleware(['auth', 'verified'])->name('xero_api.xero_auth');
+Route::get('/admin/xero_api/{xero_api}', [XeroApiController::class, 'show'])->middleware(['auth', 'verified'])->name('xero_api.get');
+Route::post('/admin/xero_api/{xero_api}', [XeroApiController::class, 'update'])->middleware(['auth', 'verified'])->name('xero_api.post');
 
 // Lists
 

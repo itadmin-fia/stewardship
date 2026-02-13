@@ -35,6 +35,7 @@ class Role extends Model
             'department',
             'xero_account',
             'category',
+            'holiday',
         ],
         'purchase_orders' => [
             'purchase_order'
