@@ -17,18 +17,26 @@ const currentViewDate = ref(dayjs());
 const today = dayjs();
 const loading = ref(false);
 
+// --- Dropdown Constants ---
+const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+];
+// Generates a range: 5 years ago to 10 years in the future
+const years = Array.from({ length: 16 }, (_, i) => today.year() - 5 + i);
+
+// --- Calendar Logic ---
 const daysInMonth = computed(() => {
     const startOfMonth = currentViewDate.value.startOf('month');
     const days = [];
     
-    // Grid Padding
     for (let i = 0; i < startOfMonth.day(); i++) {
         days.push({ padding: true });
     }
 
     for (let d = 1; d <= startOfMonth.daysInMonth(); d++) {
-        const dateStr = startOfMonth.date(d).format('YYYY-MM-DD');
         const dateObj = startOfMonth.date(d);
+        const dateStr = dateObj.format('YYYY-MM-DD');
         const isPast = dateObj.isBefore(today, 'day');
         
         const holiday = props.holidays.find(h => {
@@ -49,15 +57,18 @@ const daysInMonth = computed(() => {
     return days;
 });
 
-const navigate = (direction) => {
-    const newDate = direction === 'next' 
-        ? currentViewDate.value.add(1, 'month') 
-        : currentViewDate.value.subtract(1, 'month');
-
-    // Trigger partial reload for past holidays if needed
-    if (newDate.isBefore(today, 'month') && !props.past) {
+/**
+ * Centralized Navigation Logic
+ * Handles both the relative (next/prev) and absolute (jump to) movements
+ */
+const updateCalendarView = (newDate) => {
+    // 1. Check if we need to fetch past holidays
+    const needsPastHolidays = newDate.isBefore(today, 'month');
+    
+    // 2. Trigger Inertia reload if the 'past' state doesn't match our new destination
+    if (needsPastHolidays !== props.past) {
         loading.value = true;
-        router.get(route('holiday.index'), { past: true }, {
+        router.get(route('holiday.index'), { past: needsPastHolidays }, {
             only: ['holidays', 'past'],
             preserveState: true,
             onSuccess: () => { loading.value = false; },
@@ -68,8 +79,21 @@ const navigate = (direction) => {
     currentViewDate.value = newDate;
 };
 
+const navigate = (direction) => {
+    const newDate = direction === 'next' 
+        ? currentViewDate.value.add(1, 'month') 
+        : currentViewDate.value.subtract(1, 'month');
+    updateCalendarView(newDate);
+};
+
+const jumpToDate = (type, value) => {
+    const newDate = type === 'month' 
+        ? currentViewDate.value.month(value) 
+        : currentViewDate.value.year(value);
+    updateCalendarView(newDate);
+};
+
 const breadcrumbs = [
-    { label: 'Settings', href: '' },
     { label: 'Leave Management', href: '' },
     { label: 'Holidays', href: route('holiday.index') },
 ];
@@ -92,18 +116,41 @@ const breadcrumbs = [
                     <div class="sm:px-6 lg:px-8">
                         <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8">
                             
-                            <div class="flex justify-between items-center mb-6">
-                                <h2 class="text-2xl font-bold flex items-center">
-                                    {{ currentViewDate.format('MMMM YYYY') }}
-                                </h2>
+                            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                                <div class="flex items-center gap-2">
+                                    <h2 class="text-2xl font-bold text-gray-800 mr-4 hidden lg:block">
+                                        {{ currentViewDate.format('MMMM YYYY') }}
+                                    </h2>
+                                    
+                                    <select 
+                                        :value="currentViewDate.month()" 
+                                        @change="jumpToDate('month', $event.target.value)"
+                                        class="border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm text-sm"
+                                    >
+                                        <option v-for="(month, index) in months" :key="month" :value="index">
+                                            {{ month }}
+                                        </option>
+                                    </select>
+
+                                    <select 
+                                        :value="currentViewDate.year()" 
+                                        @change="jumpToDate('year', $event.target.value)"
+                                        class="border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm text-sm"
+                                    >
+                                        <option v-for="year in years" :key="year" :value="year">
+                                            {{ year }}
+                                        </option>
+                                    </select>
+                                </div>
+
                                 <div class="flex gap-2">
-                                    <button @click="navigate('prev')" class="px-4 py-2 border rounded hover:bg-gray-50 transition">Prev</button>
-                                    <button @click="currentViewDate = dayjs()" class="px-4 py-2 border rounded hover:bg-gray-50 transition">Today</button>
-                                    <button @click="navigate('next')" class="px-4 py-2 border rounded hover:bg-gray-50 transition">Next</button>
+                                    <button @click="navigate('prev')" class="px-4 py-2 border rounded hover:bg-gray-50 transition text-sm font-medium">Prev</button>
+                                    <button @click="updateCalendarView(dayjs())" class="px-4 py-2 border rounded hover:bg-gray-50 transition text-sm font-medium bg-gray-50">Today</button>
+                                    <button @click="navigate('next')" class="px-4 py-2 border rounded hover:bg-gray-50 transition text-sm font-medium">Next</button>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-7 border-l border-t border-gray-200 min-h-[600px]">
+                            <div class="grid grid-cols-7 border-l border-t border-gray-200 min-h-[600px] relative">
                                 <div v-for="day in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']" :key="day" 
                                     class="p-2 border-r border-b bg-gray-50 text-center text-xs font-bold uppercase tracking-wider text-gray-500">
                                     {{ day }}
@@ -111,7 +158,7 @@ const breadcrumbs = [
                                 
                                 <div v-for="(cell, idx) in daysInMonth" :key="idx" 
                                     :class="[
-                                        'p-2 border-r border-b relative transition-all group',
+                                        'p-2 border-r border-b relative transition-all group min-h-[100px]',
                                         cell.padding ? 'bg-gray-50/50' : 'bg-white hover:bg-slate-50',
                                         cell.holiday ? 'bg-red-50/60' : '',
                                         cell.isToday ? 'ring-2 ring-inset ring-blue-500 z-10' : ''
@@ -129,6 +176,7 @@ const breadcrumbs = [
                                     <div v-if="!cell.padding" class="absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 p-0.5 rounded shadow-sm z-20">
                                         <template v-if="cell.holiday">
                                             <EditButton 
+                                                class="scale-75"
                                                 :admin="$page.props.auth.user.admin" 
                                                 :permission="$page.props.auth.user.role?.permissions?.['holiday'] ?? 0" 
                                                 :block="cell.isPast" 
@@ -136,6 +184,7 @@ const breadcrumbs = [
                                                 :dynamic="true" 
                                             />
                                             <DeleteButton 
+                                                class="scale-75"
                                                 :heading="`Delete ${cell.holiday.name}`" 
                                                 :admin="$page.props.auth.user.admin" 
                                                 :permission="$page.props.auth.user.role?.permissions?.['holiday'] ?? 0" 
@@ -146,6 +195,7 @@ const breadcrumbs = [
 
                                         <template v-else>
                                             <CreateButton 
+                                                class="scale-75"
                                                 :admin="$page.props.auth.user.admin" 
                                                 :permission="$page.props.auth.user.role?.permissions?.['holiday'] ?? 0" 
                                                 :block="cell.isPast" 
