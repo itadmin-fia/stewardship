@@ -4,7 +4,7 @@ import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import CreateButton from '@/Components/CreateButton.vue';
 import EditButton from '@/Components/EditButton.vue';
 import DeleteButton from '@/Components/DeleteButton.vue';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
 
@@ -16,6 +16,22 @@ const props = defineProps({
 const currentViewDate = ref(dayjs()); 
 const today = dayjs();
 const loading = ref(false);
+const isCompact = ref(false);
+
+const checkWidth = () => {
+    // 1024px is usually where calendar cells get tight
+
+    isCompact.value = window.innerWidth < 1024; 
+};
+
+onMounted(() => {
+    checkWidth();
+    window.addEventListener('resize', checkWidth);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('resize', checkWidth);
+});
 
 // --- Dropdown Constants ---
 const months = [
@@ -117,12 +133,13 @@ const breadcrumbs = [
                         <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8">
                             
                             <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-                                <div class="flex items-center gap-2">
+                                <div class="flex gap-2">
                                     <h2 class="text-2xl font-bold text-gray-800 mr-4 hidden lg:block">
                                         {{ currentViewDate.format('MMMM YYYY') }}
-                                    </h2>
-                                    
-                                    <select 
+                                    </h2> 
+                                </div>
+                                <div class="flex gap-2">
+                                  <select 
                                         :value="currentViewDate.month()" 
                                         @change="jumpToDate('month', $event.target.value)"
                                         class="border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm text-sm"
@@ -173,10 +190,10 @@ const breadcrumbs = [
                                         <span v-if="cell.holiday.is_recurring" class="block italic text-[9px] opacity-70">Annual</span>
                                     </div>
 
-                                    <div v-if="!cell.padding" class="absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 p-0.5 rounded shadow-sm z-20">
+                                    <div v-if="!cell.padding" class="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 p-0.5 rounded shadow-sm z-20">
                                         <template v-if="cell.holiday">
                                             <EditButton 
-                                                class="scale-75"
+                                                :compact="isCompact"
                                                 :admin="$page.props.auth.user.admin" 
                                                 :permission="$page.props.auth.user.role?.permissions?.['holiday'] ?? 0" 
                                                 :block="cell.isPast" 
@@ -184,7 +201,7 @@ const breadcrumbs = [
                                                 :dynamic="true" 
                                             />
                                             <DeleteButton 
-                                                class="scale-75"
+                                                :compact="isCompact"
                                                 :heading="`Delete ${cell.holiday.name}`" 
                                                 :admin="$page.props.auth.user.admin" 
                                                 :permission="$page.props.auth.user.role?.permissions?.['holiday'] ?? 0" 
@@ -195,7 +212,7 @@ const breadcrumbs = [
 
                                         <template v-else>
                                             <CreateButton 
-                                                class="scale-75"
+                                                :compact="isCompact"
                                                 :admin="$page.props.auth.user.admin" 
                                                 :permission="$page.props.auth.user.role?.permissions?.['holiday'] ?? 0" 
                                                 :block="cell.isPast" 

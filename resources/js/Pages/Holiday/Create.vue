@@ -97,7 +97,7 @@ const submit = () => {
                     </div>
 
                     <FormFooter 
-                        :cancel_href="null" 
+                        :cancel_href="'#'" 
                         @cancel="emit('close')"
                         :processing="form.processing"
                         primary_label="Create Holiday" 

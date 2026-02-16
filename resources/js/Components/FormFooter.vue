@@ -14,6 +14,13 @@ const props = defineProps({
     }
 });
 
+// Define the cancel emit
+const emit = defineEmits(['cancel']);
+
+const handleCancel = () => {
+    emit('cancel');
+};
+
 </script>
 
 <template>
@@ -24,9 +31,12 @@ const props = defineProps({
         </div>
 
         <div>
-            <Link :href="cancel_href ?? route('dashboard')" class="ml-4" :class="{ 'opacity-25': processing }" :disabled="processing" v-if="show_cancel">
+            <Link v-if="cancel_href !== '#' && show_cancel" :href="cancel_href ?? route('dashboard')" class="ml-4" :class="{ 'opacity-25': processing }" :disabled="processing">
                 Cancel
             </Link>
+            <button v-else-if="show_cancel" type="button" @click.prevent="handleCancel()" class="inline-flex items-center px-3 py-1 bg-white border border-transparent rounded-md text-black tracking-widest hover:bg-gray-200 active:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                :class="{ 'opacity-25': processing }" :disabled="!!processing"
+                >Cancel</button>
 
             <PrimaryButton dusk="submit-button" class="ml-8" :class="{ 'opacity-25': processing }" :disabled="processing">
                 {{ primary_label}}

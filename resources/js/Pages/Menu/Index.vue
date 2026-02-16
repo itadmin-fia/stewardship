@@ -15,9 +15,7 @@ import SortableTH from '@/Components/SortableTH.vue';
 import TH from '@/Components/TH.vue';
 import NotifyCatererButton from '@/Components/NotifyCatererButton.vue'
 import { ArrowDownTrayIcon, PlusIcon, PaperAirplaneIcon, CreditCardIcon } from '@heroicons/vue/24/outline';
-import { formatDate } from '@/helpers/dates'
 import dayjs from 'dayjs'
-import { forEach } from 'lodash';
 
 const props = defineProps({
     menus: Object,

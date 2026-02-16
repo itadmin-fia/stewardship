@@ -15,6 +15,10 @@ const props = defineProps({
     dynamic: {
         type: Boolean,
         default: false
+    },
+    compact: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -38,21 +42,21 @@ const openDynamicModal = () => {
     <template v-if="!dynamic">
         <Link 
             v-if="canEdit && !block" 
-            :href="href" 
-            class="inline-flex items-center px-3 py-2 bg-blue-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition ease-in-out duration-150"
+            :href="href" :title="Edit"
+            :class="[(!compact ? 'px-3 py-2' : 'px-1 py-1'), 'inline-flex items-center bg-blue-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition ease-in-out duration-150']"
         >
-            <PencilSquareIcon class="h-5 w-5 text-white"/>
+            <PencilSquareIcon :class="[(!compact ? 'h-4 w-4' : 'h-2 w-2'), 'text-white']"/>
         </Link>
     </template>
 
     <template v-else>
         <button 
             v-if="canEdit && !block" 
-            type="button"
+            type="button" :title="Edit"
             @click.stop="openDynamicModal" 
-            class="inline-flex items-center px-3 py-2 bg-blue-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition ease-in-out duration-150"
+            :class="[(!compact ? 'px-3 py-2' : 'px-1 py-1'), 'inline-flex items-center bg-blue-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition ease-in-out duration-150']"
         >
-            <PencilSquareIcon class="h-5 w-5 text-white"/>
+            <PencilSquareIcon :class="[(!compact ? 'h-4 w-4' : 'h-2 w-2'), 'text-white']"/>
         </button>
     </template>
 </template>
