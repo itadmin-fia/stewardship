@@ -111,6 +111,7 @@ const jumpToDate = (type, value) => {
 
 const breadcrumbs = [
     { label: 'Leave Management', href: '' },
+    { label: 'Admin', href: '' },
     { label: 'Holidays', href: route('holiday.index') },
 ];
 </script>

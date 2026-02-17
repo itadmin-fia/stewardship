@@ -18,6 +18,7 @@ use App\Http\Controllers\GuestController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\LogController;
+use App\Http\Controllers\LeaveTypeController;
 use App\Http\Controllers\MealOrderController;
 use App\Http\Controllers\MealTypeController;
 use App\Http\Controllers\MenuCatererNotificationController;
@@ -178,6 +179,14 @@ Route::delete('/admin/holidays/{holiday}', [HolidayController::class, 'destroy']
 
 Route::get('/admin/leave_request', [HolidayController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_request.index');
 Route::get('/admin/leave_request/approve', [HolidayController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_request.approve');
+
+Route::get('/admin/leave_types', [LeaveTypeController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_type.index');
+Route::get('/admin/leave_types/create', [LeaveTypeController::class, 'create'])->middleware(['auth', 'verified'])->name('leave_type.create');
+Route::get('/admin/leave_types/{leave_type}', [LeaveTypeController::class, 'show'])->middleware(['auth', 'verified'])->name('leave_type.show');
+Route::get('/admin/leave_types/{leave_type}/edit', [LeaveTypeController::class, 'edit'])->middleware(['auth', 'verified'])->name('leave_type.edit');
+Route::put('/admin/leave_types/{leave_type}', [LeaveTypeController::class, 'update'])->middleware(['auth', 'verified'])->name('leave_type.update');
+Route::post('/admin/leave_types', [LeaveTypeController::class, 'store'])->middleware(['auth', 'verified'])->name('leave_type.store');
+Route::delete('/admin/leave_types/{leave_type}', [LeaveTypeController::class, 'destroy'])->middleware(['auth', 'verified'])->name('leave_type.destroy');
 
 Route::get('/admin/meal_types', [MealTypeController::class, 'index'])->middleware(['auth', 'verified'])->name('meal_type.index');
 Route::get('/admin/meal_types/create', [MealTypeController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_type.create');

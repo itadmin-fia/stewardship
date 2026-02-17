@@ -33,6 +33,7 @@ class Role extends Model
         ],
         'leave_requests' => [
             'holiday',
+            'leave_type',
             'leave_request',
         ],
         'administration' => [

@@ -1,13 +1,12 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
 
 // In-house Components
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import FormFooter from '@/Components/FormFooter.vue';
-import Breadcrumbs from '@/Components/Breadcrumbs.vue';
+import Checkbox from '@/Components/Checkbox.vue';
 
 const props = defineProps({
     form_input_groups: Array,
@@ -66,15 +65,7 @@ const submit = () => {
                         </div>
 
                         <div class="flex items-end pb-2">
-                            <div class="flex items-center">
-                                <input 
-                                    id="is_recurring" 
-                                    type="checkbox" 
-                                    v-model="form.is_recurring" 
-                                    class="rounded border-gray-300 text-secondary-600 shadow-sm focus:ring-secondary-500 h-5 w-5"
-                                />
-                                <InputLabel for="is_recurring" value="Recurring Annual Holiday" class="ml-3" />
-                            </div>
+                            <Checkbox :id="is_recurring" v-model:checked="form.is_recurring" label="Recurring Annual Holiday" />
                         </div>
                     </div>
 

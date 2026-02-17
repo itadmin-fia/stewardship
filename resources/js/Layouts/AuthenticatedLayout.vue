@@ -175,16 +175,30 @@ const adminNavigation = [
     },
     {
         type: 'expandable',
-        heading: 'Leave Balances',
-        active: route().current('holiday.*') || route().current('leave_request.*'),
-        show: canView(permissions.value?.holiday),
+        heading: 'Leave Management',
+        active: route().current('holiday.*') || route().current('leave_request.*') || route().current('leave_type.*'),
+        show: canView(permissions.value?.holiday) || canView(permissions.value?.leave_type) || canView(permissions.value?.leave_request),
         children: [
             {
-                type: 'link',
-                heading: 'Holiday Calendar',
-                href: route('holiday.index'),
-                active: route().current('holiday.index'),
-                show: canView(permissions.value?.holiday),
+                type: 'expandable',
+                heading: 'Admin',
+                active: route().current('holiday.*') || route().current('leave_type.*'),
+                show: canView(permissions.value?.holiday) || canView(permissions.value?.leave_type),
+                children: [
+                {
+                    type: 'link',
+                    heading: 'Holiday Calendar',
+                    href: route('holiday.index'),
+                    active: route().current('holiday.index'),
+                    show: canView(permissions.value?.holiday),
+                },
+                {
+                    type: 'link',
+                    heading: 'Leave Types',
+                    href: route('leave_type.index'),
+                    active: route().current('leave_type.index'),
+                    show: canView(permissions.value?.leave_type),
+                }],
             },
             {
                 type: 'link',

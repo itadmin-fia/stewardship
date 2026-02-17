@@ -158,10 +158,7 @@ const breadcrumbs = [
                         <SmartSearch :table="table" :buildDbMethod="buildSmartDB" @refresh="refreshList" v-model="table.filters.search"></SmartSearch>
                         <Table  :loading="loading" :columns="table.columns.length" :items_length="props.purchase_orders.data.length" :min_width="1500">
                             <template v-slot:head>
-                                <SmartTH 
-                                :table="table" 
-                                @refresh="refreshList"
-                                />
+                                <SmartTH :table="table" @refresh="refreshList" />
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="purchase_order in purchase_orders.data" :key="purchase_order.id">
