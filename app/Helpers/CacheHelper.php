@@ -112,6 +112,23 @@ class CacheHelper
         }
     }
 
+        public static function CacheExclude($key, $prop, $find){
+        if(is_array($find))
+        {
+            $found = array_filter(self::Cache($key), function($obj) use ($prop, $find) {
+                return in_array($obj[$prop], $find) === false;
+            });
+            return $found;
+        }
+        else
+        {
+            $found = array_filter(self::Cache($key), function($obj) use ($prop, $find) {
+                return $obj[$prop] !== $find;
+            });
+            return $found;
+        }
+    }
+
     /**
      * The current user object easily wrapped and accessible.
      */

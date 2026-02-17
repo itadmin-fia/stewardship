@@ -8,7 +8,6 @@ import { ref, onBeforeMount } from 'vue';
 
 const props = defineProps({
     purchase_order: Object,
-    supplier: String,
 });
 
 const page = usePage();
@@ -112,7 +111,7 @@ onBeforeMount(() => {
         <div class="flex-1"> 
             <h3 class="uppercase text-xs font-bold text-primary-500">Supplier</h3>
             <p>
-                {{ props.supplier }}
+                {{ purchase_order.supplier }}
             </p>
         </div>
     </div>
@@ -154,12 +153,12 @@ onBeforeMount(() => {
                     {{ order_detail.item_description }}
                 </p>
             </td>   
-            <td class="p-2 text-right">
+            <td class="p-2 text-left">
                 <p>
                     {{ order_detail.qty }}
                 </p>
             </td>                                           
-            <td class="p-2 text-right">
+            <td class="p-2 text-left">
                 <p>
                     {{ $format.php(order_detail.price) }}
                 </p>
@@ -174,7 +173,7 @@ onBeforeMount(() => {
                     {{ order_detail.status.name }}
                 </p>
             </td>
-            <td class="p-2 text-right">
+            <td class="p-2 text-left">
                 <p>
                     <XeroAccountSummary @budget_check="handleBudgetCheck" :detail_id="order_detail.id" :xero_account="order_detail.xero_account" :amount="order_detail.amount" :pending="getPendingBudget(order_detail.id, order_detail.xero_account_id)" :account_total="order_detail.account_total"></XeroAccountSummary>
                 </p>
@@ -184,7 +183,7 @@ onBeforeMount(() => {
     <div class="flex flex-col gap-4"> 
         <div class="flex justify-end py-2 px-8">
             <h2 :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
-                Total: {{ $format.php(purchase_order.total) }} 
+                <span v-if="overBudget">OVERBUDGET -</span> Total: {{ $format.php(purchase_order.total) }} 
             </h2>
         </div>
     </div>

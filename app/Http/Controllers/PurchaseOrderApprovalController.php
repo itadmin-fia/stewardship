@@ -117,7 +117,6 @@ class PurchaseOrderApprovalController extends Controller
         return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
-            'supplier' => $purchase_order_approval->purchase_order->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $purchase_order_approval->purchase_order->xero_contact_id)['name'] : '',
             'currentPage' => $page,
         ]);
     }

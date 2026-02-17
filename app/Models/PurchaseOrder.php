@@ -49,7 +49,7 @@ class PurchaseOrder extends Model
 
     public function getSupplierAttribute()
     {
-        return CacheHelper::CacheFindObj('xeroContacts', 'contactid', $this->xero_contact_id);
+        return $this->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $this->xero_contact_id)['name'] : '';
     }
 
     public function to_xero_invoice()
@@ -108,5 +108,9 @@ class PurchaseOrder extends Model
     protected $casts = [
         'date' => 'datetime:m/d/Y',
         'date_required' => 'datetime:m/d/Y',
+    ];
+
+    protected $appends = [
+        'supplier'
     ];
 }

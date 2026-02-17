@@ -83,12 +83,15 @@ class PurchaseOrderController extends Controller
             }        
         }
         $complete_id = CacheHelper::CacheFindObj('statuses', 'name', 'Complete')['id'];
+        $approved = ($request->approved === 'true' || $request->complete === 'true');
         
         $purchase_orders = PurchaseOrder::whereDate('date', '>=', $date)
             ->where('status_id', ($request->complete === 'true' ? '=': '<>'), $complete_id)
             ->join('departments as department', 'purchase_orders.department_id', 'department.id')
             ->join('categories as priority', 'purchase_orders.priority_id', 'priority.id')
             ->join('categories as status', 'purchase_orders.status_id', 'status.id')
+            ->leftJoin('purchase_order_approvals as approval', 'purchase_orders.id', 'approval.purchase_order_id')
+            ->where(fn($g) => $g->whereNull('approval.id')->orWhere('approval.approved', '=', ($approved ? 1 : 0)))
             ->when($field === 'po#', fn($q) => $q->where('purchase_orders.id', '=', $request->id))
             ->when($field === 'department', fn($q) => $q->where('department_id', '=', $request->id))
             ->when($field === 'description', fn($q) => $q->where('description', 'LIKE', '%' . $request->search . '%'))
@@ -117,6 +120,7 @@ class PurchaseOrderController extends Controller
             'priorities' => CacheHelper::Cache('priorities'),
             'statuses' => CacheHelper::Cache('statuses'),
             'orders' => $orders,
+            'suppliers' => CacheHelper::Cache('xeroContacts')
         ]);
     }
 
@@ -176,7 +180,6 @@ class PurchaseOrderController extends Controller
         return Inertia::render('PurchaseOrder/Show', [
             'purchase_order' => $purchase_order,
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
-            'supplier' => $purchase_order->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $purchase_order->xero_contact_id)['name'] : '',
             'currentPage' => $page,
         ]);
     }
@@ -206,7 +209,7 @@ class PurchaseOrderController extends Controller
             'purchase_order' => $purchase_order,
             'departments' => $departments,
             'priorities' => CacheHelper::Cache('priorities'),
-            'statuses' => CacheHelper::Cache('statuses'),
+            'statuses' => CacheHelper::CacheExclude('statuses', 'name', 'Complete'),
             'accounts' => CacheHelper::Cache('xeroAccounts'),
             'suppliers' => CacheHelper::Cache('xeroContacts'),
             'currentPage' => $page,

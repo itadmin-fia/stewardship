@@ -19,6 +19,7 @@ const props = defineProps({
     priorities: Array,
     statuses: Array,
     orders: Array,
+    suppliers: Array,
 });
 
 const complete = route().params.complete == 'true' ? true : false;
@@ -42,6 +43,11 @@ const table = ref({
             sortable: true,
             sort_label: 'description',
             width: 'w-56'
+        },
+        {
+            label: 'Supplier',
+            sortable: false,
+            width: 'w-40'
         },
         {
             label: 'Date',
@@ -93,6 +99,9 @@ const buildSmartDB = () => {
     });
     props.statuses.forEach(function(item) {
         $db.push({id: item.id, text: item.name, field: 'Status'});
+    });
+    props.suppliers.forEach(function(item) {
+        $db.push({id: item.contactid, text: item.name, field: 'Supplier'});
     });
     props.orders.forEach(function(item) {
         $db.push({id: item.id, text: String(item.id), field: 'PO#'});
@@ -165,7 +174,7 @@ const breadcrumbs = [
                             </template>
 
                                 <tr class="border-b border-gray-200" v-for="purchase_order in purchase_orders.data" :key="purchase_order.id">
-                                    <td class="p-2 text-right">{{ purchase_order.id }}</td>
+                                    <td class="p-2 text-left">{{ purchase_order.id }}</td>
                                     <td class="p-2 text-left">
                                         <Link :href="($page.props.auth.user.role?.permissions?.['department'] ?? 0 >= 1 ? route('department.show', purchase_order.department.id) : '')"v-if="purchase_order.department">
                                             {{ purchase_order.department.name }}
@@ -175,12 +184,13 @@ const breadcrumbs = [
                                         <Link :href="route('purchase_order.show', purchase_order.id)">
                                             {{ purchase_order.description }}
                                         </Link>
-                                    </td>                                    
+                                    </td>
+                                    <td class="p-2 text-left">{{ purchase_order.supplier }}</td>                     
                                     <td class="p-2 text-left">{{ purchase_order.date }}</td>
                                     <td class="p-2 text-left">{{ formatDateTZ(purchase_order.date_required) }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.priority.name }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.status.name }}</td>
-                                    <td class="p-2 text-left">{{ purchase_order.total }} ₱</td>
+                                    <td class="p-2 text-left">{{ $format.php(purchase_order.total) }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
                                             <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name === 'Complete'" :href="route('purchase_order.edit', purchase_order.id)" />
