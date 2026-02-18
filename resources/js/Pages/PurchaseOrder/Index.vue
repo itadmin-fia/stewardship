@@ -9,7 +9,7 @@ import { ref, watch } from 'vue';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import { formatDateTZ } from '@/helpers/dates';
-import CompleteButton from '@/Components/CompleteButton.vue';
+import ConfirmButton from '@/Components/ConfirmButton.vue';
 import SmartTH from '@/Components/SmartTH.vue';
 import SmartSearch from '@/Components/SmartSearch.vue';
 
@@ -21,6 +21,13 @@ const props = defineProps({
     orders: Array,
     suppliers: Array,
 });
+const page = usePage();
+const admin = page.props.auth.user.admin;
+const permission = page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0
+const canComplete = admin || permission >=6;
+const canEdit = admin || permission >= 2;
+const canDelete = admin || permission >= 4;
+const canDeliver = admin || permission >= 5;
 
 const complete = route().params.complete == 'true' ? true : false;
 
@@ -193,9 +200,11 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">{{ $format.php(purchase_order.total) }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name === 'Complete'" :href="route('purchase_order.edit', purchase_order.id)" />
-                                            <DeleteButton :heading="`Delete ${purchase_order.description}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name === 'Complete' || purchase_order.status.name === 'Delivered'" :href="route('purchase_order.destroy', purchase_order.id)" />
-                                            <CompleteButton :heading="`Complete Purchase Order ${purchase_order.id}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="purchase_order.status.name !== 'Delivered'" :href="route('purchase_order.complete', purchase_order.id)" />  
+                                            <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="(purchase_order.status.name === 'Complete' || purchase_order.status.name === 'Delivered') && !canComplete" :href="route('purchase_order.edit', purchase_order.id)" />
+                                            <DeleteButton :heading="`Delete ${purchase_order.description}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="(purchase_order.status.name === 'Complete' || purchase_order.status.name === 'Delivered') && !canComplete" :href="route('purchase_order.destroy', purchase_order.id)" />
+                                            <ConfirmButton :heading="`Ordered Purchase Order ${purchase_order.id}`" :show="canDeliver && purchase_order.status.name === 'Approved'" :href="route('purchase_order.ordered', purchase_order.id)" message="Please confirm you have ordered everything." confirm_label="Items Ordered" button_classes="bg-amber-600 hover:bg-amber-500 active:bg-amber-700 focus:ring-amber-500" /> 
+                                            <ConfirmButton :heading="`Deliver Purchase Order ${purchase_order.id}`" :show="canDeliver && purchase_order.status.name === 'Ordered'" :href="route('purchase_order.deliver', purchase_order.id)" message="Please confirm you have delivered everything." confirm_label="Confirm Delivery" button_classes="bg-gray-600 hover:bg-gray-500 active:bg-gray-700 focus:ring-gray-500" icon="ArchiveBoxArrowDownIcon" />  
+                                            <ConfirmButton :heading="`Complete Purchase Order ${purchase_order.id}`" :show="canComplete && purchase_order.status.name === 'Delivered'" :href="route('purchase_order.complete', purchase_order.id)" message="Completing will set the status to Complete and submit/sync to Xero." confirm_label="Complete Order" />  
                                         </span>
                                     </td>
                                 </tr>

@@ -93,15 +93,15 @@ class PurchaseOrderController extends Controller
             ->leftJoin('purchase_order_approvals as approval', 'purchase_orders.id', 'approval.purchase_order_id')
             ->where(fn($g) => $g->whereNull('approval.id')->orWhere('approval.approved', '=', ($approved ? 1 : 0)))
             ->when($field === 'po#', fn($q) => $q->where('purchase_orders.id', '=', $request->id))
-            ->when($field === 'department', fn($q) => $q->where('department_id', '=', $request->id))
-            ->when($field === 'description', fn($q) => $q->where('description', 'LIKE', '%' . $request->search . '%'))
-            ->when($field === 'status', fn($q) => $q->where('status_id', '=', $request->id))
-            ->when($field === 'priority', fn($q) => $q->where('priority_id', '=', $request->id))
-            ->when($field === 'total', fn($q) => $q->where('total', '=', $request->search))
-            ->when($field === 'date', fn($q) => $q->whereDate('date', '=', $date))
-            ->when($field === 'date_required', fn($q) => $q->whereDate('date_required', '=', $date_required))
-            ->when($field === 'text', fn($q) => $q->where(fn($g) => $g->where('purchase_orders.id', '=', $request->search)->orWhere('description', 'LIKE', '%' . $request->search . '%')))
-            ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('user_id', '=', $user->id)->orWhere('department_id', '=', $dept_id)))
+            ->when($field === 'department', fn($q) => $q->where('purchase_orders.department_id', '=', $request->id))
+            ->when($field === 'description', fn($q) => $q->where('purchase_orders.description', 'LIKE', '%' . $request->search . '%'))
+            ->when($field === 'status', fn($q) => $q->where('purchase_orders.status_id', '=', $request->id))
+            ->when($field === 'priority', fn($q) => $q->where('purchase_orders.priority_id', '=', $request->id))
+            ->when($field === 'total', fn($q) => $q->where('purchase_orders.total', '=', $request->search))
+            ->when($field === 'date', fn($q) => $q->whereDate('purchase_orders.date', '=', $date))
+            ->when($field === 'date_required', fn($q) => $q->whereDate('purchase_orders.date_required', '=', $date_required))
+            ->when($field === 'text', fn($q) => $q->where(fn($g) => $g->where('purchase_orders.id', '=', $request->search)->orWhere('purchase_orders.description', 'LIKE', '%' . $request->search . '%')))
+            ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('purchase_orders.user_id', '=', $user->id)->orWhere('purchase_orders.department_id', '=', $dept_id)))
             ->select('purchase_orders.*')
             ->with('department:id,name')
             ->with('priority:id,name')
@@ -205,11 +205,21 @@ class PurchaseOrderController extends Controller
         else
             $departments = CacheHelper::Cache('departments');
 
+        $exclude = ['Complete'];
+        if($purchase_order->approval->approved !== 1)
+        {
+            array_push($exclude, 'Delivered', 'Ordered', 'Back Ordered', 'Approved', 'Denied');
+        }
+        else if($purchase_order->approval->approved === 1)
+        {
+            array_push($exclude, 'Denied', 'Approved');
+        }
+
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,
             'departments' => $departments,
             'priorities' => CacheHelper::Cache('priorities'),
-            'statuses' => CacheHelper::CacheExclude('statuses', 'name', 'Complete'),
+            'statuses' => CacheHelper::CacheExclude('statuses', 'name', $exclude),
             'accounts' => CacheHelper::Cache('xeroAccounts'),
             'suppliers' => CacheHelper::Cache('xeroContacts'),
             'currentPage' => $page,
@@ -279,7 +289,45 @@ class PurchaseOrderController extends Controller
         
         $this->complete_purchase_order($request, $purchase_order);
 
-        return to_route('purchase_order.index', ['page' => $page]);
+        return back()->with('success', $purchase_order->description . ' is now Complete.');
+    }
+
+    public function deliver(Request $request, PurchaseOrder $purchase_order)
+    {
+        $page = session('currentPage');
+        
+        $delivered_id = CacheHelper::CacheFindObj('statuses', 'name', 'Delivered')['id'];
+        $purchase_order->update([
+            'status_id' => $delivered_id,
+        ]);
+
+        foreach($purchase_order->details as $det)
+        {
+            $det->update([
+                'status_id' => $delivered_id
+            ]);
+        }
+
+        return back()->with('success', $purchase_order->description . ' has been Delivered.');
+    }
+
+    public function ordered(Request $request, PurchaseOrder $purchase_order)
+    {
+        $page = session('currentPage');
+        
+        $ordered_id = CacheHelper::CacheFindObj('statuses', 'name', 'Ordered')['id'];
+        $purchase_order->update([
+            'status_id' => $ordered_id,
+        ]);
+
+        foreach($purchase_order->details as $det)
+        {
+            $det->update([
+                'status_id' => $ordered_id
+            ]);
+        }
+
+        return back()->with('success', $purchase_order->description . ' has been Ordered.');
     }
 
     private function complete_purchase_order(Request $request, PurchaseOrder $purchase_order)

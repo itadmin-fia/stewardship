@@ -77,7 +77,7 @@ class PurchaseOrder extends Model
                     'AmountPaid' => $this->total,
                     'CurrencyCode' => 'PHP',
                     'Contact' => [
-                        'ContactID' => $this->xero_contact_id
+                        'ContactID' => $this->xero_contact_id ?? CacheHelper::CacheFindObj('xeroContacts', 'name', 'FIA Office Assistant')['contactid']
                     ],
                     'DateString' => $this->date->toDateTimeString(),
                     'DueDateSTring' => $this->date_required->toDateTimeString(),

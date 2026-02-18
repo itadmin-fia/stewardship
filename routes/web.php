@@ -284,6 +284,8 @@ Route::put('/admin/users/{user}', [UserController::class, 'update'])->middleware
 Route::post('/admin/users', [UserController::class, 'store'])->middleware(['auth', 'verified'])->name('user.store');
 Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->middleware(['auth', 'verified'])->name('user.destroy');
 
+Route::post('/admin/purchase_orders/{purchase_order}/deliver', [PurchaseOrderController::class, 'deliver'])->middleware(['auth', 'verified'])->name('purchase_order.deliver');
+Route::post('/admin/purchase_orders/{purchase_order}/ordered', [PurchaseOrderController::class, 'ordered'])->middleware(['auth', 'verified'])->name('purchase_order.ordered');
 // Lists
 
 Route::post('admin/lists/staff', function(Request $request) {

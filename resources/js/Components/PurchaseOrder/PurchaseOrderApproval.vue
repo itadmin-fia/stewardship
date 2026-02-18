@@ -17,22 +17,24 @@ const props = defineProps({
 
 const page = usePage();
 
+
 var deptApproval = false;
 var businessApproval = false;
 var approved_id = 0;
 var denied_id = 0;
+const canOverride = page.props.auth.user.admin || (page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0) === 6;
 
 var form = useForm({
     id: props.purchase_order_approval.id,
     purchase_order_id: props.purchase_order_approval.purchase_order_id,
-    update_type: businessApproval ? 1 : 0,
+    update_type: 0,
     comment: '',
-    status_id: businessApproval ? props.purchase_order_approval.business_status_id : props.purchase_order_approval.department_status_id
+    status_id: props.purchase_order_approval.department_status_id
 });
 
 function updForm() {
-    deptApproval = props.purchase_order_approval.date_department_approved === null ? page.props.auth.user.admin ? true : props.purchase_order_approval.department_user_id === page.props.auth.user.id : false;
-    businessApproval = (props.purchase_order_approval.date_department_approved !== null && props.purchase_order_approval.date_business_approved === null) ? page.props.auth.user.admin ? true : props.purchase_order_approval.business_user_id === page.props.auth.user.id : false;
+    deptApproval = props.purchase_order_approval.date_department_approved === null ? canOverride ? true : props.purchase_order_approval.department_user_id === page.props.auth.user.id : false;
+    businessApproval = (props.purchase_order_approval.date_department_approved !== null && props.purchase_order_approval.date_business_approved === null) ? canOverride ? true : props.purchase_order_approval.business_user_id === page.props.auth.user.id : false;
     form.update_type = businessApproval ? 1 : 0;
     form.comment = '';
     form.status_id = businessApproval ? props.purchase_order_approval.business_status_id : props.purchase_order_approval.department_status_id;
