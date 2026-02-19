@@ -210,10 +210,6 @@ class PurchaseOrderController extends Controller
         {
             array_push($exclude, 'Delivered', 'Ordered', 'Back Ordered', 'Approved', 'Denied');
         }
-        else if($purchase_order->approval->approved === 1)
-        {
-            array_push($exclude, 'Denied', 'Approved');
-        }
 
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,

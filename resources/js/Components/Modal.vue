@@ -6,6 +6,10 @@ import {XCircleIcon } from '@heroicons/vue/24/outline'
         processing: Boolean,
         message: String,
         button_classes: String,
+        tooltip: {
+            type: String,
+            default: 'Execute'
+        }
     })
 
 const modal = ref()
@@ -31,6 +35,8 @@ defineExpose({
 <template>
     <button
         type="button"
+        :aria-label="tooltip"
+        :title="tooltip"
         :class="button_classes"
         @click.prevent="toggleModal()"
     >

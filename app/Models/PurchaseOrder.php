@@ -55,6 +55,11 @@ class PurchaseOrder extends Model
     public function to_xero_invoice()
     {
         $lines = [];
+        if($this->xero_contact_id === null) //Set Xero Contact to FIA Office Assistant if null and update record.
+        {
+            $this->xero_contact_id = CacheHelper::CacheFindObj('xeroContacts', 'name', 'FIA Office Assistant')['contactid'];
+            $this->update(['xero_contact_id' => $this->xero_contact_id]);
+        }
 
         foreach($this->details as $detail)
         {
@@ -77,7 +82,7 @@ class PurchaseOrder extends Model
                     'AmountPaid' => $this->total,
                     'CurrencyCode' => 'PHP',
                     'Contact' => [
-                        'ContactID' => $this->xero_contact_id ?? CacheHelper::CacheFindObj('xeroContacts', 'name', 'FIA Office Assistant')['contactid']
+                        'ContactID' => $this->xero_contact_id
                     ],
                     'DateString' => $this->date->toDateTimeString(),
                     'DueDateSTring' => $this->date_required->toDateTimeString(),

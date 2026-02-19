@@ -36,6 +36,10 @@
             type: String,
             default: 'ClipboardDocumentCheckIcon'
         },
+        tooltip: {
+            type: String,
+            default: 'Execute'
+        }
     });
 
     const IconComponent = computed(() => {
@@ -64,7 +68,7 @@
 </script> 
 
 <template>
-    <Modal ref="modal" :processing="form.processing" :message="status" :button_classes="[props.button_classes, 'inline-flex items-center px-4 py-2 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-2 transition ease-in-out duration-150']" v-if="props.show">
+    <Modal ref="modal" :tooltip="props.tooltip" :processing="form.processing" :message="status" :button_classes="[props.button_classes, 'inline-flex items-center px-4 py-2 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-offset-2 transition ease-in-out duration-150']" v-if="props.show">
         <template v-slot:button>
             <component :is="IconComponent" class="h-4 w-4 text-white"/>
         </template>

@@ -17,7 +17,6 @@ const props = defineProps({
 
 const page = usePage();
 
-
 var deptApproval = false;
 var businessApproval = false;
 var approved_id = 0;
@@ -61,17 +60,11 @@ const submit = () => {
 };
 
 const fixStatuses = () => {
-    if(Array.isArray(props.statuses) === false)
+    if(props.purchase_order_approval.approved === 0)
     {
-        const statuses = [];
-        for(let i = 1; i <= Object.entries(props.statuses).length; i++)
-        {
-            statuses.push(props.statuses[i]);
-        }
-        props.statuses = statuses;
+        approved_id = props.statuses.find(st => st.name === "Approved").id;
+        denied_id = props.statuses.find(st => st.name === "Denied").id;
     }
-    approved_id = props.statuses.find(st => st.name === "Approved").id;
-    denied_id = props.statuses.find(st => st.name === "Denied").id;
 }
 
 onBeforeMount(() => {
