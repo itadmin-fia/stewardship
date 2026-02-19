@@ -21,6 +21,8 @@ const props = defineProps({
     suppliers: Array,
     currentPage: String,
     defaultDepts: Array,
+    approved: String,
+    complete: String,
 });
 
 const approval = props.statuses.find(o => o.name === "Awaiting Approval");
@@ -58,7 +60,7 @@ var form = useForm({
 const breadcrumbs = [
     {
         label: 'Purchase Orders',
-        href: route('purchase_order.index', {'page': props.currentPage})
+        href: route('purchase_order.index', {'page': props.currentPage, 'approved': props.approved, 'complete': props.complete})
     },
     {
         label: 'Create',
@@ -368,7 +370,7 @@ onBeforeMount(() => {
                             <div class="flex flex-col gap-4"> 
                                 <div class="flex justify-end py-2 px-8">
                                     <h2 :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
-                                        Total: {{ $format.php(form.total) }} 
+                                        <span v-if="overBudget">OVERBUDGET -</span> Total: {{ $format.php(form.total) }} 
                                     </h2>
                                 </div>
                             </div>

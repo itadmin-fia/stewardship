@@ -12,12 +12,14 @@ const props = defineProps({
     statuses: Array,
     supplier: String,
     currentPage: String,
+    approved: String,
+    complete: String,
 });
 
 const breadcrumbs = [
     {
         label: 'Purchase Orders',
-        href: route('purchase_order.index', {'page': props.currentPage})
+        href: route('purchase_order.index', {'page': props.currentPage, 'approved': props.approved, 'complete': props.complete})
     },
     {
         label: props.purchase_order.description,

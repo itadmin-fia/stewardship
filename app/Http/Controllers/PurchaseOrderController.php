@@ -84,6 +84,8 @@ class PurchaseOrderController extends Controller
         }
         $complete_id = CacheHelper::CacheFindObj('statuses', 'name', 'Complete')['id'];
         $approved = ($request->approved === 'true' || $request->complete === 'true');
+        session()->put('approved', $request->approved);
+        session()->put('complete', $request->complete);
         
         $purchase_orders = PurchaseOrder::whereDate('date', '>=', $date)
             ->where('status_id', ($request->complete === 'true' ? '=': '<>'), $complete_id)
@@ -130,6 +132,8 @@ class PurchaseOrderController extends Controller
     public function create()
     {
         $page = session('currentPage');
+        $approved = session('approved');
+        $complete = session('complete');
         $details = [];
         $user = CacheHelper::User();;
                 
@@ -150,6 +154,8 @@ class PurchaseOrderController extends Controller
             'details' => $details,
             'currentPage' => $page,
             'defaultDepts' => $defaultDepts,
+            'approved' => $approved,
+            'complete' => $complete
         ]);
     }    
 
@@ -171,6 +177,8 @@ class PurchaseOrderController extends Controller
     public function show(PurchaseOrder $purchase_order)
     {
         $page = session('currentPage');
+        $approved = session('approved');
+        $complete = session('complete');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',        
             'details:id,purchase_order_id,item_description,qty,price,xero_account_id,status_id,amount', 
             'details.xero_account:id,name,annual_budget,used_budget,pending_budget', 'details.status:id,name', 'approval',
@@ -181,6 +189,8 @@ class PurchaseOrderController extends Controller
             'purchase_order' => $purchase_order,
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
             'currentPage' => $page,
+            'approved' => $approved,
+            'complete' => $complete
         ]);
     }
 
@@ -190,6 +200,8 @@ class PurchaseOrderController extends Controller
     public function edit(PurchaseOrder $purchase_order)
     {   
         $page = session('currentPage');
+        $approved = session('approved');
+        $complete = session('complete');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
             'details:id,purchase_order_id,item_description,qty,price,xero_account_id,status_id,amount', 
             'details.xero_account:id,name,annual_budget,used_budget,pending_budget', 'details.status:id,name', 'approval',
@@ -219,6 +231,8 @@ class PurchaseOrderController extends Controller
             'accounts' => CacheHelper::Cache('xeroAccounts'),
             'suppliers' => CacheHelper::Cache('xeroContacts'),
             'currentPage' => $page,
+            'approved' => $approved,
+            'complete' => $complete
         ]);
     }
 
@@ -271,9 +285,7 @@ class PurchaseOrderController extends Controller
 
         $purchase_order->delete();
 
-        session()->flash('success', "Purchase Order was deleted");
-
-        return to_route('purchase_order.index', ['page' => $page]);
+        return back()->with('success','Purchase Order Deleted.');
     }
 
         /**
@@ -409,7 +421,7 @@ class PurchaseOrderController extends Controller
             $old_details = $old_details->get(['id', 'xero_account_id', 'amount'])->toArray();
         }
 
-        $app = null;
+        $override_status_id = $this->should_reset_approval($request, $purchase_order);
 
         if($purchase_order === null)
         {
@@ -420,27 +432,22 @@ class PurchaseOrderController extends Controller
                 'date' => $request->date,
                 'date_required' => $request->date_required,
                 'priority_id' => $request->priority_id,
-                'status_id' => $request->status_id,
+                'status_id' => $override_status_id ?? $request->status_id,
                 'user_id'=> $user->id,
                 'approval_id' => null,
                 'total' => $request->total,
                 'xero_account_id' => null,
                 'xero_contact_id' => $request->xero_contact_id,
             ]);
-
-            $app = $this->create_approval($purchase_order);
-            $purchase_order->update([
-                'approval_id' => $app->id
-            ]);
         }
         else
-        {        
+        {
             $purchase_order->update([            
                 'department_id' => $request->department_id,
                 'description' => $request->description,
                 'date_required' => $request->date_required,
                 'priority_id' => $request->priority_id,
-                'status_id' => $request->status_id,
+                'status_id' => $override_status_id ?? $request->status_id,
                 'total' => $request->total,
                 'xero_contact_id' => $request->xero_contact_id,
             ]);
@@ -466,12 +473,13 @@ class PurchaseOrderController extends Controller
                 }
 
                 $upd = PurchaseOrderDetail::where('id', $det['id']);
-                $upd->update([
+
+                $chg = $upd->update([
                     'item_description' => $det['item_description'],
                     'qty' => $det['qty'],                    
                     'price' => $det['price'],
                     'xero_account_id' => $det['xero_account_id'],
-                    'status_id' => $det['status_id'],
+                    'status_id' => $override_status_id ?? $det['status_id'],
                     'amount' => $det['amount'],
                 ]);
             }
@@ -483,7 +491,7 @@ class PurchaseOrderController extends Controller
                     'qty' => $det['qty'],                    
                     'price' => $det['price'],
                     'xero_account_id' => $det['xero_account_id'],
-                    'status_id' => $det['status_id'],
+                    'status_id' => $override_status_id ?? $det['status_id'],
                     'amount' => $det['amount'],
                 ]);
             }
@@ -502,18 +510,55 @@ class PurchaseOrderController extends Controller
             DBHelper::BulkUpdateTable('xero_accounts', array_values($xero_accounts), ['code', 'name', 'department_id', 'annual_budget', 'used_budget', 'pending_budget']);
         }
 
-        if($app === null)
+        $app = $this->create_approval($purchase_order);
+        if($purchase_order->approval_id === null)
         {
-            $app = $this->create_approval($purchase_order);
-            if($purchase_order->approval_id === null)
-            {
-                $purchase_order->update([
-                    'approval_id' => $app->id
-                ]);
-            }
+            $purchase_order->update([
+                'approval_id' => $app->id
+            ]);
         }
 
         return $purchase_order;
+    }
+
+    private function should_reset_approval(Request $request, ?PurchaseOrder $purchase_order)
+    {
+        if($purchase_order === null) //New Purchase Order, Reapprove
+        {
+            return $this->awaitingID();
+        }
+        else if((double)$purchase_order->total !== (double)$request->total) //Mismatched Totals, Reapprove
+        {
+            return $this->awaitingID();
+        }
+        else
+        {
+            $po_details = $purchase_order->details->toArray();
+            foreach($request->details as $det)
+            {
+                $target_id = $det['id'];
+                $found = array_values(array_filter($po_details, function ($detail) use ($target_id) {
+                    return $detail['id'] == $target_id;
+                }));
+                if(count($found) === 1 && 
+                    (
+                        $found[0]['qty'] !== $det['qty']
+                     || $found[0]['price'] !== $det['price']
+                     || $found[0]['item_description'] !== $det['item_description']
+                     || $found[0]['xero_account_id'] !== $det['xero_account_id']
+                    )
+                )
+                {
+                    return $this->awaitingID();
+                }
+                else if(count($found) === 0) //New Record, Reapprove
+                {
+                    return $this->awaitingID();
+                }
+            }
+            //No changes
+            return null;
+        }
     }
 
     /**

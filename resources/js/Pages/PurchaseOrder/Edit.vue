@@ -23,6 +23,8 @@ const props = defineProps({
     accounts: Array,
     suppliers: Array,
     currentPage: String,
+    approved: String,
+    complete: String,
 });
 
 const page = usePage();
@@ -54,7 +56,7 @@ var form = useForm({
 const breadcrumbs = [
     {
         label: 'Purchase Orders',
-        href: route('purchase_order.index', {'page': props.currentPage})
+        href: route('purchase_order.index', {'page': props.currentPage, 'approved': props.approved, 'complete': props.complete})
     },
     {
         label: props.purchase_order.description,
@@ -140,7 +142,7 @@ const updateDetail = (detail, label, event) =>
         detail.amount = detail.qty * detail.price;
         form.total = $total + detail.amount;
         detail.xero_account = props.accounts.find(a=> detail.xero_account_id == a.id);
-        detail.account_total = accountTotals.value[detail.xero_account_id];
+        detail.account_total = accountTotals.value[detail.xero_account_id] ?? 0;
     }
 }
 
@@ -403,7 +405,7 @@ const filter_accounts = () =>
                             <div class="flex flex-col gap-4"> 
                                 <div class="flex justify-end py-2 px-8">
                                     <h2 :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
-                                        Total: {{ $format.php(form.total) }} 
+                                        <span v-if="overBudget">OVERBUDGET -</span> Total: {{ $format.php(form.total) }} 
                                     </h2>
                                 </div>
                             </div>
