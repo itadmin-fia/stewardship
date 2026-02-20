@@ -8,7 +8,7 @@ import TextInput from '@/Components/TextInput.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import CommentBox from '@/Components/CommentBox.vue';
+import CommentDialog from '@/Components/CommentDialog.vue';
 
 
 const props = defineProps({
@@ -69,7 +69,7 @@ const submit = () => {
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Edit Role
-                <CommentBox :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['role'] ?? 0" :object_id="props.role.id" :object_type="'role'"></CommentBox>
+                <CommentDialog :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['role'] ?? 0" :object_id="props.role.id" :object_type="'role'"></CommentDialog>
             </h2>
         </template>
         <div>

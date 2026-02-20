@@ -16,6 +16,10 @@
         },
         confirm: String,
         message: String,
+        tooltip: {
+            type: String,
+            default: 'Delete Record'
+        },
         compact: {
             type: Boolean,
             default: false
@@ -67,10 +71,10 @@
 </script> 
 
 <template>
-    <Modal ref="modal" :processing="form.processing" :message="status" 
-    :button_classes="[(!compact ? 'px-3 py-2' : 'px-1 py-1'), 'inline-flex items-center bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150']" v-if="canDelete">
+    <Modal ref="modal" :tooltip="props.tooltip" :processing="form.processing" :message="status" 
+    :button_classes="[(!compact ? 'px-2 py-1' : 'px-1 py-1'), 'inline-flex items-center bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150']" v-if="canDelete">
         <template v-slot:button>
-            <TrashIcon :class="[(!compact ? 'h-4 w-4' : 'h-2 w-2'), 'text-white']"/>
+            <TrashIcon :class="[(!compact ? 'h-5 w-5' : 'h-3 w-3'), 'text-white']"/>
         </template>
         <template v-slot:header>
            {{ heading }}

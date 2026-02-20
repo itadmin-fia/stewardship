@@ -17,7 +17,11 @@ const props = defineProps({
     compact: {
         type: Boolean,
         default: false
-    }
+    },
+	tooltip: {
+        type: String,
+        default: 'Delete Record'
+    },
 });
 
 const canEdit = props.admin ? true : props.permission >= 3;
@@ -44,8 +48,10 @@ const openDynamicModal = () => {
 <template>
     <template v-if="!dynamic">
         <Link v-if="canEdit && !block" :href="href" 
-            :class="[(!compact ? 'px-3 py-2' : 'px-1 py-1'), 'inline-flex items-center bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150']">
-            <PlusIcon :class="[(!compact ? 'h-4 w-4' : 'h-2 w-2'), 'text-white']"/>
+	        :aria-label="props.tooltip"
+	        :title="props.tooltip"
+            :class="[(!compact ? 'px-2 py-1' : 'px-1 py-1'), 'inline-flex items-center bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150']">
+            <PlusIcon :class="[(!compact ? 'h-5 w-5' : 'h-3 w-3'), 'text-white']"/>
         </Link>
     </template>
 
@@ -54,8 +60,10 @@ const openDynamicModal = () => {
             v-if="canEdit && !block" 
             type="button"
             @click.stop="openDynamicModal" 
-            :class="[(!compact ? 'px-3 py-2' : 'px-1 py-1'), 'inline-flex items-center bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150']">
-            <PlusIcon :class="[(!compact ? 'h-4 w-4' : 'h-2 w-2'), 'text-white']"/>
+	        :aria-label="props.tooltip"
+	        :title="props.tooltip"
+            :class="[(!compact ? 'px-2 py-1' : 'px-1 py-1'), 'inline-flex items-center bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150']">
+            <PlusIcon :class="[(!compact ? 'h-5 w-5' : 'h-3 w-3'), 'text-white']"/>
         </button>
     </template>
 </template>

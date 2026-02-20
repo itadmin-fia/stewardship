@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Helpers\CacheHelper;
-use Attribute;
+use Illuminate\Support\Facades\URL;
 
 class PurchaseOrder extends Model
 {
@@ -49,12 +48,17 @@ class PurchaseOrder extends Model
 
     public function getSupplierAttribute()
     {
-        return CacheHelper::CacheFindObj('xeroContacts', 'contactid', $this->xero_contact_id);
+        return $this->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $this->xero_contact_id)['name'] : '';
     }
 
     public function to_xero_invoice()
     {
         $lines = [];
+        if($this->xero_contact_id === null) //Set Xero Contact to FIA Office Assistant if null and update record.
+        {
+            $this->xero_contact_id = CacheHelper::CacheFindObj('xeroContacts', 'name', 'FIA Office Assistant')['contactid'];
+            $this->update(['xero_contact_id' => $this->xero_contact_id]);
+        }
 
         foreach($this->details as $detail)
         {
@@ -109,4 +113,32 @@ class PurchaseOrder extends Model
         'date' => 'datetime:m/d/Y',
         'date_required' => 'datetime:m/d/Y',
     ];
+
+    protected $appends = [
+        'supplier'
+    ];
+
+    public function HTML(String $mod = 'is delivered.')
+    {
+        $strOut = "";
+        try
+        {
+            $strOut = <<<EOF
+            Purchase Order #{$this->id}: {$this->description} {$mod}
+
+            EOF;
+        }
+        catch(\Throwable $e)
+        {
+            $strOut = $e->getMessage();
+        }
+
+        return $strOut;
+    }
+
+    public function order_link()
+    {
+        $strOut = URL::signedRoute('purchase_order.show', ['purchase_order' => $this->id]);
+        return $strOut;
+    }
 }

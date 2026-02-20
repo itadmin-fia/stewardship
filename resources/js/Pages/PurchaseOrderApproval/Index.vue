@@ -194,10 +194,10 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">{{ approval.department_status.name }}</td>
                                     <td class="p-2 text-left">{{ approval.business_user.full_name }}</td>
                                     <td class="p-2 text-left">{{ approval.business_status.name }}</td>
-                                    <td class="p-2 text-left">{{ approval.purchase_order.total }} ₱</td>
+                                    <td class="p-2 text-left">{{ $format.php(approval.purchase_order.total) }}</td>
                                     <td class="p-2 text-right ">
                                         <span class="flex gap-2 items-center justify-end">
-                                            <ClipboardButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order_approval.show', approval.id)" />  
+                                            <ClipboardButton tooltip="Review Purchase Order Approval" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :href="route('purchase_order_approval.show', approval.id)" />  
                                         </span>
                                     </td>
                                 </tr>

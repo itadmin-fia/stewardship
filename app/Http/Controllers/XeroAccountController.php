@@ -28,6 +28,13 @@ class XeroAccountController extends Controller
         session()->put('currentPage', $page);
         $sort = $request->input('sort', 'name');
         $sort_direction = $request->input('sort_direction', 'asc');
+
+        switch($sort)
+        {
+            case 'department': $sort = 'departments.name'; break;
+            case 'status': $sort = 'status.name'; break;
+            case 'priority': $sort = 'priority.name'; break;
+        } 
         
         $accounts = XeroAccount::when($request->filled('name'), fn($q) => $q->where('xero_accounts.name', 'LIKE', '%' . $request->name . '%'))
             ->join('departments as department', 'xero_accounts.department_id', 'department.id')

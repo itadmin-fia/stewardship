@@ -42,19 +42,19 @@ const table = ref({
         {
             label: 'Used Budget',
             sortable: true,
-            sort_label: 'total',
+            sort_label: 'used_budget',
             width: 'w-36'
         }, 
         {
             label: 'Annual Budget',
             sortable: true,
-            sort_label: 'total',
+            sort_label: 'annual_budget',
             width: 'w-36'
         },     
         {
             label: 'Pending Budget',
             sortable: true,
-            sort_label: 'total',
+            sort_label: 'pending_budget',
             width: 'w-36'
         },     
     ],

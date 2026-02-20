@@ -3,7 +3,6 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import EditButton from '@/Components/EditButton.vue';
-import CommentBox from '@/Components/CommentBox.vue';
 import PurchaseOrder from '@/Components/PurchaseOrder/PurchaseOrder.vue';
 import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderApproval.vue';
 
@@ -12,12 +11,14 @@ const props = defineProps({
     statuses: Array,
     supplier: String,
     currentPage: String,
+    approved: String,
+    complete: String,
 });
 
 const breadcrumbs = [
     {
         label: 'Purchase Orders',
-        href: route('purchase_order.index', {'page': props.currentPage})
+        href: route('purchase_order.index', {'page': props.currentPage, 'approved': props.approved, 'complete': props.complete})
     },
     {
         label: props.purchase_order.description,
@@ -34,8 +35,7 @@ const breadcrumbs = [
     <AuthenticatedLayout>
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
-                {{ purchase_order.description }}
-                <CommentBox :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['comments'] ?? 0" :object_id="props.purchase_order.id" :object_type="'purchase_order'"></CommentBox>
+                {{ purchase_order.description }}                
                 <EditButton :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="props.purchase_order.status.name === 'Complete'" :href="route('purchase_order.edit', purchase_order.id)" />
             </h2>
         </template>

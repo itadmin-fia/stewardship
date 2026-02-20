@@ -80,7 +80,7 @@ class PurchaseOrderApprovalController extends Controller
             ->when($field === 'text', fn($q) => $q->where(fn($g) => $g->where('purchase_orders.id', '=', $request->search)->orWhere('purchase_orders.description', 'LIKE', '%' . $request->search . '%')))
             ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('purchase_order_approvals.department_user_id', '=', $user->id)->orWhere('purchase_orders.user_id', '=', $user->id)))
             ->select('purchase_order_approvals.*')
-            ->with('purchase_order:id,description,date_required,total')
+            ->with('purchase_order:id,description,date_required,total,xero_contact_id')
             ->with('department:id,name')
             ->with('department_status:id,name')
             ->with('business_status:id,name')
@@ -112,12 +112,11 @@ class PurchaseOrderApprovalController extends Controller
         $page = session('currentPage');
         $purchase_order_approval->loadMissing('purchase_order', 'department:id,name', 'purchase_order.status:id,name', 'purchase_order.priority:id,name',
             'purchase_order.details:id,purchase_order_id,qty,price,item_description,xero_account_id,status_id,amount', 
-            'purchase_order.details.xero_account:id,name', 'purchase_order.details.status:id,name', 'purchase_order.department:id,name',
+            'purchase_order.details.xero_account:id,name,used_budget,annual_budget,pending_budget', 'purchase_order.details.status:id,name', 'purchase_order.department:id,name',
             'department_status:id,name', 'business_status:id,name', 'department_user:id,first_name,last_name', 'business_user:id,first_name,last_name');
         return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
-            'supplier' => $purchase_order_approval->purchase_order->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $purchase_order_approval->purchase_order->xero_contact_id)['name'] : '',
             'currentPage' => $page,
         ]);
     }
@@ -157,7 +156,26 @@ class PurchaseOrderApprovalController extends Controller
             if($request->status_id == $approved_id)
             {
                 $busi_user = User::where('email', '=', 'business.mgr@fia.edu.ph')->first();
-                $this->send_notification($purchase_order_approval, $busi_user);
+                if($busi_user->id === $user->id)
+                {
+                    $purchase_order_approval->update([         
+                        'business_user_id' => $user->id,   
+                        'business_status_id' => $request->status_id,
+                        'date_business_approved' => ($request->status_id === $approved_id ? $now : null),
+                    ]);
+                    ObjectComment::create([            
+                        'object_type' => 'purchase_order',
+                        'object_id' => $purchase_order_approval->purchase_order_id,
+                        'user_id' => $user->id,
+                        'comment' => $request->comment,
+                    ]);
+                    $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
+                    $this->send_notification($purchase_order_approval, $order_user, 'mail.approved_notification', 'is now Approved and ready to be ordered.', 'Approved');
+                }
+                else
+                {
+                    $this->send_notification($purchase_order_approval, $busi_user);
+                }                
             }
             else
             {

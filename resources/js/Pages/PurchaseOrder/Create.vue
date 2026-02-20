@@ -21,6 +21,8 @@ const props = defineProps({
     suppliers: Array,
     currentPage: String,
     defaultDepts: Array,
+    approved: String,
+    complete: String,
 });
 
 const approval = props.statuses.find(o => o.name === "Awaiting Approval");
@@ -58,7 +60,7 @@ var form = useForm({
 const breadcrumbs = [
     {
         label: 'Purchase Orders',
-        href: route('purchase_order.index', {'page': props.currentPage})
+        href: route('purchase_order.index', {'page': props.currentPage, 'approved': props.approved, 'complete': props.complete})
     },
     {
         label: 'Create',
@@ -225,7 +227,7 @@ onBeforeMount(() => {
                                 <InputLabel for="description" value="Order Description" />
 
                                 <TextInput id="description" name="description" type="text" class="mt-1 block w-full"
-                                    v-model="form.description" required autofocus />
+                                    v-model="form.description" required autofocus maxlength="30" />
 
                                 <InputError class="mt-2" :message="form.errors.description" />
                             </div>
@@ -316,7 +318,7 @@ onBeforeMount(() => {
                                 <tr class="border-b border-gray-200" v-for="order_detail in form.details" :key="order_detail.id">
                                     <td class="p-2 text-left">
                                         <TextInput :id="order_detail.id + '_item_description'" :name="order_detail.id + '_item_description'" type="text" class="mt-1 block w-full"
-                                            v-model="order_detail.item_description" />
+                                            v-model="order_detail.item_description" maxlength="30" />
 
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>   
@@ -353,7 +355,7 @@ onBeforeMount(() => {
                                         </select>
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>
-                                    <td class="p-2 text-right">
+                                    <td class="p-2 text-left">
                                         <p>
                                             <XeroAccountSummary @budget_check="handleBudgetCheck" :detail_id="order_detail.id" :xero_account="order_detail.xero_account" :amount="order_detail.amount" :pending="getPendingBudget(order_detail.id, order_detail.xero_account_id)" :account_total="0"></XeroAccountSummary>
                                         </p>
@@ -368,7 +370,7 @@ onBeforeMount(() => {
                             <div class="flex flex-col gap-4"> 
                                 <div class="flex justify-end py-2 px-8">
                                     <h2 :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
-                                        Total: {{ $format.php(form.total) }} 
+                                        Total: {{ $format.php(form.total) }} <span v-if="overBudget"><br/>OVERBUDGET</span>
                                     </h2>
                                 </div>
                             </div>

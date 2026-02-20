@@ -11,9 +11,9 @@ import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 import { PlusIcon } from '@heroicons/vue/24/outline';
 import { TrashIcon } from '@heroicons/vue/24/outline';
-import CommentBox from '@/Components/CommentBox.vue';
 import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderApproval.vue';
 import XeroAccountSummary from '@/Components/PurchaseOrder/XeroAccountSummary.vue';
+import CommentBox from '@/Components/CommentBox.vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -23,6 +23,8 @@ const props = defineProps({
     accounts: Array,
     suppliers: Array,
     currentPage: String,
+    approved: String,
+    complete: String,
 });
 
 const page = usePage();
@@ -54,7 +56,7 @@ var form = useForm({
 const breadcrumbs = [
     {
         label: 'Purchase Orders',
-        href: route('purchase_order.index', {'page': props.currentPage})
+        href: route('purchase_order.index', {'page': props.currentPage, 'approved': props.approved, 'complete': props.complete})
     },
     {
         label: props.purchase_order.description,
@@ -140,7 +142,7 @@ const updateDetail = (detail, label, event) =>
         detail.amount = detail.qty * detail.price;
         form.total = $total + detail.amount;
         detail.xero_account = props.accounts.find(a=> detail.xero_account_id == a.id);
-        detail.account_total = accountTotals.value[detail.xero_account_id];
+        detail.account_total = accountTotals.value[detail.xero_account_id] ?? 0;
     }
 }
 
@@ -243,7 +245,6 @@ const filter_accounts = () =>
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Edit Purchase Order
-                <CommentBox :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['comments'] ?? 0" :object_id="props.purchase_order.id" :object_type="'purchase_order'"></CommentBox>
             </h2>            
         </template>
         <div>
@@ -256,7 +257,7 @@ const filter_accounts = () =>
                                 <InputLabel for="description" value="Order Description" />
 
                                 <TextInput id="description" name="description" type="text" class="mt-1 block w-full"
-                                    v-model="form.description" required autofocus />
+                                    v-model="form.description" required autofocus maxlength="30" />
 
                                 <InputError class="mt-2" :message="form.errors.description" />
                             </div>
@@ -349,7 +350,7 @@ const filter_accounts = () =>
                                 <tr class="border-b border-gray-200" v-for="order_detail in form.details" :key="order_detail.id">
                                     <td class="p-2 text-left">
                                         <TextInput :id="order_detail.id + '_item_description'" :name="order_detail.id + '_item_description'" type="text" class="mt-1 block w-full"
-                                            v-model="order_detail.item_description" />
+                                            v-model="order_detail.item_description" maxlength="30" />
 
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td> 
@@ -388,7 +389,7 @@ const filter_accounts = () =>
                                         </select>
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>
-                                    <td class="p-2 text-right">
+                                    <td class="p-2 text-left">
                                         <p>
                                             <XeroAccountSummary @budget_check="handleBudgetCheck" :detail_id="order_detail.id" :xero_account="order_detail.xero_account" :amount="order_detail.amount" :pending="getPendingBudget(order_detail.id, order_detail.xero_account_id)" :account_total="order_detail.account_total"></XeroAccountSummary>
                                         </p>
@@ -400,10 +401,13 @@ const filter_accounts = () =>
                                     </td>
                                 </tr>
                             </Table>
-                            <div class="flex flex-col gap-4"> 
-                                <div class="flex justify-end py-2 px-8">
-                                    <h2 :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
-                                        Total: {{ $format.php(form.total) }} 
+                            <div class="flex flex-col md:flex-row md:justify-between items-start md:items-start gap-4">  
+                                <div class="flex justify-start py-2 w-full md:w-full">
+                                    <CommentBox :object_id="props.purchase_order.id" :object_type="'purchase_order'" />
+                                </div>
+                                <div class="flex items-start justify-start md:justify-end pt-2 md:px-8 w-full md:w-auto">
+                                    <h2 style="min-width: 200px;" :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
+                                        Total: {{ $format.php(form.total) }} <span v-if="overBudget"><br/>OVERBUDGET</span>
                                     </h2>
                                 </div>
                             </div>

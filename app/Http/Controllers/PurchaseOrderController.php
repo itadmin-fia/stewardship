@@ -24,20 +24,35 @@ use Illuminate\Support\Facades\Auth;
 
 class PurchaseOrderController extends Controller
 {
-    public static function awaitingID()
+    public int $awaiting_id;
+    public int $approval_notification_id;
+    public static function awaitingID() 
     {
         $awaiting_id = Cache::get('awaiting_id');
         if($awaiting_id === null)
         {
-            $awaiting_id = CacheHelper::CacheFindObj('statuses', 'name', 'Awaiting Approval')['id'];
+            $awaiting_id = 
             Cache::put('awaiting_id', $awaiting_id);
         }
         return $awaiting_id;
     } 
 
+    public static function approvalNotificationID()
+    {
+        $approval_notification_id = Cache::get('approval_notification_id');
+        if($approval_notification_id === null)
+        {
+            $approval_notification_id = 
+            Cache::put('approval_notification_id', $approval_notification_id);
+        }
+        return $approval_notification_id;        
+    }
+
     public function __construct()
     {
         $this->authorizeResource(PurchaseOrder::class, 'purchase_order');
+        $this->awaiting_id = CacheHelper::CacheFindObj('statuses', 'name', 'Awaiting Approval')['id'];
+        $this->approval_notification_id = CacheHelper::CacheFindObj('notifications', 'name', 'Approvals')['id'];
     }
     
     /**
@@ -83,22 +98,27 @@ class PurchaseOrderController extends Controller
             }        
         }
         $complete_id = CacheHelper::CacheFindObj('statuses', 'name', 'Complete')['id'];
+        $approved = ($request->approved === 'true' || $request->complete === 'true');
+        session()->put('approved', $request->approved);
+        session()->put('complete', $request->complete);
         
         $purchase_orders = PurchaseOrder::whereDate('date', '>=', $date)
             ->where('status_id', ($request->complete === 'true' ? '=': '<>'), $complete_id)
             ->join('departments as department', 'purchase_orders.department_id', 'department.id')
             ->join('categories as priority', 'purchase_orders.priority_id', 'priority.id')
             ->join('categories as status', 'purchase_orders.status_id', 'status.id')
+            ->leftJoin('purchase_order_approvals as approval', 'purchase_orders.id', 'approval.purchase_order_id')
+            ->where(fn($g) => $g->whereNull('approval.id')->orWhere('approval.approved', '=', ($approved ? 1 : 0)))
             ->when($field === 'po#', fn($q) => $q->where('purchase_orders.id', '=', $request->id))
-            ->when($field === 'department', fn($q) => $q->where('department_id', '=', $request->id))
-            ->when($field === 'description', fn($q) => $q->where('description', 'LIKE', '%' . $request->search . '%'))
-            ->when($field === 'status', fn($q) => $q->where('status_id', '=', $request->id))
-            ->when($field === 'priority', fn($q) => $q->where('priority_id', '=', $request->id))
-            ->when($field === 'total', fn($q) => $q->where('total', '=', $request->search))
-            ->when($field === 'date', fn($q) => $q->whereDate('date', '=', $date))
-            ->when($field === 'date_required', fn($q) => $q->whereDate('date_required', '=', $date_required))
-            ->when($field === 'text', fn($q) => $q->where(fn($g) => $g->where('purchase_orders.id', '=', $request->search)->orWhere('description', 'LIKE', '%' . $request->search . '%')))
-            ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('user_id', '=', $user->id)->orWhere('department_id', '=', $dept_id)))
+            ->when($field === 'department', fn($q) => $q->where('purchase_orders.department_id', '=', $request->id))
+            ->when($field === 'description', fn($q) => $q->where('purchase_orders.description', 'LIKE', '%' . $request->search . '%'))
+            ->when($field === 'status', fn($q) => $q->where('purchase_orders.status_id', '=', $request->id))
+            ->when($field === 'priority', fn($q) => $q->where('purchase_orders.priority_id', '=', $request->id))
+            ->when($field === 'total', fn($q) => $q->where('purchase_orders.total', '=', $request->search))
+            ->when($field === 'date', fn($q) => $q->whereDate('purchase_orders.date', '=', $date))
+            ->when($field === 'date_required', fn($q) => $q->whereDate('purchase_orders.date_required', '=', $date_required))
+            ->when($field === 'text', fn($q) => $q->where(fn($g) => $g->where('purchase_orders.id', '=', $request->search)->orWhere('purchase_orders.description', 'LIKE', '%' . $request->search . '%')))
+            ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('purchase_orders.user_id', '=', $user->id)->orWhere('purchase_orders.department_id', '=', $dept_id)))
             ->select('purchase_orders.*')
             ->with('department:id,name')
             ->with('priority:id,name')
@@ -117,6 +137,7 @@ class PurchaseOrderController extends Controller
             'priorities' => CacheHelper::Cache('priorities'),
             'statuses' => CacheHelper::Cache('statuses'),
             'orders' => $orders,
+            'suppliers' => CacheHelper::Cache('xeroContacts')
         ]);
     }
 
@@ -126,6 +147,8 @@ class PurchaseOrderController extends Controller
     public function create()
     {
         $page = session('currentPage');
+        $approved = session('approved');
+        $complete = session('complete');
         $details = [];
         $user = CacheHelper::User();;
                 
@@ -146,6 +169,8 @@ class PurchaseOrderController extends Controller
             'details' => $details,
             'currentPage' => $page,
             'defaultDepts' => $defaultDepts,
+            'approved' => $approved,
+            'complete' => $complete
         ]);
     }    
 
@@ -167,6 +192,8 @@ class PurchaseOrderController extends Controller
     public function show(PurchaseOrder $purchase_order)
     {
         $page = session('currentPage');
+        $approved = session('approved');
+        $complete = session('complete');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',        
             'details:id,purchase_order_id,item_description,qty,price,xero_account_id,status_id,amount', 
             'details.xero_account:id,name,annual_budget,used_budget,pending_budget', 'details.status:id,name', 'approval',
@@ -176,8 +203,9 @@ class PurchaseOrderController extends Controller
         return Inertia::render('PurchaseOrder/Show', [
             'purchase_order' => $purchase_order,
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
-            'supplier' => $purchase_order->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $purchase_order->xero_contact_id)['name'] : '',
             'currentPage' => $page,
+            'approved' => $approved,
+            'complete' => $complete
         ]);
     }
 
@@ -187,6 +215,8 @@ class PurchaseOrderController extends Controller
     public function edit(PurchaseOrder $purchase_order)
     {   
         $page = session('currentPage');
+        $approved = session('approved');
+        $complete = session('complete');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
             'details:id,purchase_order_id,item_description,qty,price,xero_account_id,status_id,amount', 
             'details.xero_account:id,name,annual_budget,used_budget,pending_budget', 'details.status:id,name', 'approval',
@@ -202,14 +232,22 @@ class PurchaseOrderController extends Controller
         else
             $departments = CacheHelper::Cache('departments');
 
+        $exclude = ['Complete'];
+        if($purchase_order->approval->approved !== 1)
+        {
+            array_push($exclude, 'Delivered', 'Ordered', 'Back Ordered', 'Approved', 'Denied');
+        }
+
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,
             'departments' => $departments,
             'priorities' => CacheHelper::Cache('priorities'),
-            'statuses' => CacheHelper::Cache('statuses'),
+            'statuses' => CacheHelper::CacheExclude('statuses', 'name', $exclude),
             'accounts' => CacheHelper::Cache('xeroAccounts'),
             'suppliers' => CacheHelper::Cache('xeroContacts'),
             'currentPage' => $page,
+            'approved' => $approved,
+            'complete' => $complete
         ]);
     }
 
@@ -229,9 +267,7 @@ class PurchaseOrderController extends Controller
      * Remove the specified resource from storage.
      */
     public function destroy(Request $request, PurchaseOrder $purchase_order)
-    {       
-        $page = session('currentPage');
-
+    {    
         if($purchase_order->approval_id != null)
         {
             $purchase_order->update([
@@ -262,9 +298,7 @@ class PurchaseOrderController extends Controller
 
         $purchase_order->delete();
 
-        session()->flash('success', "Purchase Order was deleted");
-
-        return to_route('purchase_order.index', ['page' => $page]);
+        return back()->with('success','Purchase Order Deleted.');
     }
 
         /**
@@ -272,11 +306,49 @@ class PurchaseOrderController extends Controller
      */
     public function complete(Request $request, PurchaseOrder $purchase_order)
     {
-        $page = session('currentPage');
-        
         $this->complete_purchase_order($request, $purchase_order);
 
-        return to_route('purchase_order.index', ['page' => $page]);
+        return back()->with('success', $purchase_order->description . ' is now Complete.');
+    }
+
+    public function deliver(Request $request, PurchaseOrder $purchase_order)
+    {
+        $delivered_id = CacheHelper::CacheFindObj('statuses', 'name', 'Delivered')['id'];
+        $purchase_order->update([
+            'status_id' => $delivered_id,
+        ]);
+
+        foreach($purchase_order->details as $det)
+        {
+            $det->update([
+                'status_id' => $delivered_id
+            ]);
+        }
+
+        $create_user = User::where('id', '=', $purchase_order->user_id)->first();
+        $notification = new Notification();
+        $notification->setEmail($this->approval_notification_id, 'Approvals', 'Purchase Order #' . $purchase_order->id . ': ' . $purchase_order->description . ' Delivered!', '', '', $purchase_order->HTML(), 'mail.delivered_notification', $purchase_order);
+
+        MailHelper::SendNotificationToUser($create_user, $notification);
+
+        return back()->with('success', $purchase_order->description . ' has been Delivered.');
+    }
+
+    public function ordered(Request $request, PurchaseOrder $purchase_order)
+    {
+        $ordered_id = CacheHelper::CacheFindObj('statuses', 'name', 'Ordered')['id'];
+        $purchase_order->update([
+            'status_id' => $ordered_id,
+        ]);
+
+        foreach($purchase_order->details as $det)
+        {
+            $det->update([
+                'status_id' => $ordered_id
+            ]);
+        }
+
+        return back()->with('success', $purchase_order->description . ' has been Ordered.');
     }
 
     private function complete_purchase_order(Request $request, PurchaseOrder $purchase_order)
@@ -362,7 +434,7 @@ class PurchaseOrderController extends Controller
             $old_details = $old_details->get(['id', 'xero_account_id', 'amount'])->toArray();
         }
 
-        $app = null;
+        $override_status_id = $this->should_reset_approval($request, $purchase_order);
 
         if($purchase_order === null)
         {
@@ -373,27 +445,22 @@ class PurchaseOrderController extends Controller
                 'date' => $request->date,
                 'date_required' => $request->date_required,
                 'priority_id' => $request->priority_id,
-                'status_id' => $request->status_id,
+                'status_id' => $override_status_id ?? $request->status_id,
                 'user_id'=> $user->id,
                 'approval_id' => null,
                 'total' => $request->total,
                 'xero_account_id' => null,
                 'xero_contact_id' => $request->xero_contact_id,
             ]);
-
-            $app = $this->create_approval($purchase_order);
-            $purchase_order->update([
-                'approval_id' => $app->id
-            ]);
         }
         else
-        {        
+        {
             $purchase_order->update([            
                 'department_id' => $request->department_id,
                 'description' => $request->description,
                 'date_required' => $request->date_required,
                 'priority_id' => $request->priority_id,
-                'status_id' => $request->status_id,
+                'status_id' => $override_status_id ?? $request->status_id,
                 'total' => $request->total,
                 'xero_contact_id' => $request->xero_contact_id,
             ]);
@@ -419,12 +486,13 @@ class PurchaseOrderController extends Controller
                 }
 
                 $upd = PurchaseOrderDetail::where('id', $det['id']);
-                $upd->update([
+
+                $chg = $upd->update([
                     'item_description' => $det['item_description'],
                     'qty' => $det['qty'],                    
                     'price' => $det['price'],
                     'xero_account_id' => $det['xero_account_id'],
-                    'status_id' => $det['status_id'],
+                    'status_id' => $override_status_id ?? $det['status_id'],
                     'amount' => $det['amount'],
                 ]);
             }
@@ -436,7 +504,7 @@ class PurchaseOrderController extends Controller
                     'qty' => $det['qty'],                    
                     'price' => $det['price'],
                     'xero_account_id' => $det['xero_account_id'],
-                    'status_id' => $det['status_id'],
+                    'status_id' => $override_status_id ?? $det['status_id'],
                     'amount' => $det['amount'],
                 ]);
             }
@@ -455,18 +523,55 @@ class PurchaseOrderController extends Controller
             DBHelper::BulkUpdateTable('xero_accounts', array_values($xero_accounts), ['code', 'name', 'department_id', 'annual_budget', 'used_budget', 'pending_budget']);
         }
 
-        if($app === null)
+        $app = $this->create_approval($purchase_order);
+        if($purchase_order->approval_id === null)
         {
-            $app = $this->create_approval($purchase_order);
-            if($purchase_order->approval_id === null)
-            {
-                $purchase_order->update([
-                    'approval_id' => $app->id
-                ]);
-            }
+            $purchase_order->update([
+                'approval_id' => $app->id
+            ]);
         }
 
         return $purchase_order;
+    }
+
+    private function should_reset_approval(Request $request, ?PurchaseOrder $purchase_order)
+    {
+        if($purchase_order === null) //New Purchase Order, Reapprove
+        {
+            return $this->awaiting_id;
+        }
+        else if((double)$purchase_order->total !== (double)$request->total) //Mismatched Totals, Reapprove
+        {
+            return $this->awaiting_id;
+        }
+        else
+        {
+            $po_details = $purchase_order->details->toArray();
+            foreach($request->details as $det)
+            {
+                $target_id = $det['id'];
+                $found = array_values(array_filter($po_details, function ($detail) use ($target_id) {
+                    return $detail['id'] == $target_id;
+                }));
+                if(count($found) === 1 && 
+                    (
+                        $found[0]['qty'] !== $det['qty']
+                     || $found[0]['price'] !== $det['price']
+                     || $found[0]['item_description'] !== $det['item_description']
+                     || $found[0]['xero_account_id'] !== $det['xero_account_id']
+                    )
+                ) //Something Changed, Reapprove
+                {
+                    return $this->awaiting_id;
+                }
+                else if(count($found) === 0) //New Record, Reapprove
+                {
+                    return $this->awaiting_id;
+                }
+            }
+            //No changes
+            return null;
+        }
     }
 
     /**
@@ -474,8 +579,7 @@ class PurchaseOrderController extends Controller
      */
     private function create_approval(PurchaseOrder $purchase_order)
     {      
-        $await_id = $this->awaitingID();
-        if($purchase_order->status_id === $await_id)
+        if($purchase_order->status_id === $this->awaiting_id)
         {
             //Create Approval
             $upd = PurchaseOrderApproval::where('purchase_order_id', '=', $purchase_order->id)->first();            
@@ -491,10 +595,10 @@ class PurchaseOrderController extends Controller
                     'department_id' => $purchase_order->department_id,
                     'purchase_order_id' => $purchase_order->id,
                     'department_user_id' => $dept_user->id,
-                    'department_status_id' => $await_id,
+                    'department_status_id' => $this->awaiting_id,
                     'date_department_approved' => null,
                     'business_user_id' => $busi_user->id,
-                    'business_status_id' => $await_id,
+                    'business_status_id' => $this->awaiting_id,
                     'date_business_approved' => null,
                     'approved' => false
                 ]);
@@ -505,26 +609,25 @@ class PurchaseOrderController extends Controller
                     'department_id' => $purchase_order->department_id,
                     'purchase_order_id' => $purchase_order->id,
                     'department_user_id' => $dept_user->id,
-                    'department_status_id' => $await_id,
+                    'department_status_id' => $this->awaiting_id,
                     'date_department_approved' => null,
                     'business_user_id' => $busi_user->id,
-                    'business_status_id' => $await_id,
+                    'business_status_id' => $this->awaiting_id,
                     'date_business_approved' => null,
                     'approved' => false
                 ]);
             }
 
-            $approvals_id = CacheHelper::CacheFindObj('notifications', 'name', 'Approvals')['id'];
             $sql = 'insert into user_notifications (user_id, notification_id) select u.id, a.id FROM users u JOIN notifications a ON a.id = ? AND u.id IN (?,?,?,?)  
                 WHERE NOT EXISTS(SELECT 1 FROM user_notifications u2 WHERE u2.user_id = u.id AND u2.notification_id = a.id)';            
 
-            DB::insert($sql, [$approvals_id, $dept_user->id, $busi_user->id, $order_user->id, $create_user->id]);
+            DB::insert($sql, [$this->approval_notification_id, $dept_user->id, $busi_user->id, $order_user->id, $create_user->id]);
 
             CacheHelper::Cache('userNotifications', true);
 
             $notification = new Notification();
             $upd->purchase_order = $purchase_order;
-            $notification->setEmail($approvals_id, 'Approvals', 'Purchase Order Approval #' . $upd->purchase_order->id . ': ' . $upd->purchase_order->description, '', '', $upd->HTML(), 'mail.approval_notification', $upd);
+            $notification->setEmail($this->approval_notification_id, 'Approvals', 'Purchase Order Approval #' . $upd->purchase_order->id . ': ' . $upd->purchase_order->description, '', '', $upd->HTML(), 'mail.approval_notification', $upd);
 
             MailHelper::SendNotificationToUser($dept_user, $notification);
 

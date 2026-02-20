@@ -5,7 +5,7 @@ import { Head } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
 import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
-import CommentBox from '@/Components/CommentBox.vue';
+import CommentDialog from '@/Components/CommentDialog.vue';
 
 const props = defineProps({
     role: Object,
@@ -63,7 +63,7 @@ const permissionLevel = (permission_number) => {
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 {{ role.name }}
-                <CommentBox :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['role'] ?? 0" :object_id="props.role.id" :object_type="'role'"></CommentBox>
+                <CommentDialog :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['role'] ?? 0" :object_id="props.role.id" :object_type="'role'"></CommentDialog>
                 <Link :href="route('role.edit', role.id)" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
             </h2>
         </template>
