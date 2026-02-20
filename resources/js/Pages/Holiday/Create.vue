@@ -1,5 +1,6 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 // In-house Components
 import InputError from '@/Components/InputError.vue';
@@ -23,10 +24,17 @@ const form = useForm({
     is_recurring: false,
 });
 
+let status = ref('')
+
 const submit = () => {
     form.post(props.submit_route, {
         preserveScroll: true,
-        onSuccess: () => emit('close'),
+        onSuccess: () => {
+            emit('close');
+        },
+        onError: () => {
+            status.value = `Please correct the errors and try again`;
+        }
     });
 };
 </script>
@@ -93,6 +101,7 @@ const submit = () => {
                         :processing="form.processing"
                         primary_label="Create Holiday" 
                         :errors="form.errors" 
+                        :status="status" 
                     />
                 </form>
             </div>

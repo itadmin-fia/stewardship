@@ -48,7 +48,7 @@ const openDynamicModal = () => {
 	        :aria-label="props.tooltip"
 	        :title="props.tooltip"
             v-if="canEdit && !block" 
-            :href="href" :title="Edit"
+            :href="href"
             :class="[(!compact ? 'px-2 py-1' : 'px-1 py-1'), 'inline-flex items-center bg-blue-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition ease-in-out duration-150']"
         >
             <PencilSquareIcon :class="[(!compact ? 'h-5 w-5' : 'h-3 w-3'), 'text-white']"/>
@@ -60,7 +60,7 @@ const openDynamicModal = () => {
 	        :aria-label="props.tooltip"
 	        :title="props.tooltip"
             v-if="canEdit && !block" 
-            type="button" :title="Edit"
+            type="button"
             @click.stop="openDynamicModal" 
             :class="[(!compact ? 'px-2 py-1' : 'px-1 py-1'), 'inline-flex items-center bg-blue-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition ease-in-out duration-150']"
         >

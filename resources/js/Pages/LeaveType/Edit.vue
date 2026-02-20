@@ -1,5 +1,6 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 // In-house Components
 import InputError from '@/Components/InputError.vue';
@@ -24,11 +25,18 @@ const form = useForm({
     allow_negative_balance: props.leave_type.allow_negative_balance,
 });
 
+let status = ref('')
+
 const submit = () => {
     // Standard patch for update operations
     form.put(props.submit_route, {
         preserveScroll: true,
-        onSuccess: () => emit('close'),
+        onSuccess: () => {
+            emit('close');
+        },
+        onError: () => {
+            status.value = `Please correct the errors and try again`;
+        }
     });
 };
 </script>
@@ -91,6 +99,7 @@ const submit = () => {
                         :processing="form.processing"
                         primary_label="Save Changes" 
                         :errors="form.errors" 
+                        :status="status"
                     />
                 </form>
             </div>
