@@ -112,7 +112,7 @@ class PurchaseOrderApprovalController extends Controller
         $page = session('currentPage');
         $purchase_order_approval->loadMissing('purchase_order', 'department:id,name', 'purchase_order.status:id,name', 'purchase_order.priority:id,name',
             'purchase_order.details:id,purchase_order_id,qty,price,item_description,xero_account_id,status_id,amount', 
-            'purchase_order.details.xero_account:id,name', 'purchase_order.details.status:id,name', 'purchase_order.department:id,name',
+            'purchase_order.details.xero_account:id,name,used_budget,annual_budget,pending_budget', 'purchase_order.details.status:id,name', 'purchase_order.department:id,name',
             'department_status:id,name', 'business_status:id,name', 'department_user:id,first_name,last_name', 'business_user:id,first_name,last_name');
         return Inertia::render('PurchaseOrderApproval/Show', [
             'purchase_order_approval' => $purchase_order_approval,
