@@ -370,7 +370,7 @@ onBeforeMount(() => {
                             <div class="flex flex-col gap-4"> 
                                 <div class="flex justify-end py-2 px-8">
                                     <h2 :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
-                                        <span v-if="overBudget">OVERBUDGET -</span> Total: {{ $format.php(form.total) }} 
+                                        Total: {{ $format.php(form.total) }} <span v-if="overBudget"><br/>OVERBUDGET</span>
                                     </h2>
                                 </div>
                             </div>

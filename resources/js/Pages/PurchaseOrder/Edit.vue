@@ -11,9 +11,9 @@ import Table from '@/Components/Table.vue';
 import TH from '@/Components/TH.vue';
 import { PlusIcon } from '@heroicons/vue/24/outline';
 import { TrashIcon } from '@heroicons/vue/24/outline';
-import CommentBox from '@/Components/CommentBox.vue';
 import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderApproval.vue';
 import XeroAccountSummary from '@/Components/PurchaseOrder/XeroAccountSummary.vue';
+import CommentBox from '@/Components/CommentBox.vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -245,7 +245,6 @@ const filter_accounts = () =>
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Edit Purchase Order
-                <CommentBox :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['comments'] ?? 0" :object_id="props.purchase_order.id" :object_type="'purchase_order'"></CommentBox>
             </h2>            
         </template>
         <div>
@@ -402,10 +401,13 @@ const filter_accounts = () =>
                                     </td>
                                 </tr>
                             </Table>
-                            <div class="flex flex-col gap-4"> 
-                                <div class="flex justify-end py-2 px-8">
-                                    <h2 :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
-                                        <span v-if="overBudget">OVERBUDGET -</span> Total: {{ $format.php(form.total) }} 
+                            <div class="flex flex-col md:flex-row md:justify-between items-start md:items-start gap-4">  
+                                <div class="flex justify-start py-2 w-full md:w-full">
+                                    <CommentBox :object_id="props.purchase_order.id" :object_type="'purchase_order'" />
+                                </div>
+                                <div class="flex items-start justify-start md:justify-end pt-2 md:px-8 w-full md:w-auto">
+                                    <h2 style="min-width: 200px;" :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
+                                        Total: {{ $format.php(form.total) }} <span v-if="overBudget"><br/>OVERBUDGET</span>
                                     </h2>
                                 </div>
                             </div>

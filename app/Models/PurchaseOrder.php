@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Helpers\CacheHelper;
-use Attribute;
+use Illuminate\Support\Facades\URL;
 
 class PurchaseOrder extends Model
 {
@@ -118,4 +117,28 @@ class PurchaseOrder extends Model
     protected $appends = [
         'supplier'
     ];
+
+    public function HTML(String $mod = 'is delivered.')
+    {
+        $strOut = "";
+        try
+        {
+            $strOut = <<<EOF
+            Purchase Order #{$this->id}: {$this->description} {$mod}
+
+            EOF;
+        }
+        catch(\Throwable $e)
+        {
+            $strOut = $e->getMessage();
+        }
+
+        return $strOut;
+    }
+
+    public function order_link()
+    {
+        $strOut = URL::signedRoute('purchase_order.show', ['purchase_order' => $this->id]);
+        return $strOut;
+    }
 }

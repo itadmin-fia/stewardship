@@ -5,6 +5,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { formatDateTZ } from '@/helpers/dates';
 import XeroAccountSummary from './XeroAccountSummary.vue';
 import { ref, onBeforeMount } from 'vue';
+import CommentBox from '../CommentBox.vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -180,10 +181,13 @@ onBeforeMount(() => {
             </td>
         </tr>
     </Table>
-    <div class="flex flex-col gap-4"> 
-        <div class="flex justify-end py-2 px-8">
-            <h2 :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
-                <span v-if="overBudget">OVERBUDGET -</span> Total: {{ $format.php(purchase_order.total) }} 
+    <div class="flex flex-col md:flex-row md:justify-between items-start md:items-start gap-4">
+        <div class="flex justify-start py-2 w-full md:w-full">
+            <CommentBox :object_id="props.purchase_order.id" :object_type="'purchase_order'" />
+        </div>
+        <div class="flex items-start justify-start md:justify-end pt-2 md:px-8 w-full md:w-auto">
+            <h2 style="min-width: 200px;" :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
+                Total: {{ $format.php(props.purchase_order.total) }} <span v-if="overBudget"><br/>OVERBUDGET</span>
             </h2>
         </div>
     </div>

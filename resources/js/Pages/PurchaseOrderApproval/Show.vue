@@ -2,7 +2,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import { Head } from '@inertiajs/vue3';
-import CommentBox from '@/Components/CommentBox.vue';
 import PurchaseOrder from '@/Components/PurchaseOrder/PurchaseOrder.vue';
 import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderApproval.vue';
 
@@ -34,7 +33,6 @@ const breadcrumbs = [
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 {{ props.purchase_order_approval.purchase_order.description }}
-                <CommentBox :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['comments'] ?? 0" :object_id="props.purchase_order_approval.purchase_order_id" :object_type="'purchase_order'"></CommentBox>
             </h2>
         </template>
         <div>
