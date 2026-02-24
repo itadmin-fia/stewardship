@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import DynamicButton from './DynamicButton.vue';
 
 const props = defineProps({
     processing: Boolean,
@@ -11,6 +12,10 @@ const props = defineProps({
     show_cancel: {
         type: Boolean,
         default: true
+    },
+    extra_buttons: {
+        type: Array,
+        default: []
     }
 });
 
@@ -38,7 +43,17 @@ const handleCancel = () => {
                 :class="{ 'opacity-25': processing }" :disabled="!!processing"
                 >Cancel</button>
 
-            <PrimaryButton dusk="submit-button" class="ml-8" :class="{ 'opacity-25': processing }" :disabled="processing">
+            <template v-for="button in extra_buttons">
+                <DynamicButton 
+                    :processing="props.processing" 
+                    :classes="(button.classes ?? 'ml-4 bg-gray-600 hover:bg-gray-500 active:bg-gray-700 focus:ring-gray-500')"
+                    :label="(button.label ?? 'Default')"
+                    :tooltip="(button.tooltip ?? 'Default Tooltip')"
+                    @clicked="button.clicked">
+                </DynamicButton>
+            </template>
+
+            <PrimaryButton dusk="submit-button" class="ml-4" :class="{ 'opacity-25': props.processing }" :disabled="props.processing">
                 {{ primary_label}}
             </PrimaryButton>
         </div>

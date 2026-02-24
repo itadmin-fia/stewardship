@@ -75,6 +75,11 @@ class PurchaseOrderApproval extends Model
         return $strOut;
     }
 
+    public function button_text()
+    {
+        return $this->purchase_order->status->name;
+    }
+
     protected $fillable = [
         'department_id',
         'purchase_order_id',

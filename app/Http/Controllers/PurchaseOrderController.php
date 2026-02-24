@@ -26,6 +26,7 @@ class PurchaseOrderController extends Controller
 {
     public int $awaiting_id;
     public int $approval_notification_id;
+    public int $draft_id;
     public static function awaitingID() 
     {
         $awaiting_id = Cache::get('awaiting_id');
@@ -53,6 +54,7 @@ class PurchaseOrderController extends Controller
         $this->authorizeResource(PurchaseOrder::class, 'purchase_order');
         $this->awaiting_id = CacheHelper::CacheFindObj('statuses', 'name', 'Awaiting Approval')['id'];
         $this->approval_notification_id = CacheHelper::CacheFindObj('notifications', 'name', 'Approvals')['id'];
+        $this->draft_id = CacheHelper::CacheFindObj('statuses', 'name', 'Draft')['id'];
     }
     
     /**
@@ -163,7 +165,7 @@ class PurchaseOrderController extends Controller
         return Inertia::render('PurchaseOrder/Create', [
             'departments' => $departments,
             'priorities' => CacheHelper::Cache('priorities'),
-            'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Awaiting Approval']),
+            'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Awaiting Approval', 'Draft']),
             'accounts' => CacheHelper::Cache('xeroAccounts'),
             'suppliers' => CacheHelper::Cache('xeroContacts'),
             'details' => $details,
@@ -233,7 +235,7 @@ class PurchaseOrderController extends Controller
             $departments = CacheHelper::Cache('departments');
 
         $exclude = ['Complete'];
-        if($purchase_order->approval->approved !== 1)
+        if($purchase_order->approval === null || $purchase_order->approval->approved !== 1)
         {
             array_push($exclude, 'Delivered', 'Ordered', 'Back Ordered', 'Approved', 'Denied');
         }
@@ -327,7 +329,7 @@ class PurchaseOrderController extends Controller
 
         $create_user = User::where('id', '=', $purchase_order->user_id)->first();
         $notification = new Notification();
-        $notification->setEmail($this->approval_notification_id, 'Approvals', 'Purchase Order #' . $purchase_order->id . ': ' . $purchase_order->description . ' Delivered!', '', '', $purchase_order->HTML(), 'mail.delivered_notification', $purchase_order);
+        $notification->setEmail($this->approval_notification_id, 'Approvals', 'Purchase Order #' . $purchase_order->id . ': ' . $purchase_order->description . ' Delivered!', '', '', $purchase_order->HTML(), 'mail.purchase_order_notification', $purchase_order);
 
         MailHelper::SendNotificationToUser($create_user, $notification);
 
@@ -435,6 +437,8 @@ class PurchaseOrderController extends Controller
         }
 
         $override_status_id = $this->should_reset_approval($request, $purchase_order);
+        if($request->status_id === $this->awaiting_id)
+            $override_status_id = $this->awaiting_id;
 
         if($purchase_order === null)
         {
@@ -524,7 +528,7 @@ class PurchaseOrderController extends Controller
         }
 
         $app = $this->create_approval($purchase_order);
-        if($purchase_order->approval_id === null)
+        if($purchase_order->approval_id === null && $app !== null)
         {
             $purchase_order->update([
                 'approval_id' => $app->id
@@ -536,13 +540,14 @@ class PurchaseOrderController extends Controller
 
     private function should_reset_approval(Request $request, ?PurchaseOrder $purchase_order)
     {
+        $pass_id = $request->status_id === $this->draft_id ? $this->draft_id : $this->awaiting_id;
         if($purchase_order === null) //New Purchase Order, Reapprove
         {
-            return $this->awaiting_id;
+            return $pass_id;
         }
         else if((double)$purchase_order->total !== (double)$request->total) //Mismatched Totals, Reapprove
         {
-            return $this->awaiting_id;
+            return $pass_id;
         }
         else
         {
@@ -562,11 +567,11 @@ class PurchaseOrderController extends Controller
                     )
                 ) //Something Changed, Reapprove
                 {
-                    return $this->awaiting_id;
+                    return $pass_id;
                 }
                 else if(count($found) === 0) //New Record, Reapprove
                 {
-                    return $this->awaiting_id;
+                    return $pass_id;
                 }
             }
             //No changes
@@ -632,6 +637,18 @@ class PurchaseOrderController extends Controller
             MailHelper::SendNotificationToUser($dept_user, $notification);
 
             return $upd;
-        }        
+        }
+        if($purchase_order->status_id === $this->draft_id)
+        {
+            $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
+            $create_user = User::where('id', '=', $purchase_order->user_id)->first();
+            if($create_user->id !== $order_user->id)
+            {
+                $notification = new Notification();
+                $notification->setEmail($this->approval_notification_id, 'Approvals', 'Purchase Order Draft #' . $purchase_order->id . ': ' . $purchase_order->description . ' Review', '', '', $purchase_order->HTML('is awaiting draft review.'), 'mail.purchase_order_notification', $purchase_order);
+
+                MailHelper::SendNotificationToUser($order_user, $notification);
+            }
+        }
     }
 }

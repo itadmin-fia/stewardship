@@ -45,7 +45,7 @@ const breadcrumbs = [
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">   
                         <PurchaseOrder :purchase_order="props.purchase_order" :supplier="props.supplier"></PurchaseOrder>
-                        <PurchaseOrderApproval :purchase_order_approval="props.purchase_order.approval" :statuses="props.statuses" :allowEdit="true"></PurchaseOrderApproval>
+                        <PurchaseOrderApproval v-if="props.purchase_order.approval" :purchase_order_approval="props.purchase_order.approval" :statuses="props.statuses" :allowEdit="true"></PurchaseOrderApproval>
                     </div>
                 </div>
             </div>

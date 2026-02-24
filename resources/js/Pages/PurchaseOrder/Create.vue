@@ -26,6 +26,7 @@ const props = defineProps({
 });
 
 const approval = props.statuses.find(o => o.name === "Awaiting Approval");
+const draft = props.statuses.find(o => o.name === "Draft");
 const low = props.priorities.find(o => o.name === "Low");
 
 function get_date(date){
@@ -69,6 +70,16 @@ const breadcrumbs = [
 ]
 
 let status = ref('')
+
+const submit_draft = () => {
+    form.status_id = draft.id;
+    for(let i = 0; i < form.details.length; i++)
+    {
+        form.details[i].status_id = draft.id;
+    }
+
+    submit();
+}
 
 const submit = () => {
     var $submit = [];
@@ -376,7 +387,14 @@ onBeforeMount(() => {
                             </div>
 
                             <FormFooter :cancel_href="route('purchase_order.index', {'page': props.currentPage})" :processing="form.processing"
-                                primary_label="Create" :errors="form.errors" :status="status" />
+                                primary_label="Create" :errors="form.errors" :status="status"
+                                :extra_buttons="[
+                                    {
+                                        label: 'Create Draft',
+                                        tooltip: 'Create this Purchase Order in Draft mode',
+                                        clicked: submit_draft
+                                    }
+                                ]" />
                         </form>
                     </div>
                 </div>

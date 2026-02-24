@@ -141,4 +141,9 @@ class PurchaseOrder extends Model
         $strOut = URL::signedRoute('purchase_order.show', ['purchase_order' => $this->id]);
         return $strOut;
     }
+
+    public function button_text()
+    {
+        return $this->status->name;
+    }
 }
