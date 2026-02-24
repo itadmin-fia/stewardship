@@ -170,7 +170,7 @@ class PurchaseOrderApprovalController extends Controller
                         'comment' => $request->comment,
                     ]);
                     $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
-                    $this->send_notification($purchase_order_approval, $order_user, 'mail.approved_notification', 'is now Approved and ready to be ordered.', 'Approved');
+                    $this->send_notification($purchase_order_approval, $order_user, 'mail.purchase_order_notification', 'is now Approved and ready to be ordered.', 'Approved');
                 }
                 else
                 {
@@ -182,7 +182,7 @@ class PurchaseOrderApprovalController extends Controller
                 $this->set_order_status($purchase_order_approval, $denied_id);
 
                 $created_user = User::where('id', '=', $purchase_order_approval->purchase_order->user_id)->first();
-                $this->send_notification($purchase_order_approval, $created_user, 'mail.approved_notification', 'has been denied. Please review the comments and revise as needed.', 'Denied');
+                $this->send_notification($purchase_order_approval, $created_user, 'mail.purchase_order_notification', 'has been denied. Please review the comments and revise as needed.', 'Denied');
             }
         }
         elseif(!$updDept && $purchase_order_approval->business_status_id !== $request->status_id)
@@ -202,14 +202,14 @@ class PurchaseOrderApprovalController extends Controller
             if($request->status_id == $approved_id)
             {
                 $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
-                $this->send_notification($purchase_order_approval, $order_user, 'mail.approved_notification', 'is now Approved and ready to be ordered.', 'Approved');
+                $this->send_notification($purchase_order_approval, $order_user, 'mail.purchase_order_notification', 'is now Approved and ready to be ordered.', 'Approved');
             }
             else
             {
                 $this->set_order_status($purchase_order_approval, $denied_id);
 
                 $created_user = User::where('id', '=', $purchase_order_approval->purchase_order->user_id)->first();
-                $this->send_notification($purchase_order_approval, $created_user, 'mail.approved_notification', 'has been denied. Please review the comments and revise as needed.', 'Denied');
+                $this->send_notification($purchase_order_approval, $created_user, 'mail.purchase_order_notification', 'has been denied. Please review the comments and revise as needed.', 'Denied');
             }
         }
         

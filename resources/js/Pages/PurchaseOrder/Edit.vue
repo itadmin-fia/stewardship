@@ -415,7 +415,7 @@ const filter_accounts = () =>
                             <FormFooter :cancel_href="route('purchase_order.index', {'page': props.currentPage})" :processing="form.processing"
                                 primary_label="Update" :errors="form.errors" :status="status" />
                         </form>
-                        <PurchaseOrderApproval :purchase_order_approval="props.purchase_order.approval" :statuses="props.statuses"></PurchaseOrderApproval>
+                        <PurchaseOrderApproval v-if="props.purchase_order.approval" :purchase_order_approval="props.purchase_order.approval" :statuses="props.statuses"></PurchaseOrderApproval>
                     </div>
                 </div>
             </div>
