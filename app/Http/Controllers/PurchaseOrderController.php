@@ -437,6 +437,8 @@ class PurchaseOrderController extends Controller
         }
 
         $override_status_id = $this->should_reset_approval($request, $purchase_order);
+        if($request->status_id === $this->awaiting_id)
+            $override_status_id = $this->awaiting_id;
 
         if($purchase_order === null)
         {

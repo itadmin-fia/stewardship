@@ -2,7 +2,7 @@
 {!! html_entity_decode($notification->html) !!}
 
 <x-mail::button :url="$notification->context->order_link()">
-$notification->context->button_text();
+Review Purchase Order {{ $notification->context->button_text() }}
 </x-mail::button>
 
 Thanks,<br>

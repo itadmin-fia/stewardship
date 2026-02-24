@@ -201,6 +201,12 @@ class PurchaseOrderApprovalController extends Controller
 
             if($request->status_id == $approved_id)
             {
+                $purchase_order_approval->update([            
+                    'approved' => true,
+                ]);      
+
+                $this->set_order_status($purchase_order_approval, $approved_id);
+
                 $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
                 $this->send_notification($purchase_order_approval, $order_user, 'mail.purchase_order_notification', 'is now Approved and ready to be ordered.', 'Approved');
             }
@@ -214,14 +220,8 @@ class PurchaseOrderApprovalController extends Controller
         }
         
         //If the approval is full approved, mark it approved, then approve the purchase order and it's details.
-        if($purchase_order_approval->date_department_approved !== null && $purchase_order_approval->date_business_approved !== null)
+        if($purchase_order_approval->approved === 1 || $purchase_order_approval->approved === true)
         {      
-            $purchase_order_approval->update([            
-                'approved' => true,
-            ]);      
-
-            $this->set_order_status($purchase_order_approval, $approved_id);
-
             return to_route('purchase_order_approval.index', ['page' => $page]);
         }
         else
