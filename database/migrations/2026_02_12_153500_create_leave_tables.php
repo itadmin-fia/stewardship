@@ -34,38 +34,23 @@ return new class extends Migration
             $table->softDeletes();
         });
 
-        // 2. Entitlements (What a specific user actually has for the year)
-        Schema::create('leave_entitlements', function (Blueprint $table) {
-            $table->id();
-            $table->foreignIdFor(User::class, 'user_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignIdFor(LeaveType::class, 'leave_type_id')->constrained('leave_types');
-            $table->year('year');
-            $table->decimal('allocated_days', 5, 2); // Base allocation
-            $table->decimal('carried_over_days', 5, 2)->default(0); // From previous year
-            $table->decimal('taken_days', 5, 2)->default(0);
-            $table->decimal('manual_adjustment', 5, 2)->default(0); // For HR corrections
-            $table->timestamps();
-            $table->softDeletes();
-
-            $table->unique(['user_id', 'leave_type_id', 'year']);
-        });
-
         // 3. Leave Requests
         Schema::create('leave_requests', function (Blueprint $table) {
             $table->id();
             $table->foreignIdFor(User::class, 'user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignIdFor(LeaveType::class, 'leave_type_id')->constrained('leave_types');
+            $table->foreignIdFor(Department::class, 'department_id')->constrained('departments')->cascadeOnDelete();
             
-            $table->date('start_date');
-            $table->date('end_date');
+            $table->timestamp('start_date');
+            $table->timestamp('end_date');
             $table->decimal('total_days', 5, 2); // Calculated excluding holidays/weekends
             
             $table->text('reason')->nullable();
             $table->string('attachment_path')->nullable(); // For medical certs
             
             $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
-            $table->foreignIdFor(User::class, 'department_user_id')->constrained('users')->cascadeOnDelete();
-            $table->timestamp('date_approved')->nullable();
+            $table->foreignIdFor(User::class, 'approver_id')->constrained('users')->cascadeOnDelete();
+            $table->timestamp('approved_date')->nullable();
             $table->boolean('approved');
             
             $table->timestamps();

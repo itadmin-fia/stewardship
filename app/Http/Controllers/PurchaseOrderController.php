@@ -8,16 +8,12 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
 use App\Models\PurchaseOrderApproval;
 use App\Models\User;
-use App\Models\XeroApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
 use App\Helpers\DBHelper;
 use App\Helpers\MailHelper;
-use App\Models\XeroAccount;
-use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -27,27 +23,6 @@ class PurchaseOrderController extends Controller
     public int $awaiting_id;
     public int $approval_notification_id;
     public int $draft_id;
-    public static function awaitingID() 
-    {
-        $awaiting_id = Cache::get('awaiting_id');
-        if($awaiting_id === null)
-        {
-            $awaiting_id = 
-            Cache::put('awaiting_id', $awaiting_id);
-        }
-        return $awaiting_id;
-    } 
-
-    public static function approvalNotificationID()
-    {
-        $approval_notification_id = Cache::get('approval_notification_id');
-        if($approval_notification_id === null)
-        {
-            $approval_notification_id = 
-            Cache::put('approval_notification_id', $approval_notification_id);
-        }
-        return $approval_notification_id;        
-    }
 
     public function __construct()
     {
@@ -155,7 +130,7 @@ class PurchaseOrderController extends Controller
         $user = CacheHelper::User();;
                 
         $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
-        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] >= 2;
+        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] >= 5;
         $departments = [];
         if($canEdit == false)
             $departments = CacheHelper::CacheFind('departments', 'id', $defaultDepts);
@@ -227,7 +202,7 @@ class PurchaseOrderController extends Controller
         $user = CacheHelper::User();;
                 
         $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
-        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] >= 2;
+        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] >= 5;
         $departments = [];
         if($canEdit == false)
             $departments = CacheHelper::CacheFind('departments', 'id', $defaultDepts);
