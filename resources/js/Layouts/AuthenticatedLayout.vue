@@ -162,7 +162,7 @@ const adminNavigation = [
                 heading: 'Approved Orders',
                 href: route('purchase_order.index', {'approved': 'true'}),
                 active: route().current('purchase_order.index', {'approved': 'true'}),
-                show: canComplete(permissions.value?.purchase_order),
+                show: canView(permissions.value?.purchase_order),
             },
             {
                 type: 'link',
