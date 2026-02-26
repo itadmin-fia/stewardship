@@ -206,7 +206,7 @@ class XeroAccountController extends Controller
             CacheHelper::Cache('xeroAccounts', false, $xero_account);
         }
         
-        $ret = DBHelper::BulkUpdateTable('xero_accounts', $upd_accounts, ['code', 'name', 'department_id', 'annual_budget', 'used_budget', 'pending_budget']);
+        $ret = DBHelper::BulkUpdateTable('xero_accounts', array_values($upd_accounts), ['code', 'name', 'department_id', 'annual_budget', 'used_budget', 'pending_budget']);
 
         return ['updated' => $ret['updated'], 'accounts' => $upd_accounts];
     }

@@ -61,6 +61,8 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->date('holiday_date')->unique();
+            $table->boolean('is_non_working')->default(false);
+            $table->boolean('is_working')->default(false);
             $table->boolean('is_recurring')->default(false); // If it happens same date every year
             $table->timestamps();
         });

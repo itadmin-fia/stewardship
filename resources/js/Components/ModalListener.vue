@@ -45,7 +45,7 @@ const close = () => {
             <div v-if="show" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
                 <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" @click="close"></div>
                 
-                <div class="relative z-10 w-full max-w-md">
+                <div class="relative z-10 w-full">
                     <component 
                         :is="component" 
                         v-bind="modalData.props" 

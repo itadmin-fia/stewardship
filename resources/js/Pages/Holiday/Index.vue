@@ -177,18 +177,26 @@ const breadcrumbs = [
                                 <div v-for="(cell, idx) in daysInMonth" :key="idx" 
                                     :class="[
                                         'p-2 border-r border-b relative transition-all group min-h-[100px]',
-                                        cell.padding ? 'bg-gray-50/50' : 'bg-white hover:bg-slate-50',
-                                        cell.holiday ? 'bg-red-50/60' : '',
+                                        cell.padding ? 'bg-gray-50/50' : '',
+                                        cell.holiday ? 
+                                            cell.holiday.is_non_working ? 'bg-red-50/60 hover:bg-red-50' : 
+                                            cell.holiday.is_working ? 'bg-yellow-50/60 hover:bg-yellow-50' :                                                 
+                                            'bg-blue-50/60 hover:bg-blue-50' : 
+                                        'bg-white hover:bg-slate-50',
                                         cell.isToday ? 'ring-2 ring-inset ring-blue-500 z-10' : ''
                                     ]">
                                     
-                                    <span v-if="!cell.padding" :class="['text-sm', cell.holiday ? 'font-bold text-red-600' : 'text-gray-500']">
+                                    <span v-if="!cell.padding" :class="['text-sm', cell.holiday ? ['font-bold', cell.holiday.is_non_working ? 'text-red-600' : cell.holiday.is_working ? 'text-yellow-600'  : 'text-blue-600'] : 'text-gray-500']">
                                         {{ cell.day }}
                                     </span>
                                     
-                                    <div v-if="cell.holiday" class="mt-1 text-[10px] sm:text-xs leading-tight text-red-800 font-medium">
+                                    <div v-if="cell.holiday" :class="['mt-1 text-[10px] sm:text-xs leading-tight font-medium', cell.holiday.is_non_working ? 'text-red-800' : cell.holiday.is_working ? 'text-yellow-800' : 'text-blue-800']">
                                         {{ cell.holiday.name }}
-                                        <span v-if="cell.holiday.is_recurring" class="block italic text-[9px] opacity-70">Annual</span>
+                                        <div class="block">
+                                            <span v-if="cell.holiday.is_recurring" class="inline-flex italic text-[9px] opacity-70 pr-2">Annual</span>
+                                            <span v-if="cell.holiday.is_non_working" class="inline-flex italic text-[9px] opacity-70 pr-2">Special Non-Working</span>
+                                            <span v-if="cell.holiday.is_working" class="inline-flex italic text-[9px] opacity-70 pr-2">Special Working</span>
+                                        </div>
                                     </div>
 
                                     <div v-if="!cell.padding" class="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 p-0.5 rounded shadow-sm z-20">

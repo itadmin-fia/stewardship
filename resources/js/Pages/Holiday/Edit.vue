@@ -22,12 +22,16 @@ const form = useForm({
     id: props.holiday.id,
     name: props.holiday.name,
     holiday_date: props.holiday.holiday_date,
+    is_non_working: props.holiday.is_non_working,
+    is_working: props.holiday.is_working,
     is_recurring: props.holiday.is_recurring,
 });
 
 let status = ref('')
 
 const submit = () => {
+    if(form.is_working === true && form.is_non_working === true)
+        form.is_working = false;
     form.put(props.submit_route, {
         preserveScroll: true,
         onSuccess: () => {
@@ -43,7 +47,7 @@ const submit = () => {
 <template>
     <Head title="Edit Holiday" />
 
-    <div class="w-full max-w-2xl mx-auto animate-in fade-in zoom-in duration-200">
+    <div class="w-full max-w-md mx-auto animate-in fade-in zoom-in duration-200">
         
         <div class="py-4">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8">
@@ -59,39 +63,37 @@ const submit = () => {
                 </div>
 
                 <form @submit.prevent="submit" class="grid gap-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <InputLabel for="holiday_date" value="Holiday Date" />
-                            <TextInput 
-                                id="holiday_date" 
-                                type="date" 
-                                class="mt-1 block w-full bg-gray-50 text-gray-500" 
-                                v-model="form.holiday_date" 
-                                readonly 
-                            />
-                        </div>
-
-                        <div class="flex items-end pb-2">
-                            <Checkbox :id="is_recurring" v-model:checked="form.is_recurring" label="Recurring Annual Holiday" />
-                        </div>
-                    </div>
-
-                    <div v-for="group in form_input_groups" :key="group.group_label">
-                        <div v-for="input in group.inputs" :key="input.name">
-                            <div v-if="input.name === 'name'">
-                                <InputLabel :for="input.name" :value="input.label" />
-                                <TextInput 
-                                    :id="input.name" 
-                                    type="text" 
-                                    class="mt-1 block w-full" 
-                                    v-model="form[input.name]" 
-                                    :required="input.required"
-                                    autofocus 
-                                />
-                                <InputError class="mt-2" :message="form.errors[input.name]" />
+                    <template v-for="group in form_input_groups" :key="`grp-${group.group_label}`" class="contents">
+                        <div :class="(group.style === 'framed' ? 'bg-gray-50 p-4 rounded-lg border border-gray-100' : '')">
+                            <h3 class="text-xs font-bold text-gray-500 tracking-widest mb-4">{{ group.group_label }}</h3>
+                            <div class="grid gap-4">
+                                <div v-for="input in group.inputs" :key="input.name">
+                                    <div v-if="input.type === 'date' || input.type === 'text'">
+                                        <InputLabel :for="input.name" :value="input.label"/>
+                                        <TextInput 
+                                            :aria-label="input.tooltip"
+                                            :title="input.tooltip"
+                                            :id="input.name" 
+                                            :type="input.type" 
+                                            :placeholder="input.placeholder"
+                                            class="mt-1 block w-full" 
+                                            v-model="form[input.name]" 
+                                            :required="input.required"
+                                        />
+                                        <InputError class="mt-2" :message="form.errors[input.name]" />
+                                    </div>
+                                    <div v-if="input.type === 'checkbox'" class="flex items-center">
+                                        <Checkbox 
+                                        	:aria-label="input.tooltip"
+	                                        :title="input.tooltip"
+                                            :id="input.name" 
+                                            v-model:checked="form[input.name]" 
+                                            :label="input.label"/>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </template>
 
                     <FormFooter 
                         :cancel_href="'#'" 

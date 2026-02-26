@@ -20,7 +20,11 @@ class CacheHelper
      * Returns from cache using the provided key, assumes that the returned object is an array (the most common use case)
      */
     public static function Cache($key, $reload = false, $update = null){
-        return array_values(self::CacheIt($key, $reload, $update));
+        $out = self::CacheIt($key, $reload, $update);
+        if(is_array($out))
+            return array_values($out);
+        else
+            return $out;
     }
 
     /**
@@ -35,7 +39,11 @@ class CacheHelper
      */
     public static function CacheFind($key, $prop, array $find)
     {
-        return array_values(self::CacheSeek($key, $prop, $find));
+        $out = self::CacheSeek($key, $prop, $find);
+        if(is_array($out))
+            return array_values($out);
+        else
+            return $out;
     }
 
     /**
@@ -99,10 +107,13 @@ class CacheHelper
     public static function CacheSeek($key, $prop, $find){
         if(is_array($find))
         {
-            $found = array_values(array_filter(self::Cache($key), function($obj) use ($prop, $find) {
+            $found = array_filter(self::Cache($key), function($obj) use ($prop, $find) {
                 return in_array($obj[$prop], $find);
-            }));
-            return $found;
+            });
+            if(is_array($found))
+                return array_values($found);
+            else
+                return $found;
         }
         else
         {
@@ -117,17 +128,23 @@ class CacheHelper
     public static function CacheExclude($key, $prop, $find){
         if(is_array($find))
         {
-            $found = array_values(array_filter(self::Cache($key), function($obj) use ($prop, $find) {
+            $found = array_filter(self::Cache($key), function($obj) use ($prop, $find) {
                 return in_array($obj[$prop], $find) === false;
-            }));
-            return $found;
+            });
+            if(is_array($found))
+                return array_values($found);
+            else
+                return $found;
         }
         else
         {
-            $found = array_values(array_filter(self::Cache($key), function($obj) use ($prop, $find) {
+            $found = array_filter(self::Cache($key), function($obj) use ($prop, $find) {
                 return $obj[$prop] !== $find;
-            }));
-            return $found;
+            });
+            if(is_array($found))
+                return array_values($found);
+            else
+                return $found;
         }
     }
 

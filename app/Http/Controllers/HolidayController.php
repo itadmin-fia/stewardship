@@ -7,6 +7,7 @@ use App\Helpers\CacheHelper;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Carbon\Carbon;
+use App\Helpers\DBHelper;
 
 class HolidayController extends Controller
 {
@@ -59,19 +60,37 @@ class HolidayController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'holiday_date' => 'required|date|unique:holidays,holiday_date',
-            'is_recurring' => 'boolean'
+            'details' => 'required|array|min:1',
+            'deatils.*.name' => 'required|string|max:255',
+            'deatils.*.holiday_date' => 'required|date|unique:holidays,holiday_date',
+            'deatils.*.is_non_working' => 'boolean',
+            'deatils.*.is_working' => 'boolean',
+            'deatils.*.is_recurring' => 'boolean'
         ]);
 
-        $holiday = Holiday::create($request->only(['name', 'holiday_date', 'is_recurring']));
+        $holidays = [];
 
-        // Only cache if the holiday is in the future
-        if ($holiday->holiday_date->isFuture()) {
-            CacheHelper::Cache('holidays', false, $holiday);
+        //Set pending_budget for Each Account Update
+        foreach($request->details as $holiday)
+        {
+            array_push($holidays, 
+            [
+                'name' => $holiday['name'],
+                'holiday_date' => $holiday['holiday_date'],
+                'is_non_working' => $holiday['is_non_working'],
+                'is_working' => $holiday['is_working'],
+                'is_recurring' => $holiday['is_recurring'],
+            ]);
+        }
+        
+        $ret = DBHelper::BulkUpdateTable('holidays', array_values($holidays), ['name', 'holiday_date', 'is_non_working', 'is_working', 'is_recurring'], 'holiday_date');
+
+        if($ret['updated'] > 0)
+        {                
+            CacheHelper::Cache('holidays', true);
         }
 
-        return back()->with('success', $holiday->name . ' created successfully.');
+        return back()->with('success', $ret['updated'] . ' Holidays created successfully.');
     }
 
     /**
@@ -93,10 +112,12 @@ class HolidayController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'holiday_date' => 'required|date|unique:holidays,holiday_date,' . $holiday->id,
+            'is_non_working' => 'boolean',
+            'is_working' => 'boolean',
             'is_recurring' => 'boolean'
         ]);
 
-        $holiday->update($request->only(['name', 'holiday_date', 'is_recurring']));
+        $holiday->update($request->only(['name', 'holiday_date', 'is_non_working', 'is_working', 'is_recurring']));
 
         // Only update cache if the holiday is in the future
         if ($holiday->holiday_date->isFuture()) {

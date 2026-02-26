@@ -42,19 +42,21 @@ class LeaveType extends Model
      */
     public static function formInputGroups()
     {
-        return [
+        return 
+        [
             [
                 'group_label' => 'General Information',
                 'inputs' => [
-                    ['name' => 'name', 'label' => 'Leave Type Name', 'type' => 'text', 'required' => true],
+                    ['name' => 'name', 'label' => 'Leave Type Name', 'type' => 'text', 'required' => true, 'placeholder' => 'e.g., Sick Leave', 'tooltip' => 'A brief description of this type of leave.'],
                 ],
             ],
             [
                 'group_label' => 'Rules & Requirements',
+                'style' => 'framed',
                 'inputs' => [
-                    ['name' => 'requires_attachment', 'label' => 'Requires Attachment (Medical Certificate)', 'type' => 'checkbox'],
-                    ['name' => 'is_paid', 'label' => 'Is Paid Leave', 'type' => 'checkbox'],
-                    ['name' => 'allow_negative_balance', 'label' => 'Allow Negative Balance', 'type' => 'checkbox'],
+                    ['name' => 'requires_attachment', 'label' => 'Requires Attachment', 'type' => 'checkbox', 'tooltip' => 'This type of leave requires an attachment for approval.'],
+                    ['name' => 'is_paid', 'label' => 'Is Paid Leave', 'type' => 'checkbox', 'tooltip' => 'The employee receive pay for this type of leave.'],
+                    ['name' => 'allow_negative_balance', 'label' => 'Allow Negative Balance', 'type' => 'checkbox', 'tooltip' => 'This type of leave can result in a negative balance.'],
                 ],
             ],
         ];

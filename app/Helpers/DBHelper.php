@@ -7,7 +7,7 @@ use Illuminate\Support\Carbon;
 
 class DBHelper
 {
-    public static function BulkUpdateTable($table, $updates, $updateColumns)
+    public static function BulkUpdateTable($table, $updates, $updateColumns, $uniqueBy = 'id')
     {
         $date = Carbon::now()->toDateTimeString();
         $columns = [];
@@ -29,25 +29,20 @@ class DBHelper
             $record = [];
             foreach($columns as $col)
             {                
-                if($col != 'id')
+                switch($type)
                 {
-                    switch($type)
-                    {
-                        case 1: $record[$col] = $row->col; break;
-                        case 2: $record[$col] = $row[$col]; break;
-                    }                
-                }
+                    case 1: $record[$col] = $row->col; break;
+                    case 2: $record[$col] = $row[$col]; break;
+                }                
             }
-            $record['updated_at'] = $date;
-            switch($type)
-            {
-                case 1: $record['id'] = $row->id; break;
-                case 2: $record['id'] = $row['id']; break;
-            }
+            if($uniqueBy === 'id')
+                $record['updated_at'] = $date;
+            else
+                $record['created_at'] = $date;
             array_push($bindings, $record);
         }
 
-        $updated = DB::table($table)->upsert($bindings, 'id', $columns);
+        $updated = DB::table($table)->upsert($bindings, $uniqueBy, $columns);
 
         return ['updated' => $updated];
     }

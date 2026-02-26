@@ -30,11 +30,9 @@ const submit = () => {
     form.post(props.submit_route, {
         preserveScroll: true,
         onSuccess: () => {
-            debugger;
             emit('close');
         },
         onError: () => {
-            debugger;
             status.value = `Please correct the errors and try again`;
         }
     });
@@ -44,11 +42,11 @@ const submit = () => {
 <template>
     <Head title="Add Leave Type" />
 
-    <div class="w-full max-w-2xl mx-auto animate-in fade-in zoom-in duration-200">
+    <div class="w-full max-w-md mx-auto animate-in fade-in zoom-in duration-200">
        
         <div class="py-4">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8">
-                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <div class="flex justify-between items-center mb-6">
                     <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                         Add New Leave Type
                     </h2>
@@ -61,36 +59,37 @@ const submit = () => {
 
                 <form @submit.prevent="submit" class="grid gap-4">
                     
-                    <div v-for="group in form_input_groups" :key="group.group_label">
-                        <div v-for="input in group.inputs" :key="input.name">
-                            <div v-if="input.type === 'text'" class="mb-4">
-                                <InputLabel :for="input.name" :value="input.label" />
-                                <TextInput 
-                                    :id="input.name" 
-                                    type="text" 
-                                    placeholder="e.g. Annual Leave"
-                                    class="mt-1 block w-full" 
-                                    v-model="form[input.name]" 
-                                    :required="input.required"
-                                    autofocus 
-                                />
-                                <InputError class="mt-2" :message="form.errors[input.name]" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                        <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">Configuration & Rules</h3>
-                        <div class="grid gap-4">
-                            <div v-for="group in form_input_groups" :key="`cb-${group.group_label}`" class="contents">
-                                <template v-for="input in group.inputs" :key="input.name">
-                                    <div v-if="input.type === 'checkbox'" class="flex items-center">
-                                        <Checkbox :id="input.name" v-model:checked="form[input.name]" :label="input.label"/>
+                    <template v-for="group in form_input_groups" :key="`grp-${group.group_label}`" class="contents">
+                        <div :class="(group.style === 'framed' ? 'bg-gray-50 p-4 rounded-lg border border-gray-100' : '')">
+                            <h3 class="text-xs font-bold text-gray-500 tracking-widest mb-4">{{ group.group_label }}</h3>
+                            <div class="grid gap-4">
+                                <div v-for="input in group.inputs" :key="input.name">
+                                    <div v-if="input.type === 'date' || input.type === 'text'">
+                                        <InputLabel :for="input.name" :value="input.label"/>
+                                        <TextInput 
+                                            :aria-label="input.tooltip"
+                                            :title="input.tooltip"
+                                            :id="input.name" 
+                                            :type="input.type" 
+                                            :placeholder="input.placeholder"
+                                            class="mt-1 block w-full" 
+                                            v-model="form[input.name]" 
+                                            :required="input.required"
+                                        />
+                                        <InputError class="mt-2" :message="form.errors[input.name]" />
                                     </div>
-                                </template>
+                                    <div v-if="input.type === 'checkbox'" class="flex items-center">
+                                        <Checkbox 
+                                        	:aria-label="input.tooltip"
+	                                        :title="input.tooltip"
+                                            :id="input.name" 
+                                            v-model:checked="form[input.name]" 
+                                            :label="input.label"/>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </template>
 
                     <FormFooter 
                         :cancel_href="'#'" 

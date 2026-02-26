@@ -10,6 +10,8 @@ class Holiday extends Model
     protected $fillable = [
         'name', 
         'holiday_date', 
+        'is_non_working',
+        'is_working',
         'is_recurring'
     ];
 
@@ -19,6 +21,8 @@ class Holiday extends Model
      */
     protected $casts = [
         'holiday_date' => 'date:Y-m-d',
+        'is_non_working' => 'boolean',
+        'is_working' => 'boolean',
         'is_recurring' => 'boolean',
     ];
 
@@ -27,7 +31,8 @@ class Holiday extends Model
      */
     public static function formInputGroups(): array
     {
-        return [
+        return 
+        [
             [
                 'group_label' => 'Holiday Details',
                 'inputs' => [
@@ -37,21 +42,38 @@ class Holiday extends Model
                         'type' => 'text',
                         'placeholder' => 'e.g., Christmas Day',
                         'required' => true,
-                        'column_span' => 2, // Assuming a 12-column grid
+                        'tooltip' => 'The name to show on the calendar when displaying this holiday.'
                     ],
                     [
                         'name' => 'holiday_date',
                         'label' => 'Date',
                         'type' => 'date',
                         'required' => true,
-                        'column_span' => 1,
+                        'tooltip' => 'The date that this holiday occurs on.'
+                    ]
+                ]
+            ],
+            [
+                'group_label' => 'Rules & Requirements',
+                'style' => 'framed',
+                'inputs' => [
+                    [
+                        'name' => 'is_non_working',
+                        'label' => 'Special Non Working?',
+                        'type' => 'checkbox',
+                        'tooltip' => 'This holiday is a special non-working holiday, requiring extra pay if worked.',
+                    ],
+                    [
+                        'name' => 'is_working',
+                        'label' => 'Special Working?',
+                        'type' => 'checkbox',
+                        'tooltip' => 'This holiday is a working holiday.',
                     ],
                     [
                         'name' => 'is_recurring',
                         'label' => 'Recurring Holiday?',
                         'type' => 'checkbox',
-                        'help_text' => 'If checked, this holiday will be recognized every year on this date.',
-                        'column_span' => 1,
+                        'tooltip' => 'This holiday will be recognized every year on this date.',
                     ],
                 ],
             ],
