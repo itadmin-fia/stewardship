@@ -238,7 +238,7 @@ onBeforeMount(() => {
                                 <InputLabel for="description" value="Order Description" />
 
                                 <TextInput id="description" name="description" type="text" class="mt-1 block w-full"
-                                    v-model="form.description" required autofocus maxlength="30" />
+                                    v-model="form.description" required autofocus maxlength="50" />
 
                                 <InputError class="mt-2" :message="form.errors.description" />
                             </div>
@@ -329,7 +329,7 @@ onBeforeMount(() => {
                                 <tr class="border-b border-gray-200" v-for="order_detail in form.details" :key="order_detail.id">
                                     <td class="p-2 text-left">
                                         <TextInput :id="order_detail.id + '_item_description'" :name="order_detail.id + '_item_description'" type="text" class="mt-1 block w-full"
-                                            v-model="order_detail.item_description" maxlength="30" />
+                                            v-model="order_detail.item_description" maxlength="50" />
 
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>   

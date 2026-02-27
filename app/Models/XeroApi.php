@@ -6,10 +6,9 @@ use DateInterval;
 use DateTime;
 use App\Helpers\CacheHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Http;
 
-class XeroApi extends Model
+class XeroApi extends BaseApi
 {
     use HasFactory;
 
@@ -23,6 +22,18 @@ class XeroApi extends Model
     public string $api_url;
     public string $auth_url;
     public string $tenant_id;
+
+    // Ensure this model only interacts with Google records
+    protected static function booted()
+    {
+        static::addGlobalScope('api', function ($builder) {
+            $builder->where('api', 'xero');
+        });
+
+        static::creating(function ($model) {
+            $model->api = 'xero';
+        });
+    }
 
     public function __construct(array $attributes = array())
     {
@@ -47,13 +58,6 @@ class XeroApi extends Model
             $this->auth_url = str_replace("{{XERO_STATE}}", $this->state, $this->auth_url);
         }
     }
-    
-    protected $fillable = [
-        'token',
-        'refresh_token',
-        'expires',
-        'refresh_expires',        
-    ];
 
     /**
      * The accessors to append to the model's array form.
