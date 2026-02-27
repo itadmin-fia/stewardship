@@ -8,10 +8,10 @@ use App\Models\Department;
 use App\Models\XeroAccount;
 use App\Models\Notification;
 use App\Models\XeroApi;
+use App\Models\GoogleApi;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Symfony\Component\HttpFoundation\Request;
 
 class CacheHelper
 {
@@ -61,6 +61,7 @@ class CacheHelper
                 case 'departments': $cache = Department::select('id', 'name', 'head_id', 'acting_head_id')->get()->toArray(); break;
                 case 'xeroAccounts': $cache = XeroAccount::select('id', 'code', 'name', 'department_id', 'used_budget', 'annual_budget', 'pending_budget')->get()->toArray(); break;
                 case 'xeroApi': $cache = XeroApi::first(); break;
+                case 'googleApi': $cache = GoogleApi::first(); break;
                 case 'xeroContacts': $cache = new XeroApiController()->get_contacts(); $ttl = 300; break;
                 case 'deptHeads': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_heads();")), true); break;
                 case 'deptUsers': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_users();")), true); break;

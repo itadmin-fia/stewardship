@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
-use App\Models\XeroAccount;
 use App\Models\XeroApi;
 
 class XeroApiController extends Controller

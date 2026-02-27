@@ -25,7 +25,7 @@ return [
 	| or any other location as required by the application or its packages.
 	*/
 
-	'version' => '1.1.3',
+	'version' => '1.1.4',
 
     /*
     |--------------------------------------------------------------------------
@@ -117,16 +117,6 @@ return [
         ),
     ],
 
-    'xero_cid' => env('XERO_CID'),
-    'xero_secret' => env('XERO_SECRET'),
-    'xero_scopes' => env('XERO_SCOPES'),
-    'xero_auth_url' => env('XERO_AUTH_URL'),
-    'xero_token_url' => env('XERO_TOKEN_URL'),
-    'xero_api_url' => env('XERO_API_URL'),
-	'xero_redirect' => env('XERO_REDIRECT'),
-	'xero_state' => env('XERO_STATE'),
-    'xero_tenant_id' => env('XERO_TENANT_ID'),
-
     /*
     |--------------------------------------------------------------------------
     | Maintenance Mode Driver
@@ -144,5 +134,39 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+	
+	/*
+	|--------------------------------------------------------------------------
+    | Xero API Settings
+    |--------------------------------------------------------------------------
+	*/
+	
+	'xero_cid' => env('XERO_CID'),
+    'xero_secret' => env('XERO_SECRET'),
+    'xero_scopes' => env('XERO_SCOPES'),
+	'xero_state' => env('XERO_STATE'),
+	'xero_redirect' => env('XERO_REDIRECT'),	
+	'xero_token_url' => env('XERO_TOKEN_URL'),
+	'xero_api_url' => env('XERO_API_URL'),
+	'xero_tenant_id' => env('XERO_TENANT_ID'),
+    'xero_auth_url' => env('XERO_AUTH_URL'),
+	
+	/*
+	|--------------------------------------------------------------------------
+    | Google API Settings
+    |--------------------------------------------------------------------------
+	*/
+	
+	'gogl_cid' => env('GOGL_CID'),
+    'gogl_secret' => env('GOGL_SECRET'),
+    'gogl_scopes' => env('GOGL_SCOPES'),
+	'gogl_state' => env('GOGL_STATE'),
+    'gogl_redirect' => env('GOGL_REDIRECT'),
+	'gogl_token_url' => env('GOGL_TOKEN_URL'),
+    'gogl_auth_url' => env('GOGL_AUTH_URL'),   
+
+	'gogl_calendar_api_url' => env('GOGL_CALENDAR_API_URL'),
+	'gogl_drive_api_url' => env('GOGL_DRIVE_API_URL'),
+	'gogl_sheets_api_url' => env('GOGL_SHEETS_API_URL'),
 
 ];

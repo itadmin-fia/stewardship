@@ -13,6 +13,7 @@ use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FamilyGuardianController;
 use App\Http\Controllers\FamilyStaffController;
 use App\Http\Controllers\FamilyStudentController;
+use App\Http\Controllers\GoogleApiController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\JobController;
@@ -168,6 +169,12 @@ Route::get('/admin/guardians/{guardian}/edit', [GuardianController::class, 'edit
 Route::put('/admin/guardians/{guardian}', [GuardianController::class, 'update'])->middleware(['auth', 'verified'])->name('guardian.update');
 Route::post('/admin/guardians', [GuardianController::class, 'store'])->middleware(['auth', 'verified'])->name('guardian.store');
 Route::delete('/admin/guardians/{guardian}', [GuardianController::class, 'destroy'])->middleware(['auth', 'verified'])->name('guardian.destroy');
+
+Route::get('/admin/google_auth_request', [GoogleApiController::class, 'google_auth_request'])->middleware(['auth', 'verified'])->name('google_api.auth');
+Route::get('/admin/google_refresh', [GoogleApiController::class, 'google_refresh'])->middleware(['auth', 'verified'])->name('google_api.auth_refresh');
+Route::get('/google_auth', [GoogleApiController::class, 'google_auth'])->middleware(['auth', 'verified'])->name('google_api.google_auth');
+Route::get('/admin/google_api/{google_api}', [GoogleApiController::class, 'show'])->middleware(['auth', 'verified'])->name('google_api.get');
+Route::post('/admin/google_api/{google_api}', [GoogleApiController::class, 'update'])->middleware(['auth', 'verified'])->name('google_api.post');
 
 Route::get('/admin/meal_types', [MealTypeController::class, 'index'])->middleware(['auth', 'verified'])->name('meal_type.index');
 Route::get('/admin/meal_types/create', [MealTypeController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_type.create');

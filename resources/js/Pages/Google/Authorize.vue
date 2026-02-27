@@ -129,8 +129,8 @@ onBeforeMount(() => {
                                             class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                             :id="'endpoint'" :name="'endpoint'" v-model="form.endpoint" v-on:change="set_options">
                                             <option value="">- Select -</option>
-                                            <option :value="endpoint.name" v-for="endpoint in endpoints">{{
-                                                endpoint.name }}
+                                            <option :value="endpoint.name" v-for="endpoint in endpoints">
+                                                {{endpoint.api}} - {{endpoint.name }}
                                             </option>
                                         </select>
                                     </div>
