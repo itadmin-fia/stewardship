@@ -42,6 +42,10 @@ import { formatDateTimeTZ } from '@/helpers/dates';
             loading.value = false
         });
     }
+
+    defineExpose({
+        refreshComments
+    });
     
     let status = ref('')
     const submit = () => {

@@ -1,7 +1,8 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import Breadcrumbs from '@/Components/Breadcrumbs.vue';
-import { Head, usePage } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import EditButton from '@/Components/EditButton.vue';
 import PurchaseOrder from '@/Components/PurchaseOrder/PurchaseOrder.vue';
 import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderApproval.vue';
@@ -26,6 +27,11 @@ const breadcrumbs = [
     }
 ]
 
+const purchaseOrderRef = ref(null);
+
+const statusUpdated = () => {
+    purchaseOrderRef.value.refreshComments();
+}
 
 </script>
 
@@ -44,8 +50,8 @@ const breadcrumbs = [
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">   
-                        <PurchaseOrder :purchase_order="props.purchase_order" :supplier="props.supplier"></PurchaseOrder>
-                        <PurchaseOrderApproval v-if="props.purchase_order.approval" :purchase_order_approval="props.purchase_order.approval" :statuses="props.statuses" :allowEdit="true"></PurchaseOrderApproval>
+                        <PurchaseOrder ref="purchaseOrderRef" :purchase_order="props.purchase_order" :supplier="props.supplier"></PurchaseOrder>
+                        <PurchaseOrderApproval v-if="props.purchase_order.approval" @statusUpdated="statusUpdated" :purchase_order_approval="props.purchase_order.approval" :statuses="props.statuses" :allowEdit="true"></PurchaseOrderApproval>
                     </div>
                 </div>
             </div>

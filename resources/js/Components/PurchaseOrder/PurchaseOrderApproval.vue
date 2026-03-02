@@ -15,6 +15,8 @@ const props = defineProps({
     }
 });
 
+const emit = defineEmits(['statusUpdated']);
+
 const page = usePage();
 
 var deptApproval = false;
@@ -45,13 +47,15 @@ let status = ref('')
 const submit = () => {
     fixStatuses();
     var updStatus = props.statuses.find(st => st.id === form.status_id);
-    form.comment = '[' + updStatus.name + ' for ' + (businessApproval ? props.purchase_order_approval.business_user.full_name : props.purchase_order_approval.department_user.full_name) +  ']: ' + form.comment;
+    var append = !form.comment.startsWith('[' + updStatus.name) ? '[' + updStatus.name + ' for ' + (businessApproval ? props.purchase_order_approval.business_user.full_name : props.purchase_order_approval.department_user.full_name) +  ']: ' : '';
+    form.comment = append + form.comment;
     form.put(route('purchase_order_approval.update', form.id), {
         onSuccess: () => {
             updForm();
             status.value = `${page.props.auth.user.full_name} ${updStatus.name} for ${businessApproval ? props.purchase_order_approval.business_user.full_name : props.purchase_order_approval.department_user.full_name} Purchase Order ${props.purchase_order_approval.purchase_order.description}`            
             setTimeout(() => status.value = '', 2000)
             fixStatuses();
+            emit('statusUpdated');
         },
         onError: () => {
             status.value = `Please correct the errors and try again`

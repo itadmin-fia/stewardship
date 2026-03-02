@@ -9,6 +9,10 @@ const props = defineProps({
     errors: Object,
     cancel_href: String,
     primary_label: String,
+    show_primary: {
+        type: Boolean,
+        default: true
+    },
     show_cancel: {
         type: Boolean,
         default: true
@@ -35,6 +39,7 @@ const props = defineProps({
 
             <template v-for="button in extra_buttons">
                 <DynamicButton 
+                    v-if="button.show ?? true"
                     :processing="props.processing" 
                     :classes="(button.classes ?? 'ml-4 bg-gray-600 hover:bg-gray-500 active:bg-gray-700 focus:ring-gray-500')"
                     :label="(button.label ?? 'Default')"
@@ -43,7 +48,7 @@ const props = defineProps({
                 </DynamicButton>
             </template>
 
-            <PrimaryButton dusk="submit-button" class="ml-4" :class="{ 'opacity-25': props.processing }" :disabled="props.processing">
+            <PrimaryButton dusk="submit-button" class="ml-4" :class="{ 'opacity-25': props.processing }" :disabled="props.processing" v-if="show_primary">
                 {{ primary_label}}
             </PrimaryButton>
         </div>

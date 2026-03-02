@@ -80,6 +80,16 @@ const setAccountTotals = () => {
     }
 }
 
+const commentBoxRef = ref(null);
+const refreshComments = () => {
+    if(commentBoxRef !== null && commentBoxRef.value !== null)
+        commentBoxRef.value.refreshComments();
+}
+
+defineExpose({
+    refreshComments
+});
+
 onBeforeMount(() => {
     setAccountTotals();
 });
@@ -183,7 +193,7 @@ onBeforeMount(() => {
     </Table>
     <div class="flex flex-col md:flex-row md:justify-between items-start md:items-start gap-4">
         <div class="flex justify-start py-2 w-full md:w-full">
-            <CommentBox :object_id="props.purchase_order.id" :object_type="'purchase_order'" />
+            <CommentBox ref="commentBoxRef" :object_id="props.purchase_order.id" :object_type="'purchase_order'" />
         </div>
         <div class="flex items-start justify-start md:justify-end pt-2 md:px-8 w-full md:w-auto">
             <h2 style="min-width: 200px;" :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
