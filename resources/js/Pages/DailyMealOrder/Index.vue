@@ -100,9 +100,14 @@ const setDays = () => {
             dayRows.value[currentRow].days.push({
                 date: currentDay.format('DD MMMM'),
                 save_date: currentDay.format('YYYY-MM-DD'),
+                meals: true
             })
         } else {
-            dayRows.value[currentRow].days.push("")
+            dayRows.value[currentRow].days.push({
+                date: currentDay.format('DD MMMM'),
+                save_date: currentDay.format('YYYY-MM-DD'),
+                meals: false
+            })
         }
         
         if(currentDay.day() == 6)
@@ -241,8 +246,9 @@ onMounted(() => {
                                     </thead>
                                     <tbody>
                                         <tr v-for="week in dayRows" >
-                                            <td v-for="day in week.days" class="border border-gray-100 p-2 text-center" :class="{'bg-gray-200': !day, 'bg-primary-100': today == day.save_date}">
-                                                    <button class="font-bold text-xs px-4 py-2 rounded shadow" :class="day.save_date == formattedDate ? 'bg-primary-500 text-white' : 'bg-secondary-100 text-secondary-900 hover:bg-secondary-300'" @click.prevent="pickedDate = dayjs(day.save_date)" v-if="day">{{ day.date }}</button>
+                                            <td v-for="day in week.days" class="border border-gray-100 p-2 text-center" :class="{'bg-gray-200': !day.meals, 'bg-primary-100': today == day.save_date}">
+                                                <button class="font-bold text-xs px-4 py-2 rounded shadow" :class="day.save_date == formattedDate ? 'bg-primary-500 text-white' : 'bg-secondary-100 text-secondary-900 hover:bg-secondary-300'" @click.prevent="pickedDate = dayjs(day.save_date)" v-if="day.meals">{{ day.date }}</button>
+                                                <div class="font-bold text-xs px-4 py-2" :class="day.save_date == formattedDate ? 'bg-primary-500 text-white' : ''" v-else>{{ day.date }}</div>
                                             </td>
                                         </tr>
                                     </tbody>

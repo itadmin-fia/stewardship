@@ -8,7 +8,6 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderDetail;
 use App\Models\PurchaseOrderApproval;
 use App\Models\User;
-use App\Models\XeroApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -16,11 +15,9 @@ use Inertia\Inertia;
 use App\Helpers\CacheHelper;
 use App\Helpers\DBHelper;
 use App\Helpers\MailHelper;
-use App\Models\XeroAccount;
-use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-
+use PDF;
 
 class PurchaseOrderController extends Controller
 {
@@ -251,6 +248,17 @@ class PurchaseOrderController extends Controller
             'approved' => $approved,
             'complete' => $complete
         ]);
+    }
+
+    /**
+     * Downloads a Rendered PDF View of this Purchase Order and it's approvals.
+     */
+    public function downloadPdf(PurchaseOrder $purchase_order)
+    {
+        // Load the Blade view or an HTML string
+        return Pdf::view('pdf.document', ['data' => $purchase_order])
+            ->format('a4')
+            ->download('document.pdf');
     }
 
     /**

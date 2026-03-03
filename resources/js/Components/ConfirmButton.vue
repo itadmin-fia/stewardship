@@ -1,5 +1,5 @@
 <script setup>
-    import { ref, watch, computed, defineAsyncComponent } from 'vue';
+    import { ref, computed } from 'vue';
     import { useForm } from '@inertiajs/vue3';
     import Modal from '@/Components/Modal.vue';
     // Explicitly import only the icons you actually use in the app
