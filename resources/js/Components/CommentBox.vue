@@ -15,6 +15,9 @@ import { formatDateTimeTZ } from '@/helpers/dates';
     });
 
     const page = usePage();
+    const admin = page.props.auth.user.admin;
+    const permission = page.props.auth.user.role?.permissions?.['attachments'] ?? 0;
+    const canDelete = admin ? true : permission >= 4;
 
     const form = useForm({
         user_id: page.props.auth.user?.id,

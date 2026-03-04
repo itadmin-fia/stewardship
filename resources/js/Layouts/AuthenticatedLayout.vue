@@ -41,6 +41,13 @@ const logout = () => {
 
 const adminNavigation = [
     {
+        type: 'link',
+        heading: 'School Calendar',
+        href: route('google_api.school_calendar'),
+        active: route().current('google_api.school_calendar'),
+        show: page.props.auth?.user,
+    },  
+    {
         type: 'expandable',
         heading: 'Hot Lunch',
         active: route().current('dashboard') || route().current('user_meal_order.*') || route().current('user_menu_order.*') || route().current('today.meal_order.*') || route().current('daily.meal_order.*') || route().current('menu_order.*') || route().current('menu.*') || route().current('menu_item.*') || route().current('meal_type.*') || route().current('caterer.*') || route().current('catering_company.*'),
@@ -219,14 +226,14 @@ const adminNavigation = [
                         heading: 'Xero API',
                         href: route('xero_api.auth'),
                         active: route().current('xero_api.auth'),
-                        show: canView(permissions.value?.xero_account),
+                        show: canDelete(permissions.value?.xero_account),
                     },
                     {
                         type: 'link',
                         heading: 'Google API',
                         href: route('google_api.auth'),
                         active: route().current('google_api.auth'),
-                        show: canView(permissions.value?.google_services),
+                        show: canDelete(permissions.value?.google_services),
                     },
                 ]
             },

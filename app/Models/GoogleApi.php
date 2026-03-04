@@ -83,7 +83,8 @@ class GoogleApi extends BaseApi
         
         if($this->token != null)
         {
-            if($expire < $now) {
+            if($expire < $now)
+            {
                 return $this->refresh_token();
             }
             return true;
@@ -168,7 +169,15 @@ class GoogleApi extends BaseApi
             'Accept' => 'application/json',
         ])->get($final_url);
         
-        return $response->json();
+        $data = $response->json();
+        if (is_null($data)) {
+            $data = [
+                'message' => $response->reason() ?: 'No response body returned from API.',
+                'status' => $response->status(),
+            ];
+        }
+
+        return $data;
     }
 
     /**
@@ -186,6 +195,15 @@ class GoogleApi extends BaseApi
             'Authorization' => 'Bearer ' . $this->token,
             'Accept' => 'application/json',
         ])->post($final_url, $request->object);
-        return $response->json();
+
+        $data = $response->json();
+        if (is_null($data)) {
+            $data = [
+                'message' => $response->reason() ?: 'No response body returned from API.',
+                'status' => $response->status(),
+            ];
+        }
+
+        return $data;
     }
 }

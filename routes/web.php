@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ObjectAttachmentController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CatererController;
 use App\Http\Controllers\CateringCompanyController;
@@ -98,6 +99,10 @@ Route::middleware([
     })->name('dashboard');
 });
 
+Route::get('/admin/attachments', [ObjectAttachmentController::class, 'index'])->middleware(['auth', 'verified'])->name('attachments.index');
+Route::post('/admin/attachments', [ObjectAttachmentController::class, 'store'])->middleware(['auth', 'verified'])->name('attachments.store');
+Route::delete('/admin/attachments/{attachment}', [ObjectAttachmentController::class, 'destroy'])->middleware(['auth', 'verified'])->name('attachments.destroy');
+
 Route::get('/admin/categories', [CategoryController::class, 'index'])->middleware(['auth', 'verified'])->name('category.index');
 Route::get('/admin/categories/create', [CategoryController::class, 'create'])->middleware(['auth', 'verified'])->name('category.create');
 Route::get('/admin/categories/{category}', [CategoryController::class, 'show'])->middleware(['auth', 'verified'])->name('category.show');
@@ -175,6 +180,7 @@ Route::get('/admin/google_refresh', [GoogleApiController::class, 'google_refresh
 Route::get('/google_auth', [GoogleApiController::class, 'google_auth'])->middleware(['auth', 'verified'])->name('google_api.google_auth');
 Route::get('/admin/google_api/{google_api}', [GoogleApiController::class, 'show'])->middleware(['auth', 'verified'])->name('google_api.get');
 Route::post('/admin/google_api/{google_api}', [GoogleApiController::class, 'update'])->middleware(['auth', 'verified'])->name('google_api.post');
+Route::get('/admin/google/school_calendar', [GoogleApiController::class, 'school_calendar'])->middleware(['auth', 'verified'])->name('google_api.school_calendar');
 
 Route::get('/admin/meal_types', [MealTypeController::class, 'index'])->middleware(['auth', 'verified'])->name('meal_type.index');
 Route::get('/admin/meal_types/create', [MealTypeController::class, 'create'])->middleware(['auth', 'verified'])->name('meal_type.create');

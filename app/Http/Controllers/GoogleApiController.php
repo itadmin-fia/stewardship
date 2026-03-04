@@ -21,6 +21,7 @@ class GoogleApiController extends Controller
     public function google_auth_request(Request $request)
     {
         $google_api = CacheHelper::CacheObj('googleApi');
+        $root_folder_id = config('app.gogl_root_folder_id'); 
 
         if (!$google_api->is_valid()) {
             return Inertia::location($google_api->auth_url);
@@ -28,6 +29,7 @@ class GoogleApiController extends Controller
 
         return Inertia::render('Google/Authorize', [
             'google_api' => $google_api,
+            'root_folder_id' => $root_folder_id
         ]);
     }
 
@@ -96,5 +98,10 @@ class GoogleApiController extends Controller
         }
 
         return ['api_data' => $api_data];        
+    }
+
+    public function school_calendar(Request $request)
+    {
+        return Inertia::render('Google/Calendar', []);
     }
 }

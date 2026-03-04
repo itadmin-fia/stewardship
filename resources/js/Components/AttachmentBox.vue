@@ -1,0 +1,187 @@
+<script setup>
+import InputError from '@/Components/InputError.vue';
+import InputLabel from '@/Components/InputLabel.vue';
+import TextInput from '@/Components/TextInput.vue';
+import { ref, nextTick, onBeforeMount } from 'vue';
+import { useForm, usePage } from '@inertiajs/vue3';
+import { PaperClipIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline';
+import axios from 'axios';
+import { formatDateTimeTZ } from '@/helpers/dates';
+
+const props = defineProps({
+    object_type: String,
+    object_id: Number,
+    attachments: Object,
+});
+
+const page = usePage();
+
+// Permission Constants
+const admin = page.props.auth.user.admin;
+const permission = page.props.auth.user.role?.permissions?.['attachments'] ?? 0;
+const canDelete = admin ? true : permission >= 4;
+
+const form = useForm({
+    user_id: page.props.auth.user?.id,
+    object_type: props.object_type,
+    object_id: props.object_id,
+    name: '',
+    file: null,
+});    
+
+const loading = ref(false)
+const refreshAttachments = () => {
+    loading.value = true;
+    axios.get(route('attachments.index'), { 
+        params: {
+            object_type: props.object_type, 
+            object_id: props.object_id
+        }
+    }).then(res => {
+        loading.value = false
+        props.attachments = res.data.attachments
+        scrollToBottom();
+    }).catch(error => {
+        loading.value = false
+    });
+}
+
+defineExpose({ refreshAttachments });
+
+let status = ref('')
+
+const submit = () => {
+    if (!form.name || !form.file) {
+        status.value = "Please provide both a name and a file.";
+        return;
+    }
+
+    loading.value = true;
+    status.value = '';
+
+    form.post(route('attachments.store'), {
+        preserveScroll: true,
+        onSuccess: () => {
+            form.reset()
+            document.getElementById('fileInput').value = null;
+            refreshAttachments();
+        },
+        onError: () => {
+            status.value = `Please correct the errors and try again`
+            loading.value = false
+        }
+    });
+};
+
+const deleteAttachment = (id) => {
+    if (!confirm('Are you sure you want to delete this attachment? This will remove it from Google Drive.')) return;
+    
+    loading.value = true;
+    axios.delete(route('attachments.destroy', id))
+        .then(() => refreshAttachments())
+        .catch(() => loading.value = false);
+};
+
+function noAttachments(){
+    return props.attachments === undefined || props.attachments?.data?.length === 0;
+}
+
+const scrollToBottom = async () => {
+    await nextTick(); 
+    const div = document.getElementById('attachmentsDiv');
+    if (div) {
+        div.scrollTop = div.scrollHeight;
+    }
+};
+
+onBeforeMount(() => {
+    refreshAttachments();
+});
+</script>
+
+<template>
+    <div class="container">
+        <div class="inline-flex text-primary-500 mb-2">
+            <div class="px-2 flex"><PaperClipIcon class="h-5 w-5"/></div>
+            <h3 class="font-bold flex">Attachments</h3>
+        </div>
+
+        <div style="max-height: 250px; overflow-y: scroll;" id="attachmentsDiv">
+            <div v-for="file in attachments?.data" :key="file.id" class="hover:bg-gray-50 transition">
+                <div class="px-8 py-1 flex items-center justify-between gap-4"> 
+                    <div class="flex-1"> 
+                        <h3 class="uppercase text-[10px] font-bold text-primary-500">
+                            {{ file.user.first_name }} {{ file.user.last_name }} • {{ formatDateTimeTZ(file.updated_at) }}
+                        </h3>
+                        <a :href="`https://drive.google.com/file/d/${file.google_file_id}/view`" 
+                           target="_blank" 
+                           class="text-blue-600 hover:underline font-medium text-sm flex items-center gap-1">
+                           {{ file.name }}
+                        </a>
+                    </div>
+                    
+                    <button v-if="canDelete"
+                            @click="deleteAttachment(file.id)"
+                            type="button"
+                            class="inline-flex items-center px-2 py-1 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150 disabled:opacity-25"
+                            aria-label="Delete Attachment"
+                            title="Delete Attachment"
+                    >
+                        <TrashIcon class="h-5 w-5 text-white" />
+                    </button>
+                </div>
+            </div>
+            <div class="px-8 py-2 text-gray-500 italic text-sm" v-if="!loading && noAttachments()">No attachments found.</div>
+            <div class="px-8 py-2 text-sm" v-if="loading && noAttachments()">Loading...</div>                
+        </div>
+
+        <form @submit.prevent="submit">
+            <main class="bg-white px-8 py-2">
+                <div class="flex flex-col md:flex-row items-begin gap-4">
+                    <div class="flex-1">
+                        <InputLabel for="name" value="Attachment Name" />
+                        <TextInput
+                            id="name"
+                            v-model="form.name"
+                            type="text"
+                            class="mt-1 block w-full"
+                            placeholder="File description..."
+                            :disabled="loading"
+                        />
+                    </div>
+
+                    <div class="flex-1">
+                        <InputLabel for="fileInput" value="Choose File" />
+                        <input 
+                            id="fileInput"
+                            type="file" 
+                            @input="form.file = $event.target.files[0]"
+                            class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100"
+                            :disabled="loading"
+                        />
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button 
+                            type="submit"
+                            class="inline-flex items-center px-2 py-1 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150 disabled:opacity-25" 
+                            :disabled="form.processing || loading"
+                            aria-label="Upload Attachment"
+                            title="Upload Attachment"
+                        >
+                            <PlusIcon class="h-5 w-5 text-white" />
+                        </button>
+                    </div>
+                </div>
+                
+                <div v-if="status" class="mt-2 text-xs text-red-600 font-bold italic">{{ status }}</div>
+                <InputError class="mt-2" :message="form.errors.name" />
+                <InputError class="mt-2" :message="form.errors.file" />
+            </main>
+        </form>
+
+        <div id="loader-wrapper" v-if="loading">
+            <div id="loader"></div>
+        </div>
+    </div>
+</template>

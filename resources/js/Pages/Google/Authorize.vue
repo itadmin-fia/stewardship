@@ -18,7 +18,8 @@ const permission = page.props.auth.user.role?.permissions?.['google_services'] ?
 const canTest = admin ? true : permission >= 4;
 
 const props = defineProps({
-    google_api: Object
+    google_api: Object,
+    root_folder_id: String,
 });
 
 const breadcrumbs = [
@@ -36,15 +37,15 @@ const status = ref('');
 const loading = ref(false);
 const test = ref(false);
 var form = useForm({
-    service: 0,
-    endpoint: 'Accounts',
+    service: 1,
+    endpoint: 'files',
     options: ''
 });
 
 const endpoints = [
-    {api: 'Calendar', service: 0, name: 'Accounts', options: ''} , 
-    {api: 'Drive', service: 1, name: 'Budgets', options: ''},
-    {api: 'Sheets', service: 2, name: 'Contacts', options: ''},
+    {api: 'Calendar', name: 'Events', service: 0, url: 'calendars/fia.edu.ph_u4dm6grf74lrm9achmv5nnije8@group.calendar.google.com/events', options: `?timeMin=${new Date().toISOString()}&singleEvents=true&orderBy=startTime&maxResults=10`} , 
+    {api: 'Drive', name: 'List Files', service: 1, url: 'files', options: `?q='${props.root_folder_id}'+in+parents+and+trashed=false&fields=files(id,name,mimeType)`},
+    {api: 'Sheets', name: 'Get Sheet', service: 2, url: '10fi60vdKk09jQOGL3A8-RV9wcLUt3ppokXlrt4AdzD4', options: ''},
 ];
 var api_data = {};
 
@@ -65,7 +66,7 @@ const refresh = () => {
 
 const submit = () => {
     loading.value = true;
-    axios.get(route('google_api.get', props.google_api), { params: {  endpoint: form.endpoint, options: form.options } }).then((response) => {
+    axios.get(route('google_api.get', props.google_api), { params: { service: form.service, endpoint: form.endpoint, options: form.options } }).then((response) => {
         api_data = response.data.api_data;
         loading.value = false;
         status.value = 'SUCCESS - Fetched ' + form.endpoint + ' data from Google!';
@@ -80,9 +81,12 @@ const submit = () => {
 
 const set_options = () =>
 {
-    var entry = endpoints.find(e => e.name === form.endpoint)
-    form.service = entry.service;
-    form.options = entry.options;
+    var entry = endpoints.find(e => e.url === form.endpoint);
+    if(entry !== null)
+    {
+        form.service = entry.service;
+        form.options = entry.options;
+    }
 }
 
 onBeforeMount(() => {
@@ -129,7 +133,7 @@ onBeforeMount(() => {
                                             class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                             :id="'endpoint'" :name="'endpoint'" v-model="form.endpoint" v-on:change="set_options">
                                             <option value="">- Select -</option>
-                                            <option :value="endpoint.name" v-for="endpoint in endpoints">
+                                            <option :value="endpoint.url" v-for="endpoint in endpoints">
                                                 {{endpoint.api}} - {{endpoint.name }}
                                             </option>
                                         </select>

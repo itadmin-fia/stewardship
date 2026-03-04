@@ -41,7 +41,8 @@ class Role extends Model
             'purchase_order'
         ],
         'general' => [
-            'comments'
+            'comments',
+            'attachments'
         ]
     ];
 

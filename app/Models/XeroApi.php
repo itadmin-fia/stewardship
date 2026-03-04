@@ -81,7 +81,9 @@ class XeroApi extends BaseApi
         if($this->token != null && $this->tenant_id != null)
         {
             if($expire < $now)
-                $this->refresh_token();
+            {
+                return $this->refresh_token();
+            }
             return true;
         }
         return false;

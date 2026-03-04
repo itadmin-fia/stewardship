@@ -168,5 +168,6 @@ return [
 	'gogl_calendar_api_url' => env('GOGL_CALENDAR_API_URL'),
 	'gogl_drive_api_url' => env('GOGL_DRIVE_API_URL'),
 	'gogl_sheets_api_url' => env('GOGL_SHEETS_API_URL'),
+	'gogl_root_folder_id' => env('GOGL_ROOT_FOLDER_ID'),
 
 ];
