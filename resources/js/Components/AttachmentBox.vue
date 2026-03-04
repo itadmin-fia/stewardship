@@ -51,13 +51,24 @@ defineExpose({ refreshAttachments });
 let status = ref('')
 
 const submit = () => {
+    status.value = '';
+
     if (!form.name || !form.file) {
         status.value = "Please provide both a name and a file.";
         return;
     }
 
-    loading.value = true;
-    status.value = '';
+    // 3. Size Check (20 MB = 20 * 1024 * 1024 bytes)
+    const maxSize = 20 * 1024 * 1024; 
+    if (form.file.size > maxSize) {
+        status.value = "The selected file is too large. Maximum size is 20 MB.";
+        // Optional: Clear the file so they have to pick a new one
+        form.file = null;
+        document.getElementById('fileInput').value = null;
+        return;
+    }
+
+    loading.value = true;    
 
     form.post(route('attachments.store'), {
         preserveScroll: true,

@@ -6,7 +6,6 @@ import { ref } from 'vue';
 import EditButton from '@/Components/EditButton.vue';
 import PurchaseOrder from '@/Components/PurchaseOrder/PurchaseOrder.vue';
 import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderApproval.vue';
-import AttachmentBox from '@/Components/AttachmentBox.vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -51,8 +50,7 @@ const statusUpdated = () => {
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">   
-                        <PurchaseOrder ref="purchaseOrderRef" :purchase_order="props.purchase_order" :supplier="props.supplier"></PurchaseOrder>
-                        <AttachmentBox :object_id="props.purchase_order.id" :object_type="'purchase_order'"/>
+                        <PurchaseOrder ref="purchaseOrderRef" :purchase_order="props.purchase_order" :supplier="props.supplier"></PurchaseOrder>                        
                         <PurchaseOrderApproval v-if="props.purchase_order.approval" @statusUpdated="statusUpdated" :purchase_order_approval="props.purchase_order.approval" :statuses="props.statuses" :allowEdit="true"></PurchaseOrderApproval>
                     </div>
                 </div>

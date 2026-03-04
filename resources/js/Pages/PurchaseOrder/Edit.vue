@@ -14,6 +14,7 @@ import { TrashIcon } from '@heroicons/vue/24/outline';
 import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderApproval.vue';
 import XeroAccountSummary from '@/Components/PurchaseOrder/XeroAccountSummary.vue';
 import CommentBox from '@/Components/CommentBox.vue';
+import AttachmentBox from '@/Components/AttachmentBox.vue';
 
 const props = defineProps({
     purchase_order: Object,
@@ -405,6 +406,9 @@ const filter_accounts = () =>
                                 <div class="flex justify-start py-2 w-full md:w-full">
                                     <CommentBox :object_id="props.purchase_order.id" :object_type="'purchase_order'" />
                                 </div>
+                                <div class="flex justify-start py-2 w-full md:w-full">
+                                    <AttachmentBox :object_id="props.purchase_order.id" :object_type="'purchase_order'"/>
+                                </div>
                                 <div class="flex items-start justify-start md:justify-end pt-2 md:px-8 w-full md:w-auto">
                                     <h2 style="min-width: 200px;" :class="['font-semibold text-xl leading-tight', overBudget ? 'text-red-700' : 'text-gray-800']">
                                         Total: {{ $format.php(form.total) }} <span v-if="overBudget"><br/>OVERBUDGET</span>
@@ -414,7 +418,7 @@ const filter_accounts = () =>
 
                             <FormFooter :cancel_href="route('purchase_order.index', {'page': props.currentPage})" :processing="form.processing"
                                 primary_label="Update" :errors="form.errors" :status="status" />
-                        </form>
+                        </form>                        
                         <PurchaseOrderApproval v-if="props.purchase_order.approval" :purchase_order_approval="props.purchase_order.approval" :statuses="props.statuses"></PurchaseOrderApproval>
                     </div>
                 </div>
