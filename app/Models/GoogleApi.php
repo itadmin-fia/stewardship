@@ -7,6 +7,9 @@ use DateTime;
 use App\Helpers\CacheHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Exception;
+use Illuminate\Support\Facades\Auth;
 
 class GoogleApi extends BaseApi
 {
@@ -16,6 +19,8 @@ class GoogleApi extends BaseApi
     const CALENDAR = 0;
     const DRIVE = 1;
     const SHEETS = 2;
+
+    const reAuth = [['GoogleAuthorize' => 'true']];
 
     protected $guarded = [];
     public string $cid;
@@ -81,15 +86,25 @@ class GoogleApi extends BaseApi
         $expire->add(new DateInterval('PT1M'));
         $now = new DateTime();
         
-        if($this->token != null)
+        try
         {
-            if($expire < $now)
+            if($this->token != null)
             {
-                return $this->refresh_token();
+                if($expire < $now)
+                {
+                    return $this->refresh_token();
+                }
+                return true;
             }
-            return true;
         }
-        return false;
+        catch(Exception $e)
+        {
+            Log::error('GoogleAPI Failure - is_valid()', [
+                'message' => $e->getMessage(),
+                'trace'   => $e->getTraceAsString(),
+            ]);
+        }
+        return $this->refresh_token();
     }
 
     public function refresh_token()
@@ -120,12 +135,19 @@ class GoogleApi extends BaseApi
 
     private function process_response($response)
     {
+        $data = $response->json();
+
+        if (isset($data['error']) && $data['error'] === 'invalid_grant') 
+        {
+            if(Auth::user()->admin || Auth::user()->role->permissions['google_services'] ?? 0 >= 4)
+                return $this::reAuth;
+            else
+                return false;
+        }
         if(!$response->successful())
         {
             return false;
         }
-
-        $data = $response->json();
         
         // Google access tokens usually expire in 3600 seconds (1 hour)
         $expires_in = $data['expires_in'] ?? 3600;
@@ -158,26 +180,45 @@ class GoogleApi extends BaseApi
      */
     public function GET(int $service, string $endpoint)
     {
-        if (!isset($this->api_urls[$service])) {
-            return false;
-        }
+        $valid = $this->is_valid();
+        if($valid)
+        {
+            if (!isset($this->api_urls[$service])) {
+                return false;
+            }
 
-        $final_url = $this->api_urls[$service] . $endpoint;
-        
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $this->token,
-            'Accept' => 'application/json',
-        ])->get($final_url);
-        
-        $data = $response->json();
-        if (is_null($data)) {
-            $data = [
-                'message' => $response->reason() ?: 'No response body returned from API.',
-                'status' => $response->status(),
-            ];
-        }
+            try
+            {
+                $final_url = $this->api_urls[$service] . $endpoint;
+                
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $this->token,
+                    'Accept' => 'application/json',
+                ])->get($final_url);
+                
+                $data = $response->json();
+                if (is_null($data)) {
+                    $data = [
+                        'message' => $response->reason() ?: 'No response body returned from API.',
+                        'status' => $response->status(),
+                    ];
+                }
 
-        return $data;
+                return $data;
+            }
+            catch(Exception $e)
+            {
+                Log::error('GoogleAPI Failure - GET ' . $endpoint, [
+                    'message' => $e->getMessage(),
+                    'trace'   => $e->getTraceAsString(),
+                ]);
+                return [];
+            }
+        }
+        else if($valid === $this::reAuth)
+            return $this::reAuth;
+        else
+            return [];
     }
 
     /**
@@ -185,25 +226,44 @@ class GoogleApi extends BaseApi
      */
     public function POST(int $service, string $endpoint, $request)
     {
-        if (!isset($this->api_urls[$service])) {
-            return false;
+        $valid = $this->is_valid();
+        if($valid)
+        {
+            if (!isset($this->api_urls[$service])) {
+                return false;
+            }
+
+            try
+            {
+                $final_url = $this->api_urls[$service] . $endpoint;
+
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $this->token,
+                    'Accept' => 'application/json',
+                ])->post($final_url, $request->object);
+
+                $data = $response->json();
+                if (is_null($data)) {
+                    $data = [
+                        'message' => $response->reason() ?: 'No response body returned from API.',
+                        'status' => $response->status(),
+                    ];
+                }
+
+                return $data;
+            }
+            catch(Exception $e)
+            {
+                Log::error('GoogleAPI Failure - POST ' . $endpoint, [
+                    'message' => $e->getMessage(),
+                    'trace'   => $e->getTraceAsString(),
+                ]);
+                return [];
+            }
         }
-
-        $final_url = $this->api_urls[$service] . $endpoint;
-
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $this->token,
-            'Accept' => 'application/json',
-        ])->post($final_url, $request->object);
-
-        $data = $response->json();
-        if (is_null($data)) {
-            $data = [
-                'message' => $response->reason() ?: 'No response body returned from API.',
-                'status' => $response->status(),
-            ];
-        }
-
-        return $data;
+        else if($valid === $this::reAuth)
+            return $this::reAuth;
+        else
+            return [];
     }
 }

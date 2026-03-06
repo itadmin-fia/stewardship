@@ -12,6 +12,7 @@ use App\Models\GoogleApi;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\Mime\Part\Multipart\RelatedPart;
 
 class CacheHelper
 {
@@ -51,6 +52,8 @@ class CacheHelper
     public static function CacheIt($key, $reload = false, $update = null){
         $cache = Cache::get($key);
         $ttl = null;
+        if($key === 'xeroContacts' && $cache === XeroApi::reAuth)
+            $reload = true;
         if($cache === null || $reload)
         {
             switch($key)

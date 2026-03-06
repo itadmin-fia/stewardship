@@ -15,6 +15,8 @@ use Inertia\Inertia;
 use App\Helpers\CacheHelper;
 use App\Helpers\DBHelper;
 use App\Helpers\MailHelper;
+use App\Models\GoogleApi;
+use App\Models\XeroApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use PDF;
@@ -130,13 +132,17 @@ class PurchaseOrderController extends Controller
             ->take(100)
             ->get(['id', 'description', 'date', 'date_required', 'total'])->toArray();
 
+        $contacts = CacheHelper::Cache('xeroContacts');
+        if($contacts === XeroApi::reAuth)
+            return to_route('xero_api.auth');
+
         return Inertia::render('PurchaseOrder/Index', [
             'purchase_orders' => $purchase_orders,
             'departments' => CacheHelper::Cache('departments'),
             'priorities' => CacheHelper::Cache('priorities'),
             'statuses' => CacheHelper::Cache('statuses'),
             'orders' => $orders,
-            'suppliers' => CacheHelper::Cache('xeroContacts')
+            'suppliers' => $contacts
         ]);
     }
 
@@ -159,12 +165,16 @@ class PurchaseOrderController extends Controller
         else
             $departments = CacheHelper::Cache('departments');
 
+        $contacts = CacheHelper::Cache('xeroContacts');
+        if($contacts === XeroApi::reAuth)
+            return to_route('xero_api.auth');
+
         return Inertia::render('PurchaseOrder/Create', [
             'departments' => $departments,
             'priorities' => CacheHelper::Cache('priorities'),
             'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Awaiting Approval', 'Draft']),
             'accounts' => CacheHelper::Cache('xeroAccounts'),
-            'suppliers' => CacheHelper::Cache('xeroContacts'),
+            'suppliers' => $contacts,
             'details' => $details,
             'currentPage' => $page,
             'defaultDepts' => $defaultDepts,
@@ -237,13 +247,20 @@ class PurchaseOrderController extends Controller
             array_push($exclude, 'Delivered', 'Ordered', 'Back Ordered', 'Approved', 'Denied');
         }
 
+        $contacts = CacheHelper::Cache('xeroContacts');
+        if($contacts === XeroApi::reAuth)
+            return to_route('xero_api.auth');
+        $google_api = CacheHelper::CacheObj('googleApi');
+        if($google_api->is_valid() === GoogleApi::reAuth)
+            return to_route('google_api.auth');
+
         return Inertia::render('PurchaseOrder/Edit', [
             'purchase_order' => $purchase_order,
             'departments' => $departments,
             'priorities' => CacheHelper::Cache('priorities'),
             'statuses' => CacheHelper::CacheExclude('statuses', 'name', $exclude),
             'accounts' => CacheHelper::Cache('xeroAccounts'),
-            'suppliers' => CacheHelper::Cache('xeroContacts'),
+            'suppliers' => $contacts,
             'currentPage' => $page,
             'approved' => $approved,
             'complete' => $complete

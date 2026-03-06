@@ -22,8 +22,9 @@ class GoogleApiController extends Controller
     {
         $google_api = CacheHelper::CacheObj('googleApi');
         $root_folder_id = config('app.gogl_root_folder_id'); 
+        $valid = $google_api->is_valid();
 
-        if (!$google_api->is_valid()) {
+        if ($valid === false || $valid === GoogleApi::reAuth) {
             return Inertia::location($google_api->auth_url);
         }
 
@@ -76,10 +77,10 @@ class GoogleApiController extends Controller
         $service = (int) $request['service']; // e.g., GoogleApi::DRIVE
         $endpoint = $request['endpoint'];
         $api_data = [];
+        $api_data = $google_api->GET($service, $endpoint . $request['options']);
 
-        if ($google_api->is_valid()) {
-            $api_data = $google_api->GET($service, $endpoint . $request['options']);
-        }
+        if($api_data === GoogleApi::reAuth)
+            return to_route('google_api.auth');
 
         return ['api_data' => $api_data];
     }
@@ -92,10 +93,10 @@ class GoogleApiController extends Controller
         $service = (int) $request['service'];
         $endpoint = $request['endpoint'];
         $api_data = [];
-
-        if ($google_api->is_valid()) {
-            $api_data = $google_api->POST($service, $endpoint . $request['options'], $request);
-        }
+        $api_data = $google_api->POST($service, $endpoint . $request['options'], $request);
+        
+        if($api_data === GoogleApi::reAuth)
+            return to_route('google_api.auth');
 
         return ['api_data' => $api_data];        
     }

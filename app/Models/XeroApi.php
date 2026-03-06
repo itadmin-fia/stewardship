@@ -5,13 +5,19 @@ namespace App\Models;
 use DateInterval;
 use DateTime;
 use App\Helpers\CacheHelper;
+use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use PhpParser\Node\Expr;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 
 class XeroApi extends BaseApi
 {
     use HasFactory;
 
+    const reAuth = [['XeroAuthorize' => 'true']];
     protected $guarded = [];
     public string $cid;
     public string $secret;
@@ -78,15 +84,25 @@ class XeroApi extends BaseApi
         $expire = new DateTime($this->expires);
         $expire->add(new DateInterval('PT1M'));
         $now = new DateTime();
-        if($this->token != null && $this->tenant_id != null)
+        try
         {
-            if($expire < $now)
+            if($this->token != null && $this->tenant_id != null)
             {
-                return $this->refresh_token();
+                if($expire < $now)
+                {
+                    return $this->refresh_token();
+                }
+                return true;
             }
-            return true;
         }
-        return false;
+        catch(Exception $e)
+        {
+            Log::error('XeroAPI Failure - is_valid()', [
+                'message' => $e->getMessage(),
+                'trace'   => $e->getTraceAsString(),
+            ]);
+        }
+        return $this->refresh_token();
     }
 
     public function refresh_token()
@@ -97,8 +113,9 @@ class XeroApi extends BaseApi
             'client_id' => $this->cid,
             'client_secret' => $this->secret,
         ]);
+        
 
-        $this->process_response($response);
+        return $this->process_response($response);
     }
 
     public function get_token(string $code)
@@ -116,15 +133,26 @@ class XeroApi extends BaseApi
 
     private function process_response($response)
     {
+        $data = $response->json();
+
+        if (isset($data['error']) && $data['error'] === 'invalid_grant') 
+        {
+            if(Auth::user()->admin || Auth::user()->role->permissions['google_services'] ?? 0 >= 4)
+                return $this::reAuth;
+            else
+                return false;
+        }
         if(!$response->successful())
         {
             return false;
         }
+
+        $expires_in = $data['expires_in'] ?? 1800;
         $expire = new DateTime();
-        $expire->add(new DateInterval('PT30M'));
+        $expire->add(new DateInterval('PT' . $expires_in . 'S'));
         $refresh_expire = new DateTime();
         $refresh_expire->add(new DateInterval('P60D'));
-        $data = $response->json();
+        
         $this->token = $data['access_token'];
         $this->refresh_token = $data['refresh_token'];
         $this->expires = $expire->format('Y-m-d H:i:s');
@@ -137,23 +165,79 @@ class XeroApi extends BaseApi
 
     public function GET($endpoint)
     {
-        $final_url = $this->api_url . $endpoint;
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $this->token,
-            'Xero-Tenant-Id' => $this->tenant_id,
-            'Accept' => 'application/json',
-        ])->get($final_url);
-        return $response->json();
+        $valid = $this->is_valid();
+        if($valid === true)
+        {
+            try
+            {
+                $final_url = $this->api_url . $endpoint;
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $this->token,
+                    'Xero-Tenant-Id' => $this->tenant_id,
+                    'Accept' => 'application/json',
+                ])->get($final_url);
+
+                $data = $response->json();
+                if (is_null($data)) {
+                    $data = [
+                        'message' => $response->reason() ?: 'No response body returned from API.',
+                        'status' => $response->status(),
+                    ];
+                }
+                return $data;
+            }
+            catch(Exception $e)
+            {
+                Log::error('XeroAPI Failure - GET ' . $endpoint, [
+                    'message' => $e->getMessage(),
+                    'trace'   => $e->getTraceAsString(),
+                ]);
+                return [];
+            }
+        }
+        else if($valid === $this::reAuth)
+            return $this::reAuth;
+        else
+            return [];
     }
 
     public function POST($endpoint, $request)
     {
-        $final_url = $this->api_url . $endpoint;
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $this->token,
-            'Xero-Tenant-Id' => $this->tenant_id,
-            'Accept' => 'application/json',
-        ])->post($final_url, $request->object);
-        return $response->json();
+        $valid = $this->is_valid();
+        if($valid === true)
+        {
+            try
+            {
+                $final_url = $this->api_url . $endpoint;
+
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $this->token,
+                    'Xero-Tenant-Id' => $this->tenant_id,
+                    'Accept' => 'application/json',
+                ])->post($final_url, $request->object);
+
+                $data = $response->json();
+                if (is_null($data)) {
+                    $data = [
+                        'message' => $response->reason() ?: 'No response body returned from API.',
+                        'status' => $response->status(),
+                    ];
+                }
+                
+                return $data;
+            }
+            catch(Exception $e)
+            {
+                Log::error('XeroAPI Failure - POST ' . $endpoint, [
+                    'message' => $e->getMessage(),
+                    'trace'   => $e->getTraceAsString(),
+                ]);
+                return [];
+            }
+        }
+        else if($valid === $this::reAuth)
+            return $this::reAuth;
+        else
+            return [];
     }
 }
