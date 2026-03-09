@@ -23,7 +23,7 @@ var deptApproval = false;
 var businessApproval = false;
 var approved_id = 0;
 var denied_id = 0;
-const canOverride = page.props.auth.user.admin || (page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0) === 6;
+const canOverride = page.props.auth.user.admin;
 
 var form = useForm({
     id: props.purchase_order_approval.id,

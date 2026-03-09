@@ -62,7 +62,7 @@ class PurchaseOrderController extends Controller
     public function index(Request $request)
     {
         $user = Auth::User();
-        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] > 4;
+        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] ?? 0 > 4;
         $dept_id = CacheHelper::CacheFindObj('departments', 'head_id', $user->staff_id ?? 0) ?? CacheHelper::CacheFindObj('departments', 'acting_head_id', $user->staff_id ?? 0) ?? -1;
         $sort = $request->input('sort', 'description');
         $sort_direction = $request->input('sort_direction', 'asc');
@@ -158,7 +158,7 @@ class PurchaseOrderController extends Controller
         $user = CacheHelper::User();;
                 
         $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
-        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] >= 5;
+        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] ?? 0 >= 5;
         $departments = [];
         if($canEdit == false)
             $departments = CacheHelper::CacheFind('departments', 'id', $defaultDepts);
@@ -234,7 +234,7 @@ class PurchaseOrderController extends Controller
         $user = CacheHelper::User();;
                 
         $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
-        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] >= 5;
+        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] ?? 0 >= 5;
         $departments = [];
         if($canEdit == false)
             $departments = CacheHelper::CacheFind('departments', 'id', $defaultDepts);

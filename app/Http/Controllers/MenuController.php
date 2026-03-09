@@ -26,7 +26,7 @@ class MenuController extends Controller
         $sort_direction = $request->input('sort_direction', 'desc');
 
         $user = Auth::User();
-        $view_all = $user->admin ? true : $user->role->permissions['menu'] > 3;
+        $view_all = $user->admin ? true : $user->role->permissions['menu'] ?? 0 > 3;
         $date = new DateTime("1950-01-01 00:00:00");
         
         $menus = Menu::leftJoin('catering_companies', 'menus.catering_company_id', 'catering_companies.id')

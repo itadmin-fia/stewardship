@@ -19,7 +19,9 @@ const page = usePage();
 // Permission Constants
 const admin = page.props.auth.user.admin;
 const permission = page.props.auth.user.role?.permissions?.['attachments'] ?? 0;
-const canDelete = admin ? true : permission >= 4;
+const canView = admin ? true : permission >= 1;
+const canCreate = admin ? true : permission >= 1;
+const canDelete = admin ? true : permission >= 4;    
 
 const form = useForm({
     user_id: page.props.auth.user?.id,
@@ -111,7 +113,7 @@ onBeforeMount(() => {
 </script>
 
 <template>
-    <div class="container">
+    <div class="container" v-if="canView">
         <div class="inline-flex text-primary-500 mb-2">
             <div class="px-2 flex"><PaperClipIcon class="h-5 w-5"/></div>
             <h3 class="font-bold flex">Attachments</h3>
@@ -146,7 +148,7 @@ onBeforeMount(() => {
             <div class="px-8 py-2 text-sm" v-if="loading && noAttachments()">Loading...</div>                
         </div>
 
-        <form @submit.prevent="submit">
+        <form @submit.prevent="submit" v-if="canCreate">
             <main class="bg-white px-8 py-2">
                 <div class="flex flex-col md:flex-row items-begin gap-4">
                     <div class="flex-1">

@@ -16,8 +16,9 @@ import { formatDateTimeTZ } from '@/helpers/dates';
 
     const page = usePage();
     const admin = page.props.auth.user.admin;
-    const permission = page.props.auth.user.role?.permissions?.['attachments'] ?? 0;
-    const canDelete = admin ? true : permission >= 4;
+    const permission = page.props.auth.user.role?.permissions?.['comments'] ?? 0;
+    const canView = admin ? true : permission >= 1;
+    const canCreate = admin ? true : permission >= 1;
 
     const form = useForm({
         user_id: page.props.auth.user?.id,
@@ -84,7 +85,7 @@ import { formatDateTimeTZ } from '@/helpers/dates';
 </script>
 
 <template>
-    <div class="container">
+    <div class="container" v-if="canView">
         <div class="inline-flex text-primary-500">
             <div class="px-2 flex"><ChatBubbleBottomCenterIcon class="h-5 w-5"/></div>
             <h3 class="font-bold flex">Comments</h3>
@@ -104,7 +105,7 @@ import { formatDateTimeTZ } from '@/helpers/dates';
             </div>
             <div class="px-8 py-4" v-if="loading && noComments()">Loading...</div>                
         </div>
-        <form @submit.prevent="submit">
+        <form @submit.prevent="submit" v-if="canCreate">
             <main class="bg-white px-8 py-4 grid gap-4">
                 <div class="grid gap-4">
                     <div class="flex-1">

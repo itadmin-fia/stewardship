@@ -71,8 +71,8 @@ const breadcrumbs = [
 
 let status = ref('')
 
-const canEdit = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] >= 2;
-const canComplete = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] >= 5;
+const canEdit = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0 >= 2;
+const canComplete = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0 >= 5;
 
 const submit = () => {
     var $submit = [];

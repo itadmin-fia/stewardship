@@ -132,17 +132,17 @@ onMounted(() => {
             <Breadcrumbs :breadcrumbs="breadcrumbs" />
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
-                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <div class="mb-4">
-                            <Checkbox v-model:checked="form.calendar" label="Calendar View" />
-                        </div>
-                        <div v-if="form.calendar">
-                            <div class="flex items-center justify-between mb-2">
-                                <button class="px-4 py-2 rounded bg-secondary-100 hover:bg-secondary-200" @click.prevent="subtractMonth"><ChevronLeftIcon class="h-4 w-4 text-secondary-800"/></button>
-                                <span>{{ month }} {{ year }}</span>
-                                <button class="px-4 py-2 rounded bg-secondary-100 hover:bg-secondary-200" @click.prevent="addMonth"><ChevronRightIcon class="h-4 w-4 text-secondary-800"/></button>
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
+                        <div class="grid">
+                            <div class="mb-4">
+                                <Checkbox v-model:checked="form.calendar" label="Calendar View" />
                             </div>
-                            <div class="overflow-x-auto">
+                            <div class="overflow-x-auto" v-if="form.calendar">
+                                <div class="flex items-center justify-between mb-2">
+                                    <button class="px-4 py-2 rounded bg-secondary-100 hover:bg-secondary-200" @click.prevent="subtractMonth"><ChevronLeftIcon class="h-4 w-4 text-secondary-800"/></button>
+                                    <span>{{ month }} {{ year }}</span>
+                                    <button class="px-4 py-2 rounded bg-secondary-100 hover:bg-secondary-200" @click.prevent="addMonth"><ChevronRightIcon class="h-4 w-4 text-secondary-800"/></button>
+                                </div>
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
@@ -173,11 +173,11 @@ onMounted(() => {
                                     </tbody>
                                 </table>  
                             </div>
-                        </div>
-                        <div v-else>
-                            <div class="flex-1">
-                                <InputLabel for="date" value="Date" class="mb-1" />
-                                <VueDatePicker v-model="pickedDate" auto-apply :format="formatDate" :teleport="true" input-class-name="input" id="date" />
+                            <div v-else>
+                                <div class="flex-1">
+                                    <InputLabel for="date" value="Date" class="mb-1" />
+                                    <VueDatePicker v-model="pickedDate" auto-apply :format="formatDate" :teleport="true" input-class-name="input" id="date" />
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -147,6 +147,7 @@ class UserController extends Controller
             'staff_id' => $staff?->id,
             'student_id' => $student?->id,
             'guardian_id' => $guardian?->id,
+            'admin' => $request->admin ?? false,
         ]);
 
         $user->notifications()->attach($request->notifications);
@@ -281,6 +282,7 @@ class UserController extends Controller
             'staff_id' => $staff?->id,
             'student_id' => $student?->id,
             'guardian_id' => $guardian?->id,
+            'admin' => $request->admin ?? false,
         ]);
 
         $user->notifications()->sync($request->notifications);
