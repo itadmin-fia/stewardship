@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ObjectAttachmentController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CatererController;
 use App\Http\Controllers\CateringCompanyController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\FamilyGuardianController;
 use App\Http\Controllers\FamilyStaffController;
 use App\Http\Controllers\FamilyStudentController;
+use App\Http\Controllers\GoogleApiController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\HolidayController;
@@ -98,6 +100,10 @@ Route::middleware([
         return Inertia::render('Dashboard');
     })->name('dashboard');
 });
+
+Route::get('/admin/attachments', [ObjectAttachmentController::class, 'index'])->middleware(['auth', 'verified'])->name('attachments.index');
+Route::post('/admin/attachments', [ObjectAttachmentController::class, 'store'])->middleware(['auth', 'verified'])->name('attachments.store');
+Route::delete('/admin/attachments/{attachment}', [ObjectAttachmentController::class, 'destroy'])->middleware(['auth', 'verified'])->name('attachments.destroy');
 
 Route::get('/admin/categories', [CategoryController::class, 'index'])->middleware(['auth', 'verified'])->name('category.index');
 Route::get('/admin/categories/create', [CategoryController::class, 'create'])->middleware(['auth', 'verified'])->name('category.create');

@@ -48,9 +48,6 @@ class ObjectCommentController extends Controller
             'comment' => $request->comment,
         ]);
 
-        response()->json([
-            'success' => true,
-            'message' => 'Created new comment'
-            ], 200);
+        return back()->with('success','Comment Added');
     }
 }

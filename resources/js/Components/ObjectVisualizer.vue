@@ -14,8 +14,8 @@ import { isObject } from '@/helpers/currency';
 </script>
 
 <template>
-    <details v-if="Object.hasOwn(obj, 'Name') || Object.hasOwn(obj, 'name') || Object.hasOwn(obj, 'PurchaseOrderNumber') || Object.hasOwn(obj, 'Description') || Object.hasOwn(obj, 'InvoiceNumber')">
-        <summary :class="indent1">{{ obj['Name'] }}{{ obj['name'] }}{{ obj['PurchaseOrderNumber'] }}{{ (!Object.hasOwn(obj, 'Name') && !Object.hasOwn(obj, 'name')) ? obj['Description'] : '' }}{{ obj['InvoiceNumber'] }}</summary>
+    <details v-if="Object.hasOwn(obj, 'Name') || Object.hasOwn(obj, 'name') || Object.hasOwn(obj, 'PurchaseOrderNumber') || Object.hasOwn(obj, 'Description') || Object.hasOwn(obj, 'InvoiceNumber') || Object.hasOwn(obj, 'summary')">
+        <summary :class="indent1">{{ obj['Name'] }}{{ obj['name'] }}{{ obj['PurchaseOrderNumber'] }}{{ (!Object.hasOwn(obj, 'Name') && !Object.hasOwn(obj, 'name')) ? obj['Description'] : '' }}{{ obj['InvoiceNumber'] }}{{ obj['summary'] }}</summary>
         <!-- Content to be shown/hidden goes here -->
         <p v-for="(propt, name) in obj">
             <details v-if="isObject(propt)">

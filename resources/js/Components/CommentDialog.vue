@@ -20,7 +20,8 @@ import { formatDateTimeTZ } from '@/helpers/dates';
         comments: Object,
     });
 
-    const canEdit = props.block ? false : props.admin ? true : props.permission >= 2
+    const canView = props.block ? false : props.admin ? true : props.permission >= 1
+    const canCreate = props.block ? false : props.admin ? true : props.permission >= 3
 
     const page = usePage();
 
@@ -96,7 +97,7 @@ import { formatDateTimeTZ } from '@/helpers/dates';
 
 <template>
     <button 
-        class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-500 active:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canEdit"
+        class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-500 active:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150" v-if="canView"
         @click.prevent="toggleModal()"
     >
         <ChatBubbleBottomCenterIcon class="h-4 w-4 text-white mr-1"/> Comments
@@ -130,7 +131,7 @@ import { formatDateTimeTZ } from '@/helpers/dates';
                 </div>
                 <div class="px-8 py-4" v-if="loading && noComments()">Loading...</div>                
             </div>
-            <form @submit.prevent="submit">
+            <form @submit.prevent="submit" v-if="canCreate">
                 <main class="bg-white px-8 py-4 grid gap-4">
                     <div class="grid gap-4">
                         <div class="flex-1">

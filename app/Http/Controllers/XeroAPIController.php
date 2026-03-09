@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
-use App\Models\XeroAccount;
 use App\Models\XeroApi;
 
 class XeroApiController extends Controller
@@ -19,8 +17,9 @@ class XeroApiController extends Controller
     public function xero_auth_request(Request $request)
     {
         $xero_api = CacheHelper::CacheObj('xeroApi');
+        $valid = $xero_api->is_valid();
 
-        if(!$xero_api->is_valid())
+        if($valid === false || $valid === XeroApi::reAuth)
             return Inertia::location($xero_api->auth_url);
 
         return Inertia::render('XeroAccount/Authorize', [
@@ -56,10 +55,10 @@ class XeroApiController extends Controller
     {
         $endpoint = $request['endpoint'];
         $api_data = [];
-        if($xero_api->is_valid())
-        {
-            $api_data = $xero_api->GET($endpoint . $request['options']);
-        }
+        $api_data = $xero_api->GET($endpoint . $request['options']);
+        if($api_data === XeroApi::reAuth)
+            return to_route('xero_api.auth');
+
         return ['api_data' => $api_data];
     }
 
@@ -68,22 +67,27 @@ class XeroApiController extends Controller
         $xero_api = CacheHelper::CacheObj('xeroApi');
         $endpoint = 'Contacts?where=IsSupplier%3D%3DTrue';
         $api_data = [];
-        if($xero_api->is_valid())
-        {
-            $api_data = $xero_api->GET($endpoint);
-        }
         $contacts = [];
-        foreach($api_data['Contacts'] as $contact)
+        $api_data = $xero_api->GET($endpoint);
+
+        if (isset($api_data['Contacts'])) 
         {
-            array_push($contacts, [
-                'contactid' => $contact['ContactID'],
-                'name' => $contact['Name']
-            ]);
+            foreach($api_data['Contacts'] as $contact)
+            {
+                array_push($contacts, [
+                    'contactid' => $contact['ContactID'],
+                    'name' => $contact['Name']
+                ]);
+            }
         }
+
         usort($contacts, function($a, $b)
         {
             return strcmp($a['name'], $b['name']);
-        });
+        });   
+        if($api_data === XeroApi::reAuth)
+            $contacts = XeroApi::reAuth;
+        
         return $contacts;
     }
 
@@ -91,10 +95,10 @@ class XeroApiController extends Controller
     {
         $endpoint = $request['endpoint'];
         $api_data = [];
-        if($xero_api->is_valid())
-        {
-            $api_data = $xero_api->POST($endpoint . $request['options'], $request);
-        }
+        $api_data = $xero_api->POST($endpoint . $request['options'], $request);
+        if($api_data === XeroApi::reAuth)
+            return to_route('xero_api.auth');
+
         return ['api_data' => $api_data];        
     }
 }

@@ -64,6 +64,9 @@ const breadcrumbs = [
                             <h3 class="uppercase text-xs font-bold text-primary-500">Role</h3>
                             <p><Link :href="route('role.show', user.role_id)" v-if="user.role_id">{{ user.role?.name }}</Link></p>
                         </div>
+                        <div v-if="user.admin">
+                            <h3 class="uppercase text-xs font-bold text-primary-500">Super Admin</h3>
+                        </div>
                     </div>
                 </div>
             </div>

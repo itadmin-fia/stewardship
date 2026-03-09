@@ -21,7 +21,7 @@ const props = defineProps({
 });
 
 const page = usePage();
-const canComplete = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] >= 5;
+const canComplete = page.props.auth.user.admin ? true : page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0 >= 5;
 
 const approved = route().params.approved == 'true' ? true : false;
 const complete = route().params.complete == 'true' ? true : false;

@@ -9,10 +9,11 @@ use App\Models\LeaveType;
 use App\Models\XeroAccount;
 use App\Models\Notification;
 use App\Models\XeroApi;
+use App\Models\GoogleApi;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Mime\Part\Multipart\RelatedPart;
 
 class CacheHelper
 {
@@ -60,6 +61,8 @@ class CacheHelper
     public static function CacheIt($key, $reload = false, $update = null){
         $cache = Cache::get($key);
         $ttl = null;
+        if($key === 'xeroContacts' && $cache === XeroApi::reAuth)
+            $reload = true;
         if($cache === null || $reload)
         {
             switch($key)
@@ -71,6 +74,7 @@ class CacheHelper
                 case 'leaveTypes': $cache = LeaveType::whereNull('deleted_at')->get(['id', 'name', 'requires_attachment', 'is_paid', 'allow_negative_balance'])->toArray(); break;
                 case 'xeroAccounts': $cache = XeroAccount::get(['id', 'code', 'name', 'department_id', 'used_budget', 'annual_budget', 'pending_budget'])->toArray(); break;
                 case 'xeroApi': $cache = XeroApi::first(); break;
+                case 'googleApi': $cache = GoogleApi::first(); break;
                 case 'xeroContacts': $cache = new XeroApiController()->get_contacts(); $ttl = 300; break;
                 case 'deptHeads': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_heads();")), true); break;
                 case 'deptUsers': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_users();")), true); break;

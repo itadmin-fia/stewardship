@@ -31,18 +31,22 @@ class SendMenuNotificationToFamilies implements ShouldQueue
      */
     public function handle(): void
     {
-        $notification = Notification::where('name', 'Hotlunch')->first();
-        
-        foreach (User::whereHas('notifications', fn($q) => $q->where('name', 'Hotlunch'))->whereDoesntHave('sentNotifications', fn($q) => $q->where('menu_id', $this->menu->id))->get() as $user) 
+        $isProd = app()->environment('production');
+        if($isProd)
         {
-            Mail::to($user->email)
-            ->queue(new MenuNotification($this->menu, $user, $notification->id));
+            $notification = Notification::where('name', 'Hotlunch')->first();
+            
+            foreach (User::whereHas('notifications', fn($q) => $q->where('name', 'Hotlunch'))->whereDoesntHave('sentNotifications', fn($q) => $q->where('menu_id', $this->menu->id))->get() as $user) 
+            {
+                Mail::to($user->email)
+                ->queue(new MenuNotification($this->menu, $user, $notification->id));
 
-            SentNotification::create([
-                'user_id' => $user->id,
-                'notification_id' =>$notification->id,
-                'menu_id' => $this->menu->id,
-            ]);
+                SentNotification::create([
+                    'user_id' => $user->id,
+                    'notification_id' =>$notification->id,
+                    'menu_id' => $this->menu->id,
+                ]);
+            }
         }
     }
 }

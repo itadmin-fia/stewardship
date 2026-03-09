@@ -20,7 +20,7 @@ const props = defineProps({
 const breadcrumbs = [
     {
         label: 'Menu Items',
-        href: route('user.menu_order.index')
+        href: route('user_menu_order.index')
     },
     {
         label: `Menu Order from ${formatDate(new Date(props.menu.starts_at))} - ${formatDate(new Date(props.menu.ends_at))}`,
@@ -77,7 +77,13 @@ const setDays = () => {
                     })
                 })
             } else {
-                dayRows.value[currentRow].days.push("")
+                dayRows.value[currentRow].days.push({
+                    date: currentDay.format('MM/DD/YYYY'),
+                    day: currentDay.format('dddd'),
+                    menu_item: null,
+                    description: "",
+                    staff: [], students: []
+                })
             }
         }
         
@@ -164,7 +170,7 @@ onMounted(() => {
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Menu Order for {{ formatDate(new Date(menu.starts_at)) }}  - {{formatDate(new Date(props.menu.ends_at))}}
-                <Link :href="route('user.menu_order.edit', [props.menu.id, props.menu_order.id])" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
+                <Link :href="route('user_menu_order.edit', [props.menu.id, props.menu_order.id])" class="bg-gray-800 text-white text-sm p-2 rounded">Edit</Link>
             </h2>
         </template>
         <div>
@@ -206,22 +212,22 @@ onMounted(() => {
                                                     <div class="grid h-full bg-secondary-50 p-2">
                                                         <p class="text-sm text-secondary-600">{{ day.date }}</p>
                                                         <div class="grid">
-                                                            <h3 class="font-bold">{{day.menu_item.name}}</h3>
+                                                            <h3 class="font-bold">{{ (day.menu_item !== null ? day.menu_item.name : "No Lunch") }}</h3>
                                                             <div class="wysiwyg-content text-xs" v-html="day.description"></div>
                                                         </div>
                                                     </div>
                                                     <div class="grid p-2">
-                                                            <div v-for="staff in day.staff" >
-                                                                <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
-                                                                <p class="text-sm" v-if="staff.meal_type">{{ staff.meal_type }} | {{ formatCentsToPesos(staff.meal_type_price) }}</p>
-                                                                <p class="text-sm text-red-600" v-else>No Order</p>
-                                                            </div>
-                                                            <div v-for="student in day.students">
-                                                                <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
-                                                                <p class="text-sm" v-if="student.meal_type">{{ student.meal_type }} | {{ formatCentsToPesos(student.meal_type_price) }}</p>
-                                                                <p class="text-sm text-red-600" v-else>No Order</p>
-                                                            </div>
+                                                        <div v-for="staff in day.staff" >
+                                                            <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
+                                                            <p class="text-sm" v-if="staff.meal_type">{{ staff.meal_type }} | {{ formatCentsToPesos(staff.meal_type_price) }}</p>
+                                                            <p class="text-sm text-red-600" v-else>No Order</p>
                                                         </div>
+                                                        <div v-for="student in day.students">
+                                                            <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
+                                                            <p class="text-sm" v-if="student.meal_type">{{ student.meal_type }} | {{ formatCentsToPesos(student.meal_type_price) }}</p>
+                                                            <p class="text-sm text-red-600" v-else>No Order</p>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                                 <div v-else></div>
                                             </td>
@@ -237,26 +243,26 @@ onMounted(() => {
                                     <template v-for="day in week.days">
                                         <div  class="border border-gray-200 align-to rounded-md" v-if="day">
                                             <div class="menu_order_day_td ">
-                                                    <div class="grid h-full bg-secondary-50 p-2">
-                                                        <p class="text-sm text-secondary-600">{{day.day}} {{ day.date }}</p>
-                                                        <div class="grid">
-                                                            <h3 class="font-bold">{{day.menu_item.name}}</h3>
-                                                            <div class="wysiwyg-content text-xs" v-html="day.description"></div>
-                                                        </div>
+                                                <div class="grid h-full bg-secondary-50 p-2">
+                                                    <p class="text-sm text-secondary-600">{{day.day}} {{ day.date }}</p>
+                                                    <div class="grid">
+                                                        <h3 class="font-bold">{{day.menu_item.name}}</h3>
+                                                        <div class="wysiwyg-content text-xs" v-html="day.description"></div>
                                                     </div>
-                                                    <div class="grid p-2">
-                                                            <div v-for="staff in day.staff" >
-                                                                <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
-                                                                <p class="text-sm" v-if="staff.meal_type">{{ staff.meal_type }} | {{ formatCentsToPesos(staff.meal_type_price) }}</p>
-                                                                <p class="text-sm text-red-600" v-else>No Order</p>
-                                                            </div>
-                                                            <div v-for="student in day.students">
-                                                                <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
-                                                                <p class="text-sm" v-if="student.meal_type">{{ student.meal_type }} | {{ formatCentsToPesos(student.meal_type_price) }}</p>
-                                                                <p class="text-sm text-red-600" v-else>No Order</p>
-                                                            </div>
-                                                        </div>
                                                 </div>
+                                                <div class="grid p-2">
+                                                    <div v-for="staff in day.staff" >
+                                                        <label for="" class="text-xs text-primary-600">{{ staff.name }}</label>
+                                                        <p class="text-sm" v-if="staff.meal_type">{{ staff.meal_type }} | {{ formatCentsToPesos(staff.meal_type_price) }}</p>
+                                                        <p class="text-sm text-red-600" v-else>No Order</p>
+                                                    </div>
+                                                    <div v-for="student in day.students">
+                                                        <label for="" class="text-xs text-primary-600">{{ student.name }}</label>
+                                                        <p class="text-sm" v-if="student.meal_type">{{ student.meal_type }} | {{ formatCentsToPesos(student.meal_type_price) }}</p>
+                                                        <p class="text-sm text-red-600" v-else>No Order</p>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </template>
                                 </div>

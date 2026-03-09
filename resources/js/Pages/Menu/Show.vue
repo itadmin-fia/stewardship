@@ -47,7 +47,11 @@ const setDays = () => {
                     menu_item: item.menu_item
                 })
             } else {
-                dayRows.value[currentRow].days.push("")
+                dayRows.value[currentRow].days.push({
+                    date: currentDay.format('MM/DD/YYYY'),
+                    description: "",
+                    menu_item: null
+                })
             }
         }
         
@@ -111,7 +115,7 @@ onMounted(() => {
                                                 <div class="grid gap-2" v-if="day">
                                                     <p class="text-sm text-secondary-600">{{ day.date }}</p>
                                                     <div class="grid">
-                                                        <h3 class="font-bold">{{day.menu_item.name}}</h3>
+                                                        <h3 class="font-bold">{{ (day.menu_item !== null ? day.menu_item.name : "No Lunch") }}</h3>
                                                         <div class="wysiwyg-content text-xs" v-html="day.description"></div>
                                                     </div>
                                                 </div>

@@ -40,12 +40,14 @@ class Role extends Model
             'department',
             'xero_account',
             'category',
+            'google_services',
         ],
         'purchase_orders' => [
             'purchase_order'
         ],
         'general' => [
-            'comments'
+            'comments',
+            'attachments'
         ]
     ];
 

@@ -40,6 +40,7 @@ const form = useForm({
     family_id: '',
     meal_type_id: '',
     disabled_meats: [],
+    admin: false,
 });
 
 const breadcrumbs = [
@@ -245,6 +246,10 @@ const submit = () => {
                                         <InputError class="mt-2" :message="form.errors.guardian_relationship" />
                                     </div>
                                 </div>
+                            </div>
+
+                            <div class="p-4 rounded-md bg-gray-50 grid gap-4 border border-gray-100" v-if="$page.props.auth.user.admin">
+                                <Checkbox v-model:checked="form.admin" label="Super Admin" />
                             </div>
 
                             <NotificationsSelectionList :notifications="notifications" :form="form" v-if="notifications?.length"/>

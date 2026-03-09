@@ -29,7 +29,7 @@ class PurchaseOrderApprovalController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] > 4;
+        $view_all = $user->admin ? true : $user->role->permissions['purchase_order'] ?? 0 > 4;
         $sort = $request->input('sort', 'description');
         $sort_direction = $request->input('sort_direction', 'asc');
         $page = $request->query('page', 1);
@@ -162,6 +162,7 @@ class PurchaseOrderApprovalController extends Controller
                         'business_user_id' => $user->id,   
                         'business_status_id' => $request->status_id,
                         'date_business_approved' => ($request->status_id === $approved_id ? $now : null),
+                        'approved' => ($request->status_id === $approved_id ? true : false)
                     ]);
                     ObjectComment::create([            
                         'object_type' => 'purchase_order',
@@ -169,6 +170,7 @@ class PurchaseOrderApprovalController extends Controller
                         'user_id' => $user->id,
                         'comment' => $request->comment,
                     ]);
+                    $this->set_order_status($purchase_order_approval, $approved_id);
                     $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
                     $this->send_notification($purchase_order_approval, $order_user, 'mail.purchase_order_notification', 'is now Approved and ready to be ordered.', 'Approved');
                 }
@@ -191,6 +193,7 @@ class PurchaseOrderApprovalController extends Controller
                 'business_user_id' => $user->id,   
                 'business_status_id' => $request->status_id,
                 'date_business_approved' => ($request->status_id === $approved_id ? $now : null),
+                'approved' => ($request->status_id === $approved_id ? true : false)
             ]);
             ObjectComment::create([            
                 'object_type' => 'purchase_order',
@@ -201,10 +204,6 @@ class PurchaseOrderApprovalController extends Controller
 
             if($request->status_id == $approved_id)
             {
-                $purchase_order_approval->update([            
-                    'approved' => true,
-                ]);      
-
                 $this->set_order_status($purchase_order_approval, $approved_id);
 
                 $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();

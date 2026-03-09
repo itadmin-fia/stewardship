@@ -70,6 +70,7 @@ const breadcrumbs = [
 ]
 
 let status = ref('')
+const canCreate = ref(false);
 
 const submit_draft = () => {
     form.status_id = draft.id;
@@ -152,6 +153,18 @@ const updateDetail = (detail, label, event) =>
         detail.amount = detail.qty * detail.price;
         form.total = $total + detail.amount;
         detail.xero_account = props.accounts.find(a=> detail.xero_account_id == a.id);
+        if(detail.price > 0 && detail.item_description != '' && detail.xero_account_id > 0 && detail.qty > 0)
+        {
+            var $showCreate = true;
+            for(let i = 0; i < form.details.length; i++)
+            {
+                if(form.details[i].price > 0 && form.details[i].item_description != '' && form.details[i].xero_account_id > 0 && form.details[i].qty > 0)
+                {
+                    $showCreate = $showCreate && form.details[i].price > 1;
+                }
+            }
+            canCreate.value = $showCreate;
+        }
     }
 }
 const getPendingBudget = (detail_id, account_id) =>{
@@ -238,7 +251,7 @@ onBeforeMount(() => {
                                 <InputLabel for="description" value="Order Description" />
 
                                 <TextInput id="description" name="description" type="text" class="mt-1 block w-full"
-                                    v-model="form.description" required autofocus maxlength="30" />
+                                    v-model="form.description" required autofocus maxlength="50" />
 
                                 <InputError class="mt-2" :message="form.errors.description" />
                             </div>
@@ -329,7 +342,7 @@ onBeforeMount(() => {
                                 <tr class="border-b border-gray-200" v-for="order_detail in form.details" :key="order_detail.id">
                                     <td class="p-2 text-left">
                                         <TextInput :id="order_detail.id + '_item_description'" :name="order_detail.id + '_item_description'" type="text" class="mt-1 block w-full"
-                                            v-model="order_detail.item_description" maxlength="30" />
+                                            v-model="order_detail.item_description" maxlength="50" />
 
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>   
@@ -387,7 +400,7 @@ onBeforeMount(() => {
                             </div>
 
                             <FormFooter :cancel_href="route('purchase_order.index', {'page': props.currentPage})" :processing="form.processing"
-                                primary_label="Create" :errors="form.errors" :status="status"
+                                primary_label="Create" :errors="form.errors" :status="status" :show_primary="canCreate"
                                 :extra_buttons="[
                                     {
                                         label: 'Create Draft',

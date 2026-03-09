@@ -28,6 +28,10 @@ const canView = (permission) => {
     return admin.value ? true : (permission ?? 0) >= 1
 }
 
+const canDelete = (permission) => {
+    return admin.value ? true : (permission ?? 0) >= 4
+}
+
 const canComplete = (permission) => {
     return admin.value ? true : (permission ?? 0) >= 5
 }
@@ -37,6 +41,13 @@ const logout = () => {
 };
 
 const adminNavigation = [
+    {
+        type: 'link',
+        heading: 'School Calendar',
+        href: route('google_api.school_calendar'),
+        active: route().current('google_api.school_calendar'),
+        show: page.props.auth?.user,
+    },  
     {
         type: 'expandable',
         heading: 'Hot Lunch',
@@ -220,10 +231,11 @@ const adminNavigation = [
         type: 'expandable',
         heading: 'Administration',
         active: route().current('family.*') || route().current('guardian.*') || route().current('student.*') || route().current('staff.*') || route().current('guest.*') || 
-            route().current('user.*') || route().current('role.*') || route().current('category.*') || route().current('department.*') || route().current('xero_account.*'),
+            route().current('user.*') || route().current('role.*') || route().current('category.*') || route().current('department.*') || route().current('xero_account.*') ||
+            route().current('xero_api.auth') || route().current('google_api.auth'),
         show: canView(permissions.value?.family) || canView(permissions.value?.guardian) || canView(permissions.value?.staff) || canView(permissions.value?.student) || 
             canView(permissions.value?.guest) || canView(permissions.value?.user) || canView(permissions.value?.role) || canView(permissions.value?.category) || 
-            canView(permissions.value?.department) || canView(permissions.value?.xero_account),
+            canView(permissions.value?.department) || canView(permissions.value?.xero_account) || canDelete(permissions.value?.google_services),
         children: [
             {
                 type: 'expandable',
@@ -247,6 +259,28 @@ const adminNavigation = [
                     },
                 ]
             },  
+            {
+                type: 'expandable',
+                heading: 'APIs',
+                active: route().current('xero_api.auth') || route().current('google_api.auth'),
+                show: canDelete(permissions.value?.xero_account) || canDelete(permissions.value?.google_services),
+                children: [
+                    {
+                        type: 'link',
+                        heading: 'Xero API',
+                        href: route('xero_api.auth'),
+                        active: route().current('xero_api.auth'),
+                        show: canDelete(permissions.value?.xero_account),
+                    },
+                    {
+                        type: 'link',
+                        heading: 'Google API',
+                        href: route('google_api.auth'),
+                        active: route().current('google_api.auth'),
+                        show: canDelete(permissions.value?.google_services),
+                    },
+                ]
+            },
             {
                 type: 'expandable',
                 heading: 'People',

@@ -95,7 +95,12 @@ const setDays = () => {
                 meal_count: item.meal_orders_count
             })
         } else {
-            dayRows.value[currentRow].days.push("")
+            dayRows.value[currentRow].days.push({
+                date: currentDay.format('DD MMMM'),
+                save_date: currentDay.format('YYYY-MM-DD'),
+                has_orders: false,
+                meal_count: -1
+            })
         }
         
         if(currentDay.day() == 6)
@@ -127,17 +132,17 @@ onMounted(() => {
             <Breadcrumbs :breadcrumbs="breadcrumbs" />
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
-                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                        <div class="mb-4">
-                            <Checkbox v-model:checked="form.calendar" label="Calendar View" />
-                        </div>
-                        <div v-if="form.calendar">
-                            <div class="flex items-center justify-between mb-2">
-                                <button class="px-4 py-2 rounded bg-secondary-100 hover:bg-secondary-200" @click.prevent="subtractMonth"><ChevronLeftIcon class="h-4 w-4 text-secondary-800"/></button>
-                                <span>{{ month }} {{ year }}</span>
-                                <button class="px-4 py-2 rounded bg-secondary-100 hover:bg-secondary-200" @click.prevent="addMonth"><ChevronRightIcon class="h-4 w-4 text-secondary-800"/></button>
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
+                        <div class="grid">
+                            <div class="mb-4">
+                                <Checkbox v-model:checked="form.calendar" label="Calendar View" />
                             </div>
-                            <div class="overflow-x-auto">
+                            <div class="overflow-x-auto" v-if="form.calendar">
+                                <div class="flex items-center justify-between mb-2">
+                                    <button class="px-4 py-2 rounded bg-secondary-100 hover:bg-secondary-200" @click.prevent="subtractMonth"><ChevronLeftIcon class="h-4 w-4 text-secondary-800"/></button>
+                                    <span>{{ month }} {{ year }}</span>
+                                    <button class="px-4 py-2 rounded bg-secondary-100 hover:bg-secondary-200" @click.prevent="addMonth"><ChevronRightIcon class="h-4 w-4 text-secondary-800"/></button>
+                                </div>
                                 <table class="table-fixed border-collapse w-full">
                                     <thead>
                                         <tr class="bg-secondary-200">
@@ -152,24 +157,27 @@ onMounted(() => {
                                     </thead>
                                     <tbody>
                                         <tr v-for="week in dayRows" >
-                                            <td v-for="day in week.days" class="border border-gray-100 p-2 text-center" :class="{'bg-gray-200': !day, 'bg-primary-100': today == day.save_date, 'bg-primary-500 text-white': day.save_date == formattedDate}">
-                                                    <button class="px-4 py-2 rounded shadow" :class="day.has_orders ? 'bg-green-100 text-green-900 hover:bg-green-300' : 'bg-red-100 text-red-900 hover:bg-red-300'" @click.prevent="pickedDate = dayjs(day.save_date)"  v-if="day">
-                                                        <div class="grid gap-2">
-                                                            <span class="text-sm font-bold">{{ day.date }}</span>
-                                                            <span class="text-xs">{{ day.meal_count }} {{ day.meal_count == 1 ? 'meal' : 'meals' }}</span>
-                                                        </div>
-
-                                                    </button>
+                                            <td v-for="day in week.days" class="border border-gray-100 p-2 text-center" :class="{'bg-gray-200': day.meal_count === -1, 'bg-primary-100': today == day.save_date, 'bg-primary-500 text-white': day.save_date == formattedDate}">
+                                                <button v-if="day.meal_count > -1" class="px-4 py-2 rounded shadow" :class="day.has_orders ? 'bg-green-100 text-green-900 hover:bg-green-300' : 'bg-red-100 text-red-900 hover:bg-red-300'" @click.prevent="pickedDate = dayjs(day.save_date)">
+                                                    <div class="grid gap-2">
+                                                        <span class="text-sm font-bold">{{ day.date }}</span>
+                                                        <span class="text-xs">{{ day.meal_count }} {{ day.meal_count == 1 ? 'meal' : 'meals' }}</span>
+                                                    </div>
+                                                </button>
+                                                <div class="grid gap-2" v-else>
+                                                    <span class="text-sm font-bold">{{ day.date }}</span>
+                                                    <span class="text-xs">No Lunch</span>
+                                                </div>
                                             </td>
                                         </tr>
                                     </tbody>
                                 </table>  
                             </div>
-                        </div>
-                        <div v-else>
-                            <div class="flex-1">
-                                <InputLabel for="date" value="Date" class="mb-1" />
-                                <VueDatePicker v-model="pickedDate" auto-apply :format="formatDate" :teleport="true" input-class-name="input" id="date" />
+                            <div v-else>
+                                <div class="flex-1">
+                                    <InputLabel for="date" value="Date" class="mb-1" />
+                                    <VueDatePicker v-model="pickedDate" auto-apply :format="formatDate" :teleport="true" input-class-name="input" id="date" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -191,18 +199,17 @@ onMounted(() => {
                                     <TH heading="Price" justify="justify-end" width="w-32"></TH>
                                 </tr>
                             </template>
-
-                                <tr class="border-b border-gray-200" v-for="order in selected_menu_item.meal_orders">
-                                    <td class="p-2 text-left">
-                                        {{ order.orderable.first_name }} {{ order.orderable.last_name }}
-                                    </td>
-                                    <td class="p-2 text-left">{{ order.meal_type.name }}</td>
-                                    <td class="p-2 text-right">{{ formatCentsToPesos(order.meal_type.price) }}</td>
-                                </tr>
-                                <tr class="bg-secondary-200">
-                                    <td class="p-2 text-left" colspan="2"></td>
-                                    <td class="p-2 text-right">{{ formatCentsToPesos(totalPrice) }}</td>
-                                </tr>
+                            <tr class="border-b border-gray-200" v-for="order in selected_menu_item.meal_orders">
+                                <td class="p-2 text-left">
+                                    {{ order.orderable.first_name }} {{ order.orderable.last_name }}
+                                </td>
+                                <td class="p-2 text-left">{{ order.meal_type.name }}</td>
+                                <td class="p-2 text-right">{{ formatCentsToPesos(order.meal_type.price) }}</td>
+                            </tr>
+                            <tr class="bg-secondary-200">
+                                <td class="p-2 text-left" colspan="2"></td>
+                                <td class="p-2 text-right">{{ formatCentsToPesos(totalPrice) }}</td>
+                            </tr>
                         </Table>
                         </div>
                     </div>
