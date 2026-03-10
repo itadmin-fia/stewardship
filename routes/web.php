@@ -159,6 +159,13 @@ Route::delete('/admin/families/{family}/student/{student}', [FamilyStudentContro
 Route::post('/admin/families/{family}/block', [FamilyBlockController::class, 'update'])->middleware(['auth', 'verified'])->name('family.block');
 Route::delete('/admin/families/{family}/block', [FamilyBlockController::class, 'destroy'])->middleware(['auth', 'verified'])->name('family.unblock');
 
+Route::get('/admin/google_auth_request', [GoogleApiController::class, 'google_auth_request'])->middleware(['auth', 'verified'])->name('google_api.auth');
+Route::get('/admin/google_refresh', [GoogleApiController::class, 'google_refresh'])->middleware(['auth', 'verified'])->name('google_api.auth_refresh');
+Route::get('/google_auth', [GoogleApiController::class, 'google_auth'])->middleware(['auth', 'verified'])->name('google_api.google_auth');
+Route::get('/admin/google_api/{google_api}', [GoogleApiController::class, 'show'])->middleware(['auth', 'verified'])->name('google_api.get');
+Route::post('/admin/google_api/{google_api}', [GoogleApiController::class, 'update'])->middleware(['auth', 'verified'])->name('google_api.post');
+Route::get('/admin/google/school_calendar', [GoogleApiController::class, 'school_calendar'])->middleware(['auth', 'verified'])->name('google_api.school_calendar');
+
 Route::get('/admin/guardians', [GuardianController::class, 'index'])->middleware(['auth', 'verified'])->name('guardian.index');
 Route::get('/admin/guardians/create', [GuardianController::class, 'create'])->middleware(['auth', 'verified'])->name('guardian.create');
 Route::get('/admin/guardians/{guardian}', [GuardianController::class, 'show'])->middleware(['auth', 'verified'])->name('guardian.show');
