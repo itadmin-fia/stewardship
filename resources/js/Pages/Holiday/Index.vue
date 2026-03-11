@@ -7,6 +7,7 @@ import DeleteButton from '@/Components/DeleteButton.vue';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
     holidays: Array,
@@ -162,9 +163,9 @@ const breadcrumbs = [
                                 </div>
 
                                 <div class="flex gap-2">
-                                    <button @click="navigate('prev')" class="px-4 py-2 border rounded hover:bg-gray-50 transition text-sm font-medium">Prev</button>
+                                    <button @click="navigate('prev')" class="px-4 py-2 border rounded hover:bg-gray-50 transition text-sm font-medium"><ChevronLeftIcon class="h-4 w-4 text-secondary-800"/></button>
                                     <button @click="updateCalendarView(dayjs())" class="px-4 py-2 border rounded hover:bg-gray-50 transition text-sm font-medium bg-gray-50">Today</button>
-                                    <button @click="navigate('next')" class="px-4 py-2 border rounded hover:bg-gray-50 transition text-sm font-medium">Next</button>
+                                    <button @click="navigate('next')" class="px-4 py-2 border rounded hover:bg-gray-50 transition text-sm font-medium"><ChevronRightIcon class="h-4 w-4 text-secondary-800"/></button>
                                 </div>
                             </div>
 

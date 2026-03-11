@@ -20,6 +20,7 @@ use App\Http\Controllers\GuestController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\LogController;
+use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LeaveTypeController;
 use App\Http\Controllers\MealOrderController;
 use App\Http\Controllers\MealTypeController;
@@ -190,8 +191,7 @@ Route::put('/admin/holidays/{holiday}', [HolidayController::class, 'update'])->m
 Route::post('/admin/holidays', [HolidayController::class, 'store'])->middleware(['auth', 'verified'])->name('holiday.store');
 Route::delete('/admin/holidays/{holiday}', [HolidayController::class, 'destroy'])->middleware(['auth', 'verified'])->name('holiday.destroy');
 
-Route::get('/admin/leave_request', [HolidayController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_request.index');
-Route::get('/admin/leave_request/approve', [HolidayController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_request.approve');
+Route::get('/admin/leave_request', [LeaveRequestController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_request.index');
 
 Route::get('/admin/leave_types', [LeaveTypeController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_type.index');
 Route::get('/admin/leave_types/create', [LeaveTypeController::class, 'create'])->middleware(['auth', 'verified'])->name('leave_type.create');

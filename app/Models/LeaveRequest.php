@@ -15,7 +15,6 @@ class LeaveRequest extends Model
         'end_date', 
         'total_days', // Now essential for storing decimal values like 0.5 or 0.125
         'reason', 
-        'attachment_path', 
         'status_id', 
         'approver_id', 
         'approved_date'
@@ -90,12 +89,6 @@ class LeaveRequest extends Model
                         'name' => 'reason',
                         'label' => 'Reason',
                         'type' => 'textarea',
-                        'required' => false,
-                    ],
-                    [
-                        'name' => 'attachment_path',
-                        'label' => 'Attachment',
-                        'type' => 'file',
                         'required' => false,
                     ],
                 ],

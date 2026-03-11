@@ -91,6 +91,8 @@ class LeaveRequestController extends Controller
             ->when($field === 'leave_type', fn($q) => $q->where('leave_requests.leave_type_id', '=', $request->id))
             ->when($field === 'status', fn($q) => $q->where('purchase_orders.status_id', '=', $request->id))
             ->when($field === 'approved_date', fn($q) => $q->whereDate('leave_requests.approved_date', '=', $approved_date))
+            ->when($field === 'approver', fn($q) => $q->where('leave_requests.approver_id', '=', $request->id))
+            ->when($field === 'requestor', fn($q) => $q->where('leave_requests.user_id', '=', $request->id))
             ->when($field === 'text', fn($q) => $q->where(fn($g) => $g
                 ->where('requestor.first_name', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('requestor.last_name', 'LIKE', '%' . $request->search . '%')
@@ -114,6 +116,10 @@ class LeaveRequestController extends Controller
             ->get(['leave_requests.id', 'leave_requests.start_date', 'leave_requests.end_date', 'leave_requests.approved_date', 'leave_requests.reason', 
                    'requestor.id', 'requestor.first_name', 'requestor.last_name'])->toArray();
 
+        $holidays = Holiday::where('holiday_date', '>=', now()->startOfDay())
+            ->orderBy('holiday_date', 'asc')
+            ->get();
+
         return Inertia::render('LeaveRequest/Index', [
             'leave_requests' => $leave_requests,            
             'departments' => CacheHelper::Cache('departments'),
@@ -121,6 +127,7 @@ class LeaveRequestController extends Controller
             'statuses' => CacheHelper::Cache('statuses'),
             'approvers' => CacheHelper::Cache('deptHeads'),
             'requests' => $requests,
+            'holidays' => $holidays,
         ]);
     }
 
@@ -169,10 +176,6 @@ class LeaveRequestController extends Controller
         );
         
         $validated['user_id'] = CacheHelper::User();
-        
-        if ($request->hasFile('attachment_path')) {
-            $validated['attachment_path'] = $request->file('attachment_path')->store('attachments/leaves', 'public');
-        }
 
         $leaveRequest = LeaveRequest::create($validated);
 
@@ -259,10 +262,6 @@ class LeaveRequestController extends Controller
             Carbon::parse($request->end_date)
         );
 
-        if ($request->hasFile('attachment_path')) {
-            $validated['attachment_path'] = $request->file('attachment_path')->store('attachments/leaves', 'public');
-        }
-
         $leaveRequest->update($validated);
 
         return back()->with('success', 'Leave request updated successfully.');
@@ -295,7 +294,6 @@ class LeaveRequestController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
             'reason' => 'nullable|string',
-            'attachment_path' => 'nullable|file|mimes:pdf,jpg,png|max:4096',
         ]);
     }
 
