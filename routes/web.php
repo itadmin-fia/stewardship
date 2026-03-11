@@ -192,6 +192,12 @@ Route::post('/admin/holidays', [HolidayController::class, 'store'])->middleware(
 Route::delete('/admin/holidays/{holiday}', [HolidayController::class, 'destroy'])->middleware(['auth', 'verified'])->name('holiday.destroy');
 
 Route::get('/admin/leave_request', [LeaveRequestController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_request.index');
+Route::get('/admin/leave_request/create', [LeaveRequestController::class, 'create'])->middleware(['auth', 'verified'])->name('leave_request.create');
+Route::get('/admin/leave_request/{leave_request}', [LeaveRequestController::class, 'show'])->middleware(['auth', 'verified'])->name('leave_request.show');
+Route::get('/admin/leave_request/{leave_request}/edit', [LeaveRequestController::class, 'edit'])->middleware(['auth', 'verified'])->name('leave_request.edit');
+Route::put('/admin/leave_request/{leave_request}', [LeaveRequestController::class, 'update'])->middleware(['auth', 'verified'])->name('leave_request.update');
+Route::post('/admin/leave_request', [LeaveRequestController::class, 'store'])->middleware(['auth', 'verified'])->name('leave_request.store');
+Route::delete('/admin/leave_request/{leave_request}', [LeaveRequestController::class, 'destroy'])->middleware(['auth', 'verified'])->name('leave_request.destroy');
 
 Route::get('/admin/leave_types', [LeaveTypeController::class, 'index'])->middleware(['auth', 'verified'])->name('leave_type.index');
 Route::get('/admin/leave_types/create', [LeaveTypeController::class, 'create'])->middleware(['auth', 'verified'])->name('leave_type.create');

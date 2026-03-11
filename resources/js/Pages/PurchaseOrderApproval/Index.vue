@@ -6,8 +6,6 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
-import TableHead from '@/Components/TableHead.vue';
-import Checkbox from '@/Components/Checkbox.vue';
 import { formatDateTZ } from '@/helpers/dates';
 import SmartTH from '@/Components/SmartTH.vue';
 import SmartSearch from '@/Components/SmartSearch.vue';

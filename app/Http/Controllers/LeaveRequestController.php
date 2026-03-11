@@ -29,60 +29,62 @@ class LeaveRequestController extends Controller
     public function index(Request $request)
     {
         $user = Auth::User();
-        $view_all = $user->admin ? true : $user->role->permissions['leave_request'] > 5;
+        $view_all = $user->admin ? true : ($user->role->permissions['leave_request'] ?? 0) > 5;
         $dept_id = CacheHelper::CacheFindObj('departments', 'head_id', $user->staff_id ?? 0) ?? CacheHelper::CacheFindObj('departments', 'acting_head_id', $user->staff_id ?? 0) ?? -1;
+        
         $sort = $request->input('sort', 'start_date');
         $sort_direction = $request->input('sort_direction', 'asc');
         $page = $request->query('page', 1);
+        
+        // Capture Calendar Toggles
+        $isCalendar = $request->boolean('calendar', true); 
+        $month = $request->input('month', now()->month);
+        $year = $request->input('year', now()->year);
+
         session()->put('currentPage', $page);
         session()->put('approved', $request->approved);
 
-        switch($sort)
-        {
-            case 'department': $sort = 'departments.name'; break;
+        switch($sort) {
+            case 'department': $sort = 'department.name'; break;
             case 'status': $sort = 'status.name'; break;
             case 'requestor': $sort = 'requestor.first_name'; break;
             case 'approver': $sort = 'approver.first_name'; break;
         } 
 
-        $today = Carbon::now();
-        $start_date = $today;
-        $end_date = $today->addYear();
-        $approved_date = null;
+        // Boundary Logic
+        if ($isCalendar) {
+            $start_date = Carbon::createFromDate($year, $month, 1)->startOfMonth();
+            $end_date = $start_date->copy()->endOfMonth();
+        } else {
+            $start_date = now();
+            $end_date = now()->addYear();
+        }
 
+        // Smart Search Date Overrides
         $field = str_replace(' ', '_', strtolower($request->field));
-        if($field === 'start_date')
-        {
-            try{
-                $start_date = Carbon::createFromFormat('m/d/Y', $request->search);
-            }
-            catch(\Exception $e){
-                //echo $e;
-            }
-        }
-        else if($field === 'end_date')
-        {
-            try{
-                $end_date = Carbon::createFromFormat('m/d/Y', $request->search);
-            }
-            catch(\Exception $e){
-                //echo $e;
-            }        
-        }
-        else if($field === 'approved_date')
-        {
-            try{
-                $approved_date = Carbon::createFromFormat('m/d/Y', $request->search);
-            }
-            catch(\Exception $e){
-                //echo $e;
-            }        
+        if ($field === 'start_date' && $request->search) {
+            try { $start_date = Carbon::createFromFormat('m/d/Y', $request->search); } catch(\Exception $e){}
+        } else if ($field === 'end_date' && $request->search) {
+            try { $end_date = Carbon::createFromFormat('m/d/Y', $request->search); } catch(\Exception $e){}
         }
 
-        $approved_id = CacheHelper::CacheFindObj('statuses', 'name', 'Approved')['id'];
+        $approved_id = CacheHelper::CacheFindObj('statuses', 'name', 'Approved')['id'] ?? null;
 
-        $leave_requests = LeaveRequest::whereDate('start_date', '>=', $start_date)
-            ->where('end_date', '<=', $end_date)
+        $query = LeaveRequest::query()
+            ->when($isCalendar, function($q) use ($start_date, $end_date) {
+                $q->where(function($sub) use ($start_date, $end_date) {
+                    $sub->whereBetween('start_date', [$start_date, $end_date])
+                        ->orWhereBetween('end_date', [$start_date, $end_date])
+                        ->orWhere(function($inner) use ($start_date, $end_date) {
+                            $inner->where('start_date', '<=', $start_date)
+                                  ->where('end_date', '>=', $end_date);
+                        });
+                });
+            })
+            ->when(!$isCalendar, function($q) use ($start_date, $end_date) {
+                $q->whereDate('start_date', '>=', $start_date)
+                  ->where('end_date', '<=', $end_date);
+            })
             ->where('status_id', ($request->approved === 'true' ? '=': '<>'), $approved_id)
             ->join('departments as department', 'leave_requests.department_id', 'department.id')
             ->join('categories as status', 'leave_requests.status_id', 'status.id')
@@ -92,33 +94,36 @@ class LeaveRequestController extends Controller
             ->when($field === 'department', fn($q) => $q->where('leave_requests.department_id', '=', $request->id))
             ->when($field === 'leave_type', fn($q) => $q->where('leave_requests.leave_type_id', '=', $request->id))
             ->when($field === 'status', fn($q) => $q->where('leave_requests.status_id', '=', $request->id))
-            ->when($field === 'approved_date', fn($q) => $q->whereDate('leave_requests.approved_date', '=', $approved_date))
             ->when($field === 'approver', fn($q) => $q->where('leave_requests.approver_id', '=', $request->id))
             ->when($field === 'requestor', fn($q) => $q->where('leave_requests.user_id', '=', $request->id))
             ->when($field === 'text', fn($q) => $q->where(fn($g) => $g
                 ->where('requestor.first_name', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('requestor.last_name', 'LIKE', '%' . $request->search . '%')
-                ->orWhere('approver.first_name', 'LIKE', '%' . $request->search . '%')
-                ->orWhere('approver.last_name', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('leave_requests.reason', 'LIKE', '%' . $request->search . '%')))
             ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('leave_requests.user_id', '=', $user->id)->orWhere('leave_requests.department_id', '=', $dept_id)))
             ->select('leave_requests.*')
-            ->with('department:id,name')
-            ->with('status:id,name')
-            ->with('ltype:id,name')
-            ->with('requestor:id,first_name,last_name')
-            ->with('approver:id,first_name,last_name')
-            ->orderBy($sort, $sort_direction)
-            ->paginate(30)->withQueryString();
+            ->with(['department:id,name', 'status:id,name', 'ltype:id,name', 'requestor:id,first_name,last_name', 'approver:id,first_name,last_name'])
+            ->orderBy($sort, $sort_direction);
 
-        $requests = LeaveRequest::join('users as requestor', 'leave_requests.user_id', 'requestor.id')
-            ->when($view_all === false, fn($q) => $q->where('leave_requests.user_id', '=', $user->id)->orWhere('leave_requests.department_id', '=', $dept_id))
-            ->orderBy('start_date', 'asc')
-            ->take(100)
-            ->get(['leave_requests.id', 'leave_requests.start_date', 'leave_requests.end_date', 'leave_requests.approved_date', 'leave_requests.reason', 
-                   'requestor.id', 'requestor.first_name', 'requestor.last_name'])->toArray();
+        if ($isCalendar) {
+            $leave_requests = $query->get();
+            $requests = []; // Keep payload light for calendar mode
+        } else {
+            $leave_requests = $query->paginate(30)->withQueryString();
+            
+            // Restore the subset for SmartSearch DB
+            $requests = LeaveRequest::join('users as requestor', 'leave_requests.user_id', 'requestor.id')
+                ->when($view_all === false, fn($q) => $q->where('leave_requests.user_id', '=', $user->id)->orWhere('leave_requests.department_id', '=', $dept_id))
+                ->orderBy('start_date', 'asc')
+                ->take(100)
+                ->get(['leave_requests.id', 'leave_requests.start_date', 'leave_requests.end_date', 'leave_requests.approved_date', 'leave_requests.reason', 
+                       'requestor.id', 'requestor.first_name', 'requestor.last_name'])->toArray();
+        }
 
-        $holidays = Holiday::where('holiday_date', '>=', now()->startOfDay())
+        $holidays = Holiday::where(function($q) use ($start_date, $end_date) {
+                $q->whereBetween('holiday_date', [$start_date, $end_date])
+                  ->orWhere('is_recurring', true);
+            })
             ->orderBy('holiday_date', 'asc')
             ->get();
 
