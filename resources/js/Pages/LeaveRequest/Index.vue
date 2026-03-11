@@ -5,13 +5,13 @@ import CreateButton from '@/Components/CreateButton.vue';
 import EditButton from '@/Components/EditButton.vue';
 import DeleteButton from '@/Components/DeleteButton.vue';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { Head, router } from '@inertiajs/vue3';
+import { Head, router, Link } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
 import Checkbox from '@/Components/Checkbox.vue'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
-import { formatDateTZ } from '@/helpers/dates';
+import { formatDateTimeTZ } from '@/helpers/dates';
 import ConfirmButton from '@/Components/ConfirmButton.vue';
 import SmartTH from '@/Components/SmartTH.vue';
 import SmartSearch from '@/Components/SmartSearch.vue';
@@ -61,37 +61,72 @@ const months = [
 ];
 // Generates a range: 5 years ago to 10 years in the future
 const years = Array.from({ length: 16 }, (_, i) => today.year() - 5 + i);
-const allowPrev = !currentViewDate.value.subtract(1, 'month').isBefore(today, 'month');
 
 // --- Calendar Logic ---
 const daysInMonth = computed(() => {
     const startOfMonth = currentViewDate.value.startOf('month');
+    const endOfMonth = currentViewDate.value.endOf('month');
+    const todayStr = today.format('YYYY-MM-DD');
+    const currentMonthStr = startOfMonth.format('MM');
+
+    const holidayMap = new Map();
+    const leaveMap = new Map();
+
+    // 1. Populate Holidays
+    props.holidays.forEach(h => {
+        const hDate = dayjs(h.holiday_date);
+        const monthDay = hDate.format('MM-DD');
+        
+        if (h.is_recurring && hDate.format('MM') === currentMonthStr) {
+            holidayMap.set(monthDay, h);
+        } else if (hDate.isBetween(startOfMonth, endOfMonth, 'day', '[]')) {
+            holidayMap.set(hDate.format('YYYY-MM-DD'), h);
+        }
+    });
+
+    // 2. Populate Leave Map (Supporting Multiple Requests)
+    props.leave_requests.forEach(l => {
+        let current = dayjs(l.start_date);
+        const end = dayjs(l.end_date);
+
+        while (current.isSameOrBefore(end, 'day')) {
+            if (current.isBetween(startOfMonth, endOfMonth, 'day', '[]')) {
+                const dateKey = current.format('YYYY-MM-DD');
+                
+                // Get existing array for this date, or start a new one
+                const existingLeaves = leaveMap.get(dateKey) || [];
+                existingLeaves.push(l);
+                
+                leaveMap.set(dateKey, existingLeaves);
+            }
+            current = current.add(1, 'day');
+        }
+    });
+
     const days = [];
     
+    // Padding
     for (let i = 0; i < startOfMonth.day(); i++) {
         days.push({ padding: true });
     }
 
+    // Build the Days
     for (let d = 1; d <= startOfMonth.daysInMonth(); d++) {
         const dateObj = startOfMonth.date(d);
         const dateStr = dateObj.format('YYYY-MM-DD');
-        const isPast = dateObj.isBefore(today, 'day');
-        
-        const holiday = props.holidays.find(h => {
-            if (h.is_recurring) {
-                return dayjs(h.holiday_date).format('MM-DD') === dateObj.format('MM-DD');
-            }
-            return h.holiday_date === dateStr;
-        });
+        const monthDayStr = dateObj.format('MM-DD');
 
         days.push({ 
             day: d, 
             date: dateStr, 
-            holiday: holiday,
-            isToday: dateStr === today.format('YYYY-MM-DD'),
-            isPast: isPast
+            holiday: holidayMap.get(dateStr) || holidayMap.get(monthDayStr),
+            // This is now an ARRAY of leave requests
+            leave_requests: leaveMap.get(dateStr) || [], 
+            isToday: dateStr === todayStr,
+            isPast: dateObj.isBefore(today, 'day'),
         });
     }
+    
     return days;
 });
 
@@ -121,65 +156,66 @@ const jumpToDate = (type, value) => {
 const table = ref({
     columns: [
         {
-            label: 'PO#',
+            label: 'Requestor',
             sortable: true,
-            sort_label: 'id',
-            width: 'w-12'
-        },
+            sort_label: 'requestor',
+            width: 'w-36'
+        },       
         {
             label: 'Department',
             sortable: true,
-            sort_label: 'department.name',
-            width: 'w-40'
-        },
+            sort_label: 'department',
+            width: 'w-36'
+        },    
         {
-            label: 'Order Description',
+            label: 'Start Date',
             sortable: true,
-            sort_label: 'description',
-            width: 'w-56'
-        },
-        {
-            label: 'Supplier',
-            sortable: false,
-            width: 'w-40'
-        },
-        {
-            label: 'Date',
-            sortable: true,
-            sort_label: 'date',
+            sort_label: 'start_date',
             width: 'w-36'
         },
         {
-            label: 'Date Required',
+            label: 'End Date',
             sortable: true,
-            sort_label: 'date_required',
+            sort_label: 'end_date',
             width: 'w-36'
         },
         {
-            label: 'Priority',
+            label: 'Total Days',
             sortable: true,
-            sort_label: 'priority.name',
-            width: 'w-24'
-        },   
+            sort_label: 'total_days',
+            width: 'w-12'
+        },
+        {
+            label: 'Reason',
+            sortable: true,
+            sort_label: 'reason',
+            width: 'w-40'
+        }, 
+        {
+            label: 'Approver',
+            sortable: true,
+            sort_label: 'approver',
+            width: 'w-36'
+        },
+        {
+            label: 'Approved Date',
+            sortable: true,
+            sort_label: 'approved_date',
+            width: 'w-36'
+        },
         {
             label: 'Status',
             sortable: true,
             sort_label: 'status.name',
             width: 'w-40'
         },
-        {
-            label: 'Total',
-            sortable: true,
-            sort_label: 'total',
-            width: 'w-36'
-        }, 
     ],
     filters: {
         search: route().params.search ?? '',
         field: route().params.field ?? '',
         id: route().params.id ?? '',
     },
-    sort: route().params.sort ?? 'description',
+    sort: route().params.sort ?? 'start_date',
     sort_direction: route().params.sort_direction ?? 'asc',
 })
 
@@ -248,7 +284,6 @@ const calendar = ref(true);
                 {{ pageLabel }}
             </h2>
         </template>
-
         <div>
             <Breadcrumbs :breadcrumbs="breadcrumbs" />
             <div class="encapsulate">
@@ -338,7 +373,7 @@ const calendar = ref(true);
                                                     />
                                                     <DeleteButton 
                                                         :compact="isCompact"
-                                                        :heading="`Delete ${cell.leave_request.name}`" 
+                                                        :heading="`Delete Leave Request`" 
                                                         :admin="$page.props.auth.user.admin" 
                                                         :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
                                                         :block="cell.isPast" 
@@ -362,36 +397,58 @@ const calendar = ref(true);
                                 </div>
                                 <div v-else>
                                     <SmartSearch :table="table" :buildDbMethod="buildSmartDB" @refresh="refreshList" v-model="table.filters.search"></SmartSearch>
-                                    <Table  :loading="loading" :columns="table.columns.length" :items_length="props.purchase_orders.data.length" :min_width="1500">
+                                    <Table  :loading="loading" :columns="table.columns.length" :items_length="props.leave_requests.data.length" :min_width="1500">
                                         <template v-slot:head>
-                                            <SmartTH :table="table" @refresh="refreshList" />
+                                            <div class="flex justify-begin">
+                                                <SmartTH :table="table" @refresh="refreshList" />
+                                            </div>
+                                            <div class="flex justify-end">
+                                                <CreateButton 
+                                                    :compact="isCompact"
+                                                    :admin="$page.props.auth.user.admin" 
+                                                    :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
+                                                    :href="route('leave_request.create', { date: today })" 
+                                                    :dynamic="true" 
+                                                />
+                                            </div>
                                         </template>
 
-                                            <tr class="border-b border-gray-200" v-for="purchase_order in purchase_orders.data" :key="purchase_order.id">
-                                                <td class="p-2 text-left">{{ purchase_order.id }}</td>
+                                            <tr class="border-b border-gray-200" v-for="leave_request in leave_requests.data" :key="leave_request.id">
                                                 <td class="p-2 text-left">
-                                                    <Link :href="($page.props.auth.user.role?.permissions?.['department'] ?? 0 >= 1 ? route('department.show', purchase_order.department.id) : '')"v-if="purchase_order.department">
-                                                        {{ purchase_order.department.name }}
+                                                    <Link :href="route('leave_request.show', leave_request.id)">
+                                                        {{ leave_request.user.full_name }}
                                                     </Link>
                                                 </td>
                                                 <td class="p-2 text-left">
-                                                    <Link :href="route('purchase_order.show', purchase_order.id)">
-                                                        {{ purchase_order.description }}
+                                                    <Link :href="($page.props.auth.user.role?.permissions?.['department'] ?? 0 >= 1 ? route('department.show', leave_request.department.id) : '')"v-if="leave_request.department">
+                                                        {{ leave_request.department.name }}
                                                     </Link>
                                                 </td>
-                                                <td class="p-2 text-left">{{ purchase_order.supplier }}</td>                     
-                                                <td class="p-2 text-left">{{ purchase_order.date }}</td>
-                                                <td class="p-2 text-left">{{ formatDateTZ(purchase_order.date_required) }}</td>
-                                                <td class="p-2 text-left">{{ purchase_order.priority.name }}</td>
-                                                <td class="p-2 text-left">{{ purchase_order.status.name }}</td>
-                                                <td class="p-2 text-left">{{ $format.php(purchase_order.total) }}</td>
+                                                <td class="p-2 text-left">{{ formatDateTimeTZ(leave_request.start_date) }}</td>
+                                                <td class="p-2 text-left">{{ formatDateTimeTZ(leave_request.end_date) }}</td>
+                                                <td class="p-2 text-left">{{ leave_request.total_days }}</td>
+                                                <td class="p-2 text-left">{{ leave_request.reason }}</td>                     
+                                                <td class="p-2 text-left">{{ leave_request.approver.full_name }}</td>
+                                                <td class="p-2 text-left">{{ formatDateTimeTZ(leave_request.approved_date) }}</td>
+                                                <td class="p-2 text-left">{{ leave_request.status.name }}</td>
                                                 <td class="p-2 text-right ">
                                                     <span class="flex gap-2 items-center justify-end">
-                                                        <EditButton tooltip="Edit Purchase Order" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="(purchase_order.status.name === 'Complete' || purchase_order.status.name === 'Delivered') && !canComplete" :href="route('purchase_order.edit', purchase_order.id)" />
-                                                        <DeleteButton tooltip="Delete Purchase Order" :heading="`Delete ${purchase_order.description}`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0" :block="(purchase_order.status.name === 'Complete' || purchase_order.status.name === 'Delivered') && !canComplete" :href="route('purchase_order.destroy', purchase_order.id)" />
-                                                        <ConfirmButton tooltip="Items Ordered" :heading="`Ordered Purchase Order ${purchase_order.id}`" :show="canDeliver && purchase_order.status.name === 'Approved'" :href="route('purchase_order.ordered', purchase_order.id)" message="Please confirm you have ordered everything." confirm_label="Items Ordered" button_classes="bg-amber-600 hover:bg-amber-500 active:bg-amber-700 focus:ring-amber-500" /> 
-                                                        <ConfirmButton tooltip="Items Delivered" :heading="`Deliver Purchase Order ${purchase_order.id}`" :show="canDeliver && purchase_order.status.name === 'Ordered'" :href="route('purchase_order.deliver', purchase_order.id)" message="Please confirm you have delivered everything." confirm_label="Confirm Delivery" button_classes="bg-gray-600 hover:bg-gray-500 active:bg-gray-700 focus:ring-gray-500" icon="ArchiveBoxArrowDownIcon" />  
-                                                        <ConfirmButton tooltip="Complete Purchase Order" :heading="`Complete Purchase Order ${purchase_order.id}`" :show="canComplete && purchase_order.status.name === 'Delivered'" :href="route('purchase_order.complete', purchase_order.id)" message="Completing will set the status to Complete and submit/sync to Xero." confirm_label="Complete Order" />  
+                                                        <EditButton 
+                                                            :compact="isCompact"
+                                                            :admin="$page.props.auth.user.admin" 
+                                                            :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
+                                                            :block="leave_request.approved" 
+                                                            :href="route('leave_request.edit', leave_request.id)" 
+                                                            :dynamic="true" 
+                                                        />
+                                                        <DeleteButton 
+                                                            :compact="isCompact"
+                                                            :heading="`Delete Leave Request`" 
+                                                            :admin="$page.props.auth.user.admin" 
+                                                            :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
+                                                            :block="leave_request.approved" 
+                                                            :href="route('leave_request.destroy', leave_request.id)" 
+                                                        />
                                                     </span>
                                                 </td>
                                             </tr>

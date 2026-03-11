@@ -41,6 +41,8 @@ class LeaveRequestController extends Controller
         {
             case 'department': $sort = 'departments.name'; break;
             case 'status': $sort = 'status.name'; break;
+            case 'requestor': $sort = 'requestor.first_name'; break;
+            case 'approver': $sort = 'approver.first_name'; break;
         } 
 
         $today = Carbon::now();
@@ -89,7 +91,7 @@ class LeaveRequestController extends Controller
             ->join('users as approver', 'leave_requests.approver_id', 'approver.id')
             ->when($field === 'department', fn($q) => $q->where('leave_requests.department_id', '=', $request->id))
             ->when($field === 'leave_type', fn($q) => $q->where('leave_requests.leave_type_id', '=', $request->id))
-            ->when($field === 'status', fn($q) => $q->where('purchase_orders.status_id', '=', $request->id))
+            ->when($field === 'status', fn($q) => $q->where('leave_requests.status_id', '=', $request->id))
             ->when($field === 'approved_date', fn($q) => $q->whereDate('leave_requests.approved_date', '=', $approved_date))
             ->when($field === 'approver', fn($q) => $q->where('leave_requests.approver_id', '=', $request->id))
             ->when($field === 'requestor', fn($q) => $q->where('leave_requests.user_id', '=', $request->id))
