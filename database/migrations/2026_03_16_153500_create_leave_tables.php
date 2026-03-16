@@ -3,15 +3,10 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use App\Models\XeroAccount;
 use App\Models\Category;
 use App\Models\Department;
 use App\Models\LeaveType;
-use App\Models\Notification;
-use App\Models\PurchaseOrder;
-use App\Models\PurchaseOrderApproval;
 use App\Models\User;
-use App\Models\Staff;
 
 return new class extends Migration
 {
@@ -46,12 +41,11 @@ return new class extends Migration
             $table->decimal('total_days', 5, 2); // Calculated excluding holidays/weekends
             
             $table->text('reason')->nullable();
-            $table->string('attachment_path')->nullable(); // For medical certs
             
             $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
             $table->foreignIdFor(User::class, 'approver_id')->constrained('users')->cascadeOnDelete();
             $table->timestamp('approved_date')->nullable();
-            $table->boolean('approved');
+            $table->boolean('approved')->default(false);
             
             $table->timestamps();
         });

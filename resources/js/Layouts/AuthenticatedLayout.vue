@@ -215,7 +215,7 @@ const adminNavigation = [
                 type: 'link',
                 heading: 'Leave Requests',
                 href: route('leave_request.index', {'calendar': 'true'}),
-                active: route().current('leave_request.index', {'calendar': 'true'}),
+                active: route().current('leave_request.index') && route().params.approved === undefined,
                 show: canView(permissions.value?.leave_request),
             },
             {

@@ -53,6 +53,7 @@ class HandleInertiaRequests extends Middleware
                     'time' => now()->timestamp,
                     'message' => fn () => $request->session()->get('success')
                 ],
+                'id' => $request->session()->get('id'),
             ],
             'modal' => fn () => $request->session()->get('modal'),
         ]);

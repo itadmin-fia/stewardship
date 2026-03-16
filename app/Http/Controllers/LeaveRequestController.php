@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\LeaveRequest;
-use App\Models\LeaveType;
 use App\Models\Holiday;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -12,15 +11,23 @@ use Carbon\CarbonPeriod;
 use App\Helpers\CacheHelper;
 use App\Helpers\DBHelper;
 use App\Helpers\MailHelper;
+use App\Models\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Department;
+use App\Models\User;
 
 class LeaveRequestController extends Controller
 {
+    public int $awaiting_id;
+    public int $approval_notification_id;
+
     public function __construct()
     {
         // Authorize using the LeaveRequestPolicy
         $this->authorizeResource(LeaveRequest::class, 'leave_request');
+        $this->awaiting_id = CacheHelper::CacheFindObj('statuses', 'name', 'Awaiting Approval')['id'];
+        $this->approval_notification_id = CacheHelper::CacheFindObj('notifications', 'name', 'Approvals')['id'];
     }
 
     /**
@@ -99,7 +106,7 @@ class LeaveRequestController extends Controller
                 ->orWhere('leave_requests.reason', 'LIKE', '%' . $request->search . '%')))
             ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('leave_requests.user_id', '=', $user->id)->orWhere('leave_requests.department_id', '=', $dept_id)))
             ->select('leave_requests.*')
-            ->with(['department:id,name', 'status:id,name', 'ltype:id,name', 'requestor:id,first_name,last_name', 'approver:id,first_name,last_name'])
+            ->with(['department:id,name', 'status:id,name', 'leave_type:id,name', 'user:id,first_name,last_name', 'approver:id,first_name,last_name'])
             ->orderBy($sort, $sort_direction);
 
         if ($isCalendar) {
@@ -109,12 +116,16 @@ class LeaveRequestController extends Controller
             $leave_requests = $query->paginate(30)->withQueryString();
             
             // Restore the subset for SmartSearch DB
-            $requests = LeaveRequest::join('users as requestor', 'leave_requests.user_id', 'requestor.id')
-                ->when($view_all === false, fn($q) => $q->where('leave_requests.user_id', '=', $user->id)->orWhere('leave_requests.department_id', '=', $dept_id))
+            $requests = LeaveRequest::with('user:id,first_name,last_name')
+                ->when($view_all === false, function($q) use ($user, $dept_id) {
+                    $q->where(function($sub) use ($user, $dept_id) {
+                        $sub->where('user_id', $user->id)
+                            ->orWhere('department_id', $dept_id);
+                    });
+                })
                 ->orderBy('start_date', 'asc')
                 ->take(100)
-                ->get(['leave_requests.id', 'leave_requests.start_date', 'leave_requests.end_date', 'leave_requests.approved_date', 'leave_requests.reason', 
-                       'requestor.id', 'requestor.first_name', 'requestor.last_name'])->toArray();
+                ->get();
         }
 
         $holidays = Holiday::where(function($q) use ($start_date, $end_date) {
@@ -176,9 +187,17 @@ class LeaveRequestController extends Controller
             Carbon::parse($request->end_date)
         );
         
-        $validated['user_id'] = CacheHelper::User();
+        $validated['user_id'] = CacheHelper::User()->id;
+        $department = Department::where('id', '=', $validated['department_id'])->first();
+        $dept_staff_id = $department?->acting_head_id ?? $department->head_id;
+        $dept_user = User::where('staff_id', '=', $dept_staff_id)->first(); 
+            
+        $validated['approver_id'] = $dept_user->id;
+        $validated['status_id'] = $this->awaiting_id;
 
         $leave_request = LeaveRequest::create($validated);
+
+        $this->set_approval($leave_request);
 
         return back()->with([
             'success' => 'Leave request for ' . $leave_request->total_days . ' days submitted.',
@@ -285,12 +304,37 @@ class LeaveRequestController extends Controller
      */
     protected function validateRequest(Request $request, $id = null)
     {
-        return $request->validate([
+        $data = $request->validate([
+            'department_id' => 'required|exists:departments,id',
             'leave_type_id' => 'required|exists:leave_types,id',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after:start_date',
             'reason' => 'nullable|string',
         ]);
+
+        $data['start_date'] = Carbon::parse($data['start_date'], 'Asia/Manila')->setTimezone('UTC');
+        $data['end_date'] = Carbon::parse($data['end_date'], 'Asia/Manila')->setTimezone('UTC');
+
+        return $data;
+    }
+
+    private function set_approval(LeaveRequest $leave_request)
+    {
+        $department = Department::where('id', '=', $leave_request->department_id)->first();
+        $dept_staff_id = $department?->acting_head_id ?? $department->head_id;
+        $dept_user = User::where('staff_id', '=', $dept_staff_id)->first();
+        $create_user = User::where('id', '=', $leave_request->user_id)->first();
+        $sql = 'insert into user_notifications (user_id, notification_id) select u.id, a.id FROM users u JOIN notifications a ON a.id = ? AND u.id IN (?,?)  
+            WHERE NOT EXISTS(SELECT 1 FROM user_notifications u2 WHERE u2.user_id = u.id AND u2.notification_id = a.id)';        
+
+        DB::insert($sql, [$this->approval_notification_id, $dept_user->id, $create_user->id]);
+
+        CacheHelper::Cache('userNotifications', true);
+
+        $notification = new Notification();
+        $notification->setEmail($this->approval_notification_id, 'Approvals', 'Leave Request Approval #' . $leave_request->id . ': ' . $leave_request->leave_type->name . ' [' . $leave_request->start_date . '-' . $leave_request->end_date . ']', '', '', $leave_request->HTML(), 'mail.leave_notification', $leave_request);
+
+        MailHelper::SendNotificationToUser($dept_user, $notification);
     }
 
     /**

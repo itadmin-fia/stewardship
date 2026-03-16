@@ -32,6 +32,7 @@ const form = useForm({
 });    
 
 const loading = ref(false)
+const emit = defineEmits(['handleAttachment']);
 const refreshAttachments = () => {
     loading.value = true;
     axios.get(route('attachments.index'), { 
@@ -43,12 +44,14 @@ const refreshAttachments = () => {
         loading.value = false
         props.attachments = res.data.attachments
         scrollToBottom();
+        emit('handleAttachment', { count: props.attachments.length });
     }).catch(error => {
         loading.value = false
     });
 }
 
 defineExpose({ refreshAttachments });
+
 
 let status = ref('')
 

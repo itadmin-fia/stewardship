@@ -10,6 +10,8 @@ import dayjs from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 import Checkbox from '@/Components/Checkbox.vue'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
@@ -22,6 +24,8 @@ import SmartSearch from '@/Components/SmartSearch.vue';
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isSameOrAfter);
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 const props = defineProps({
     leave_requests: Object, // Changed to Object as it's likely paginated
@@ -108,6 +112,16 @@ const checkWidth = () => {
 onMounted(() => {
     checkWidth();
     window.addEventListener('resize', checkWidth);
+    const leave_id = route().params.leave_request;
+
+    // Check if an ID was passed in the URL (e.g., /leave-requests?leave_request=123)
+    if (leave_id) 
+    {
+        router.get(route('leave_request.show', leave_id), {}, {
+        preserveState: true,
+        preserveScroll: true,
+        });
+    }
 });
 
 onUnmounted(() => {
@@ -120,7 +134,7 @@ const months = [
 ];
 const years = Array.from({ length: 16 }, (_, i) => today.year() - 5 + i);
 
-// --- Optimized Calendar Logic with Ribbon Metadata ---
+// --- Calendar Logic ---
 const daysInMonth = computed(() => {
     const startOfMonth = currentViewDate.value.startOf('month');
     const endOfMonth = currentViewDate.value.endOf('month');
@@ -140,38 +154,44 @@ const daysInMonth = computed(() => {
         }
     });
 
-    // 2. Map Leaves (Handles pagination .data if present)
+    // 2. Map Leaves (UTC -> Local)
     const allLeaves = props.leave_requests.data || props.leave_requests;
     allLeaves.forEach(l => {
-        let current = dayjs(l.start_date);
-        const end = dayjs(l.end_date);
+        const localStart = dayjs.utc(l.start_date).local();
+        const localEnd = dayjs.utc(l.end_date).local();
+        
+        let current = localStart.startOf('day');
+        const end = localEnd.startOf('day');
+        
+        // Loop safety + Increment logic
         while (current.isSameOrBefore(end, 'day')) {
-            if (current.isBetween(startOfMonth, endOfMonth, 'day', '[]')) {
-                const dateKey = current.format('YYYY-MM-DD');
-                const existing = leaveMap.get(dateKey) || [];
-                existing.push(l);
-                leaveMap.set(dateKey, existing);
-            }
-            current = current.add(1, 'day');
+            const dateStr = current.format('YYYY-MM-DD');
+            if (!leaveMap.has(dateStr)) leaveMap.set(dateStr, []);
+            leaveMap.get(dateStr).push(l);
+            current = current.add(1, 'day'); // CRITICAL: Incrementing breaks the loop
         }
     });
 
     const days = [];
-    // Padding days
+    // Padding
     for (let i = 0; i < startOfMonth.day(); i++) {
         days.push({ padding: true });
     }
 
-    // Days with Ribbon Logic
+    // Actual Days
     for (let d = 1; d <= startOfMonth.daysInMonth(); d++) {
         const dateObj = startOfMonth.date(d);
         const dateStr = dateObj.format('YYYY-MM-DD');
         const monthDayStr = dateObj.format('MM-DD');
 
         const leavesOnDay = (leaveMap.get(dateStr) || []).map(l => {
-            const isStart = dayjs(l.start_date).isSame(dateObj, 'day');
-            const isEnd = dayjs(l.end_date).isSame(dateObj, 'day');
-            const isRowStart = dateObj.day() === 0; // Sunday
+            const localStart = dayjs.utc(l.start_date).local();
+            const localEnd = dayjs.utc(l.end_date).local();
+
+            const isStart = localStart.isSame(dateObj, 'day');
+            const isEnd = localEnd.isSame(dateObj, 'day');
+            const isRowStart = dateObj.day() === 0;
+
             return {
                 ...l,
                 isStart,
@@ -240,6 +260,7 @@ const refreshList = () => {
         only: ['leave_requests', 'requests'],
         ...table.value.filters,
         approved: route().params.approved,
+        calendar: false,
         month: currentViewDate.value.month() + 1, // Carbon is 1-indexed, JS is 0-indexed
         year: currentViewDate.value.year(),
         sort: table.value.sort, 
@@ -265,6 +286,8 @@ const breadcrumbs = computed(() => [
 const holidayTooltip = (hol) => {
     return `${hol.name}: ${(hol.is_recurring ? 'Annual ' : '')}${(hol.is_non_working ? 'Special Non-Working ' : '')}${(hol.is_working ? 'Special Working' : '')}`;
 }
+
+
 </script>
 
 <template>
@@ -416,8 +439,8 @@ const holidayTooltip = (hol) => {
                                         <td class="p-2">{{ leave_request.status?.name }}</td>
                                         <td class="p-2 text-right">
                                             <div class="flex gap-2 justify-end">
-                                                <EditButton :href="route('leave_request.edit', leave_request.id)" :dynamic="true" />
-                                                <DeleteButton :href="route('leave_request.destroy', leave_request.id)" />
+                                                <EditButton tooltip="Edit Leave Request" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" :block="false" :href="route('leave_request.edit', leave_request.id)" />
+                                                <DeleteButton tooltip="Delete Leave Request" :heading="`Delete ${leave_request.leave_type.name} Leave?`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" :block="false" :href="route('leave_request.destroy', leave_request.id)" />
                                             </div>
                                         </td>
                                     </tr>

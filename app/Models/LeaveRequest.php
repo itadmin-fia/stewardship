@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\URL;
 
 class LeaveRequest extends Model
 {
@@ -22,9 +23,9 @@ class LeaveRequest extends Model
 
     protected $casts = [
         // Changed to datetime to capture the time component
-        'start_date' => 'datetime',
-        'end_date' => 'datetime',
-        'approved_date' => 'datetime',
+        'start_date' => 'datetime:m/d/Y H:i',
+        'end_date' => 'datetime:m/d/Y H:i',
+        'approved_date' => 'datetime:m/d/Y H:i',
         'total_days' => 'decimal:2',
     ];
 
@@ -33,7 +34,7 @@ class LeaveRequest extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function leaveType(): BelongsTo
+    public function leave_type(): BelongsTo
     {
         return $this->belongsTo(LeaveType::class, 'leave_type_id');
     }
@@ -100,5 +101,34 @@ class LeaveRequest extends Model
                 ],
             ],
         ];
+    }
+
+    public function HTML()
+    {
+        $strOut = "";
+        try
+        {
+            $strOut = <<<EOF
+            Leave Request from {$this->user->full_name} for {$this->start_date} to {$this->end_date}.
+
+            EOF;
+        }
+        catch(\Throwable $e)
+        {
+            $strOut = $e->getMessage();
+        }
+
+        return $strOut;
+    }
+
+    public function approval_link()
+    {
+        $strOut = URL::signedRoute('leave_request.index', ['approved' => 'false', 'calendar' => 'false', 'leave_request' => $this->id]);
+        return $strOut;
+    }
+
+    public function button_text()
+    {
+        return $this->status->name;
     }
 }

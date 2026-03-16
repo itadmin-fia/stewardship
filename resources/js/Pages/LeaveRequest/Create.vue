@@ -8,6 +8,8 @@ import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import FormFooter from '@/Components/FormFooter.vue';
 import Checkbox from '@/Components/Checkbox.vue';
+import CommentBox from '@/Components/CommentBox.vue';
+import AttachmentBox from '@/Components/AttachmentBox.vue';
 
 const props = defineProps({
     form_input_groups: Array,
@@ -25,8 +27,8 @@ const emit = defineEmits(['close']);
 const form = useForm({
     leave_type_id: '',
     department_id: props.defaultDepts?.length > 0 ? props.defaultDepts[0] : '',
-    start_date: props.initial_date,
-    end_date: props.initial_date,
+    start_date: props.initial_date ? `${props.initial_date}T08:00` : '', // Default to 8AM
+    end_date: props.initial_date ? `${props.initial_date}T17:00` : '',   // Default to 5PM
     reason: '',
 });
 
@@ -37,28 +39,30 @@ const attachmentCount = ref(0); // Track uploaded files
 
 const submit = () => {
     // If we already have a requestId, the button should now "Finish" and close
-    if (requestId.value && attachmentCount.value > 0) {
+    if (requestId.value && attachmentCount.value > 0 && reqAttachments.value === true) {
+        debugger;
         emit('close');
         return;
     }
 
     if(!requestId.value)
     {
-        $leave_type = props.leave_types.find(lt => lt.id === form.leave_type_id);
-        reqAttachments.value = 
+        const leave_type = props.leave_types.find(lt => lt.id === form.leave_type_id);
+        reqAttachments.value = leave_type.requires_attachment;
 
         form.post(props.submit_route, {
             preserveScroll: true,
             onSuccess: (page) => {
                 // Check if the flash/props contain the new leave request ID
-                const newId = page.props.flash?.id || page.props.new_leave_id;
+            
+                const newId = page.props.flash?.id;
                 
-                
-                if (newId) {
+                if (newId && reqAttachments.value === true) {
                     requestId.value = newId;
                     status.value = "Leave request saved. Please upload required attachments to complete.";
                 } else {
                     // If no ID is returned, assume no attachment is needed and close
+                    debugger;
                     emit('close');
                 }
             },
@@ -70,8 +74,8 @@ const submit = () => {
 };
 
 // Logic to handle the file upload completion
-const handleAttachmentSuccess = () => {
-    attachmentCount.value++;
+const handleAttachment = (attachments) => {
+    attachmentCount.value = attachments.count;
 };
 </script>
 
@@ -85,7 +89,7 @@ const handleAttachmentSuccess = () => {
                     <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                         New Leave Request
                     </h2>
-                    <button @click="emit('close')" class="text-gray-400 hover:text-gray-600 transition p-1 rounded-full hover:bg-gray-100">
+                    <button @click="emit('close')" :disabled="requestId && attachmentCount === 0" class="text-gray-400 hover:text-gray-600 transition p-1 rounded-full hover:bg-gray-100">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -131,7 +135,7 @@ const handleAttachmentSuccess = () => {
                                         ></textarea>
                                     </template>
 
-                                    <template v-else-if="input.type === 'date' || input.type === 'text'">
+                                    <template v-else-if="['text', 'date', 'datetime-local'].includes(input.type)">
                                         <TextInput 
                                             :id="input.name" 
                                             :type="input.type" 
@@ -167,7 +171,37 @@ const handleAttachmentSuccess = () => {
                     </div>
                 </form>
 
+                <div v-else-if="requestId && reqAttachments === true" class="animate-in slide-in-from-right duration-300">
+                    <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-6">
+                        <p class="text-blue-800 text-sm">
+                            <strong>Request #{{ requestId }} Created.</strong> Please upload supporting documents (e.g., Medical Certificate) to finalize your request.
+                        </p>
+                    </div>
 
+                    <div class="flex flex-col md:flex-row md:justify-between items-start md:items-start gap-4">  
+                        <div class="flex justify-start py-2 w-full md:w-full">
+                            <CommentBox :object_id="requestId" :object_type="'leave_request'" />
+                        </div>
+                        <div class="flex justify-start py-2 w-full md:w-full">
+                            <AttachmentBox :object_id="requestId" :object_type="'leave_request'" @handle-attachment="handleAttachment"/>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-end">
+                        <button 
+                            @click="submit"
+                            :disabled="attachmentCount === 0"
+                            :class="[
+                                'px-6 py-2 rounded-lg font-bold transition',
+                                attachmentCount > 0 
+                                    ? 'bg-green-600 text-white hover:bg-green-700' 
+                                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                            ]"
+                        >
+                            Complete Submission
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
