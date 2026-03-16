@@ -63,6 +63,12 @@ class LeaveRequest extends Model
                 'group_label' => 'Period & Type',
                 'inputs' => [
                     [
+                        'name' => 'department_id',
+                        'label' => 'Department',
+                        'type' => 'select',
+                        'required' => true,
+                    ],
+                    [
                         'name' => 'leave_type_id',
                         'label' => 'Leave Type',
                         'type' => 'select',

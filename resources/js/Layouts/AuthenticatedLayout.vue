@@ -214,22 +214,22 @@ const adminNavigation = [
             {
                 type: 'link',
                 heading: 'Leave Requests',
-                href: route('leave_request.index'),
-                active: route().current('leave_request.index'),
+                href: route('leave_request.index', {'calendar': 'true'}),
+                active: route().current('leave_request.index', {'calendar': 'true'}),
                 show: canView(permissions.value?.leave_request),
             },
             {
                 type: 'link',
                 heading: 'Leave Approvals',
-                href: route('leave_request.index', {'approved': 'false'}),
-                active: route().current('leave_request.index', {'approved': 'false'}),
+                href: route('leave_request.index', {'approved': 'false', 'calendar': 'false'}),
+                active: route().current('leave_request.index', {'approved': 'false', 'calendar': 'false'}),
                 show: canComplete(permissions.value?.leave_request),
             },
             {
                 type: 'link',
                 heading: 'Approved Leave',
-                href: route('leave_request.index', {'approved': 'true'}),
-                active: route().current('leave_request.index', {'approved': 'true'}),
+                href: route('leave_request.index', {'approved': 'true', 'calendar': 'false'}),
+                active: route().current('leave_request.index', {'approved': 'true', 'calendar': 'false'}),
                 show: canComplete(permissions.value?.leave_request),
             },
         ]

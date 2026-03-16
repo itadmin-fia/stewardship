@@ -86,8 +86,8 @@ watch(calendar, (newVal) => {
         calendar: newVal,
         approved: route().params.approved,
         // Reset to today's month/year when switching back to calendar
-        month: dayjs().month() + 1,
-        year: dayjs().year(),
+        month: currentViewDate.value.month() + 1, // Carbon is 1-indexed, JS is 0-indexed
+        year: currentViewDate.value.year(),
     }, {
         onSuccess: () => { loading.value = false }
     });
@@ -240,6 +240,8 @@ const refreshList = () => {
         only: ['leave_requests', 'requests'],
         ...table.value.filters,
         approved: route().params.approved,
+        month: currentViewDate.value.month() + 1, // Carbon is 1-indexed, JS is 0-indexed
+        year: currentViewDate.value.year(),
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
     }, {
@@ -370,6 +372,7 @@ const holidayTooltip = (hol) => {
 
                                         <div v-if="!cell.padding" class="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 p-0.5 rounded shadow-sm z-20">
                                             <CreateButton 
+                                                tooltip="Create Leave Request"
                                                 :compact="isCompact"
                                                 :admin="$page.props.auth.user.admin" 
                                                 :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
@@ -387,6 +390,7 @@ const holidayTooltip = (hol) => {
                                     <SmartSearch :table="table" :buildDbMethod="buildSmartDB" @refresh="refreshList" v-model="table.filters.search" />
                                     <div>
                                         <CreateButton 
+                                            tooltip="Create Leave Request"
                                             :compact="isCompact"
                                             :admin="$page.props.auth.user.admin" 
                                             :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 

@@ -20,7 +20,7 @@ const props = defineProps({
     },
 	tooltip: {
         type: String,
-        default: 'Delete Record'
+        default: 'Create Record'
     },
 });
 

@@ -41,9 +41,6 @@ class LeaveRequestController extends Controller
         $month = $request->input('month', now()->month);
         $year = $request->input('year', now()->year);
 
-        session()->put('currentPage', $page);
-        session()->put('approved', $request->approved);
-
         switch($sort) {
             case 'department': $sort = 'department.name'; break;
             case 'status': $sort = 'status.name'; break;
@@ -141,10 +138,8 @@ class LeaveRequestController extends Controller
     /**
      * Show the form for creating a new leave request.
      */
-    public function create()
+    public function create(Request $request)
     {
-        $page = session('currentPage');
-        $approved = session('approved');
         $user = CacheHelper::User();
                 
         $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
@@ -162,10 +157,9 @@ class LeaveRequestController extends Controller
                 'departments' => $departments,
                 'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Awaiting Approval']),
                 'leave_types' => CacheHelper::Cache('leaveTypes'),
-                'currentPage' => $page,
                 'defaultDepts' => $defaultDepts,
-                'approved' => $approved,
                 'submit_route' => route('leave_request.store'),
+                'initial_date' => $request->query('date', Carbon::today()->format('YYYY-MM-DD')),
             ]
         ]);
     }
@@ -184,9 +178,12 @@ class LeaveRequestController extends Controller
         
         $validated['user_id'] = CacheHelper::User();
 
-        $leaveRequest = LeaveRequest::create($validated);
+        $leave_request = LeaveRequest::create($validated);
 
-        return back()->with('success', 'Leave request for ' . $leaveRequest->total_days . ' days submitted.');
+        return back()->with([
+            'success' => 'Leave request for ' . $leave_request->total_days . ' days submitted.',
+            'id' => $leave_request->id,
+        ]);
     }
 
     /**
@@ -194,8 +191,6 @@ class LeaveRequestController extends Controller
      */
     public function edit(LeaveRequest $leave_request)
     {
-        $page = session('currentPage');
-        $approved = session('approved');
         // Ensure user can't edit a request that is already approved/actioned
         $user = CacheHelper::User();
         $canEdit = $user->admin ? true : $user->role->permissions['leave_type'] > 5;
@@ -221,9 +216,7 @@ class LeaveRequestController extends Controller
                 'departments' => $departments,
                 'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Awaiting Approval']),
                 'leave_types' => CacheHelper::Cache('leaveTypes'),
-                'currentPage' => $page,
                 'defaultDepts' => $defaultDepts,
-                'approved' => $approved,
                 'submit_route' => route('leave_request.update', $leave_request->id),
             ]
         ]);
@@ -234,8 +227,6 @@ class LeaveRequestController extends Controller
      */
     public function show(LeaveRequest $leave_request)
     {
-        $page = session('currentPage');
-        $approved = session('approved');
         $leave_request->load('department:id,name', 'status:id,name', 'leave_type:id,name',        
             'user:id,first_name,last_name', 'approver:id,first_name,last_name');
 
@@ -245,8 +236,6 @@ class LeaveRequestController extends Controller
                 'form_input_groups' => LeaveRequest::formInputGroups(),
                 'leave_request' => $leave_request,
                 'statuses' => CacheHelper::CacheFind('statuses', 'name', ['Approved', 'Denied']),
-                'currentPage' => $page,
-                'approved' => $approved,
             ]
         ]);
     }
