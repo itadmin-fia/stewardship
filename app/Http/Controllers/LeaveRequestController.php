@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Department;
 use App\Models\User;
+use Illuminate\Cache\Events\CacheHit;
 
 class LeaveRequestController extends Controller
 {
@@ -331,8 +332,8 @@ class LeaveRequestController extends Controller
 
         CacheHelper::Cache('userNotifications', true);
 
-        $notification = new Notification();
-        $notification->setEmail($this->approval_notification_id, 'Approvals', 'Leave Request Approval #' . $leave_request->id . ': ' . $leave_request->leave_type->name . ' [' . $leave_request->start_date . '-' . $leave_request->end_date . ']', '', '', $leave_request->HTML(), 'mail.leave_notification', $leave_request);
+        $notification = new Notification();        
+        $notification->setEmail($this->approval_notification_id, 'Approvals', 'Leave Request Approval #' . $leave_request->id . ': ' . $leave_request->leave_type->name . ' [' . $leave_request->formatted_start_date . '-' . $leave_request->formatted_end_date . ']', '', '', $leave_request->HTML(), 'mail.leave_notification', $leave_request);
 
         MailHelper::SendNotificationToUser($dept_user, $notification);
     }

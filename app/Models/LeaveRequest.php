@@ -5,6 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\URL;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use App\Helpers\CacheHelper;
 
 class LeaveRequest extends Model
 {
@@ -28,6 +31,24 @@ class LeaveRequest extends Model
         'approved_date' => 'datetime:m/d/Y H:i',
         'total_days' => 'decimal:2',
     ];
+
+    protected function formattedStartDate(): Attribute
+    {
+        return Attribute::get(fn () => 
+            Carbon::parse($this->start_date)
+                ->timezone(CacheHelper::User()->timezone ?? 'Asia/Manila')
+                ->format('F, j Y g:i A')
+        );
+    }
+
+    protected function formattedEndDate(): Attribute
+    {
+        return Attribute::get(fn () => 
+            Carbon::parse($this->end_date)
+                ->timezone(CacheHelper::User()->timezone ?? 'Asia/Manila')
+                ->format('F, j Y g:i A')
+        );
+    }
 
     public function user(): BelongsTo
     {
@@ -109,7 +130,7 @@ class LeaveRequest extends Model
         try
         {
             $strOut = <<<EOF
-            Leave Request from {$this->user->full_name} for {$this->start_date} to {$this->end_date}.
+            Leave Request from {$this->user->full_name} for {$this->formatted_start_date} to {$this->formatted_end_date}.
 
             EOF;
         }

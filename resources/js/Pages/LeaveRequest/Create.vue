@@ -52,12 +52,14 @@ const submit = () => {
 
         form.post(props.submit_route, {
             preserveScroll: true,
+            preserveState: true,
             onSuccess: (page) => {
                 // Check if the flash/props contain the new leave request ID
             
                 const newId = page.props.flash?.id;
                 
                 if (newId && reqAttachments.value === true) {
+                    debugger;
                     requestId.value = newId;
                     status.value = "Leave request saved. Please upload required attachments to complete.";
                 } else {
