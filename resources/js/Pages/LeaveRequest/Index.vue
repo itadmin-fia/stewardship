@@ -117,9 +117,13 @@ onMounted(() => {
     // Check if an ID was passed in the URL (e.g., /leave-requests?leave_request=123)
     if (leave_id) 
     {
+        loading.value = true;
         router.get(route('leave_request.show', leave_id), {}, {
-        preserveState: true,
-        preserveScroll: true,
+            preserveState: true,
+            preserveScroll: true,
+            onFinish: (page) => {
+                loading.value = false;
+            }
         });
     }
 });
@@ -297,6 +301,13 @@ const holidayTooltip = (hol) => {
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 {{ pageLabel }}
+                <CreateButton 
+                    tooltip="Create Leave Request"
+                    :admin="$page.props.auth.user.admin" 
+                    :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
+                    :href="route('leave_request.create', { date: today })" 
+                    :dynamic="true" 
+                />
             </h2>
         </template>
 
@@ -305,7 +316,7 @@ const holidayTooltip = (hol) => {
             <div class="encapsulate">
                 <div class="py-4">
                     <div class="sm:px-6 lg:px-8">
-                        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8">
+                        <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
                             <div class="mb-4">
                                 <Checkbox v-model:checked="calendar" label="Calendar View" />
                             </div>
@@ -408,20 +419,8 @@ const holidayTooltip = (hol) => {
                                 </div>
                             </div>
 
-                            <div v-else>
-                                <div class="flex justify-between"> 
-                                    <SmartSearch :table="table" :buildDbMethod="buildSmartDB" @refresh="refreshList" v-model="table.filters.search" />
-                                    <div>
-                                        <CreateButton 
-                                            tooltip="Create Leave Request"
-                                            :compact="isCompact"
-                                            :admin="$page.props.auth.user.admin" 
-                                            :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
-                                            :href="route('leave_request.create', { date: today })" 
-                                            :dynamic="true" 
-                                        />
-                                    </div>
-                                </div>
+                            <template v-else>
+                                <SmartSearch :table="table" :buildDbMethod="buildSmartDB" @refresh="refreshList" v-model="table.filters.search" />
                                 <Table :loading="loading" :columns="table.columns.length" :items_length="props.leave_requests.data?.length || 0" :min_width="1500">
                                     <template v-slot:head>
                                         <SmartTH :table="table" @refresh="refreshList" />
@@ -430,8 +429,8 @@ const holidayTooltip = (hol) => {
                                     <tr class="border-b" v-for="leave_request in (props.leave_requests.data || props.leave_requests)" :key="leave_request.id">
                                         <td class="p-2"><Link :href="route('leave_request.show', leave_request.id)">{{ leave_request.user.full_name }}</Link></td>
                                         <td class="p-2">{{ leave_request.department?.name }}</td>
-                                        <td class="p-2">{{ formatDateTimeTZ(leave_request.start_date) }}</td>
-                                        <td class="p-2">{{ formatDateTimeTZ(leave_request.end_date) }}</td>
+                                        <td class="p-2">{{ leave_request.formatted_start_date }}</td>
+                                        <td class="p-2">{{ leave_request.formatted_end_date }}</td>
                                         <td class="p-2">{{ leave_request.total_days }}</td>
                                         <td class="p-2">{{ leave_request.reason }}</td>                     
                                         <td class="p-2">{{ leave_request.approver?.full_name }}</td>
@@ -446,7 +445,7 @@ const holidayTooltip = (hol) => {
                                     </tr>
                                 </Table>
                                 <PaginationLinks :pagination="props.leave_requests" />
-                            </div>
+                            </template>
                         </div>
                     </div>
                 </div>

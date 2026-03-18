@@ -5,6 +5,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextArea from '@/Components/TextArea.vue';
 import { formatDateTZ } from '@/helpers/dates';
+import { DocumentCheckIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
     leave_request: Object, // Replaces purchase_order_approval
@@ -71,70 +72,60 @@ onBeforeMount(() => {
 </script>
 
 <template>
-    <div class="bg-white shadow overflow-hidden sm:rounded-lg border border-gray-200">
-        <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
-            <p class="text-sm font-medium text-gray-700 uppercase tracking-wider">
-                Leave Request Approval
+    <div class="inline-flex text-primary-500">
+        <div class="px-2 flex"><DocumentCheckIcon class="h-5 w-5"/></div>
+        <h3 class="font-bold flex">Leave Approval</h3>
+    </div>
+    <div class="flex flex-col md:flex-row gap-4 py-4"> 
+        <div class="flex-1"> 
+            <h3 class="uppercase text-xs font-bold text-primary-500">Approver</h3>
+            <p>
+                {{ props.leave_request.approver.full_name }}
+            </p>
+        </div>                        
+        <div class="flex-1"> 
+            <h3 class="uppercase text-xs font-bold text-primary-500">Status</h3>
+            <p>
+                {{ props.leave_request.status.name }}
             </p>
         </div>
+        <div class="flex-1"> 
+            <h3 class="uppercase text-xs font-bold text-primary-500">Approval Date</h3>
+            <p>
+                {{ formatDateTZ(props.leave_request.approved_date) }}
+            </p>
+        </div>
+    </div>  
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-white">
-            <div>
-                <h3 class="uppercase text-xs font-bold text-gray-500">Approver</h3>
-                <p class="text-gray-900 font-medium">
-                    {{ props.leave_request.approver?.full_name ?? 'Not Assigned' }}
-                </p>
+    <form @submit.prevent="submit" v-if="canApprove && allowEdit">
+        <div class="flex flex-col md:flex-row gap-4 py-2" >    
+            <div class="flex-1">
+                <InputLabel for="comment" value="Comment" />
+                <TextArea
+                    id="comment"
+                    name="comment"
+                    type="text"
+                    rows="3"
+                    class="mt-1 block w-full"
+                    v-model="form.comment"
+                    :readonly="form.processing"
+                />  
+            </div>     
+        </div>
+        <div class="flex flex-col md:flex-row gap-4">  
+            <div class="flex-1"> 
+                <InputError class="mt-2" :message="form.errors.comment" />
             </div>
-            <div>
-                <h3 class="uppercase text-xs font-bold text-gray-500">Status</h3>
-                <p :class="[
-                    'font-bold',
-                    props.leave_request.status?.name === 'Approved' ? 'text-green-600' : 
-                    props.leave_request.status?.name === 'Denied' ? 'text-red-600' : 'text-amber-600'
-                ]">
-                    {{ props.leave_request.status?.name }}
-                </p>
+            <div class="flex justify-end">
+                <button class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                :class="{ 'opacity-25': form.processing }" :disabled="form.processing" type="submit" @click="form.status_id = approved_id"
+                >Approve</button>       
             </div>
-            <div>
-                <h3 class="uppercase text-xs font-bold text-gray-500">Approved Date</h3>
-                <p class="text-gray-900">
-                    {{ props.leave_request.approved_date ? formatDateTZ(props.leave_request.approved_date) : '' }}
-                </p>
+            <div class="flex justify-end">
+                <button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                :class="{ 'opacity-25': form.processing }" :disabled="form.processing" type="submit" @click="form.status_id = denied_id"
+                >Deny</button>       
             </div>
         </div>
-
-        <div v-if="canApprove && allowEdit" class="p-4 border-t border-gray-100 bg-slate-50">
-            <form @submit.prevent="submit">
-                <div class="flex flex-col md:flex-row gap-4 py-2" >    
-                    <div class="flex-1">
-                        <InputLabel for="comment" value="Comment" />
-                        <TextArea
-                            id="comment"
-                            name="comment"
-                            type="text"
-                            rows="3"
-                            class="mt-1 block w-full"
-                            v-model="form.comment"
-                            :readonly="form.processing"
-                        />  
-                    </div>     
-                </div>
-                <div class="flex flex-col md:flex-row gap-4">  
-                    <div class="flex-1"> 
-                        <InputError class="mt-2" :message="form.errors.comment" />
-                    </div>
-                    <div class="flex justify-end">
-                        <button class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                        :class="{ 'opacity-25': form.processing }" :disabled="form.processing" type="submit" @click="form.status_id = approved_id"
-                        >Approve</button>       
-                    </div>
-                    <div class="flex justify-end">
-                        <button class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150"
-                        :class="{ 'opacity-25': form.processing }" :disabled="form.processing" type="submit" @click="form.status_id = denied_id"
-                        >Deny</button>       
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+    </form>
 </template>

@@ -32,6 +32,11 @@ class LeaveRequest extends Model
         'total_days' => 'decimal:2',
     ];
 
+    protected $appends = [
+        'formatted_start_date',
+        'formatted_end_date'
+    ];
+
     protected function formattedStartDate(): Attribute
     {
         return Attribute::get(fn () => 

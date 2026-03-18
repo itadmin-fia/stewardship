@@ -5,6 +5,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import TextArea from '@/Components/TextArea.vue';
 import { formatDateTZ } from '@/helpers/dates';
+import { DocumentCheckIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
     purchase_order_approval: Object,
@@ -76,12 +77,11 @@ onBeforeMount(() => {
 });
 </script>
 
-<template>                
-    <div class="px-4 py-4 bg-gray-100">
-        <p>
-            Department Approval
-        </p>
-    </div>
+<template>    
+    <div class="inline-flex text-primary-500">
+        <div class="px-2 flex"><DocumentCheckIcon class="h-5 w-5"/></div>
+        <h3 class="font-bold flex">Department Approval</h3>
+    </div>            
     <div class="flex flex-col md:flex-row gap-4 py-4"> 
         <div class="flex-1"> 
             <h3 class="uppercase text-xs font-bold text-primary-500">Approver</h3>
@@ -133,12 +133,11 @@ onBeforeMount(() => {
                 >Deny</button>       
             </div>
         </div>
-    </form>                              
-    <div class="px-4 py-4 bg-gray-100">
-        <p>
-            Business Approval
-        </p>
-    </div>
+    </form>        
+    <div class="inline-flex text-primary-500">
+        <div class="px-2 flex"><DocumentCheckIcon class="h-5 w-5"/></div>
+        <h3 class="font-bold flex">Business Approval</h3>
+    </div>                         
     <div class="flex flex-col md:flex-row gap-4 py-4"> 
         <div class="flex-1"> 
             <h3 class="uppercase text-xs font-bold text-primary-500">Approver</h3>

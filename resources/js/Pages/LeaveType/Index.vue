@@ -75,6 +75,7 @@ const breadcrumbs = [
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 Leave Types
                 <CreateButton 
+                    tooltip="Create Leave Type"
                     :admin="$page.props.auth.user.admin" 
                     :permission="$page.props.auth.user.role?.permissions?.['leave_type'] ?? 0" 
                     :href="route('leave_type.create')" 
