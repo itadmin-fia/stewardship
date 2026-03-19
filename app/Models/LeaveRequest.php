@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\URL;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use App\Helpers\CacheHelper;
+use Illuminate\Cache\Events\CacheHit;
 
 class LeaveRequest extends Model
 {
@@ -132,10 +133,17 @@ class LeaveRequest extends Model
     public function HTML()
     {
         $strOut = "";
+        $mod = "";
+        switch($this->status->id)
+        {
+            case CacheHelper::$awaiting_id: $mod = 'is awaiting your review'; break;
+            case CacheHelper::$approved_id: $mod = 'has been approved by ' . $this->approver->full_name; break;
+            case CacheHelper::$denied_id: $mod = 'was denied by ' . $this->approver->full_name . '. Please review your request with them.'; break;
+        }
         try
         {
             $strOut = <<<EOF
-            Leave Request from {$this->user->full_name} for {$this->formatted_start_date} to {$this->formatted_end_date}.
+            Leave Request for {$this->user->full_name} from {$this->formatted_start_date} to {$this->formatted_end_date} {$mod}.
 
             EOF;
         }
@@ -155,6 +163,6 @@ class LeaveRequest extends Model
 
     public function button_text()
     {
-        return $this->status->name;
+        return 'View Leave Request ' . $this->status->name;
     }
 }

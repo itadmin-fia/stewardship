@@ -9,26 +9,20 @@ use Inertia\Inertia;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use App\Helpers\CacheHelper;
-use App\Helpers\DBHelper;
 use App\Helpers\MailHelper;
 use App\Models\Notification;
+use App\Models\ObjectComment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Department;
 use App\Models\User;
-use Illuminate\Cache\Events\CacheHit;
 
 class LeaveRequestController extends Controller
 {
-    public int $awaiting_id;
-    public int $approval_notification_id;
-
     public function __construct()
     {
         // Authorize using the LeaveRequestPolicy
         $this->authorizeResource(LeaveRequest::class, 'leave_request');
-        $this->awaiting_id = CacheHelper::CacheFindObj('statuses', 'name', 'Awaiting Approval')['id'];
-        $this->approval_notification_id = CacheHelper::CacheFindObj('notifications', 'name', 'Approvals')['id'];
     }
 
     /**
@@ -73,8 +67,6 @@ class LeaveRequestController extends Controller
             try { $end_date = Carbon::createFromFormat('m/d/Y', $request->search); } catch(\Exception $e){}
         }
 
-        $approved_id = CacheHelper::CacheFindObj('statuses', 'name', 'Approved')['id'] ?? null;
-
         $query = LeaveRequest::query()
             ->when($isCalendar, function($q) use ($start_date, $end_date) {
                 $q->where(function($sub) use ($start_date, $end_date) {
@@ -90,7 +82,7 @@ class LeaveRequestController extends Controller
                 $q->whereDate('start_date', '>=', $start_date)
                   ->where('end_date', '<=', $end_date);
             })
-            ->where('status_id', ($request->approved === 'true' ? '=': '<>'), $approved_id)
+            ->where('status_id', ($request->approved === 'true' ? '=': '<>'), CacheHelper::$approved_id)
             ->join('departments as department', 'leave_requests.department_id', 'department.id')
             ->join('categories as status', 'leave_requests.status_id', 'status.id')
             ->join('leave_types as ltype', 'leave_requests.leave_type_id', 'ltype.id')
@@ -194,7 +186,7 @@ class LeaveRequestController extends Controller
         $dept_user = User::where('staff_id', '=', $dept_staff_id)->first(); 
             
         $validated['approver_id'] = $dept_user->id;
-        $validated['status_id'] = $this->awaiting_id;
+        $validated['status_id'] = CacheHelper::$awaiting_id;
 
         $leave_request = LeaveRequest::create($validated);
 
@@ -263,39 +255,75 @@ class LeaveRequestController extends Controller
     /**
      * Update the specified leave request in storage.
      */
-    public function update(Request $request, LeaveRequest $leaveRequest)
-    {
-        $user = CacheHelper::User();
-        $canEdit = $user->admin ? true : $user->role->permissions['leave_type'] > 5;
-        if ($leaveRequest->date_approved && !$canEdit) {
+public function update(Request $request, LeaveRequest $leave_request)
+{
+    $user = CacheHelper::User();
+    $canEdit = $user->admin ? true : ($user->role->permissions['leave_type'] ?? 0) > 5;
+
+    // Check if this is a Status Update (Approval/Denial via Comment)
+    if ($request->has('comment')) {
+        
+        $request->validate([
+            'id' => 'required|int',   
+            'comment' => 'required|string|max:255',            
+            'status_id' => 'required|int',       
+        ]);
+
+        // 1. Validate that the current user is the one assigned to approve this
+        if ($leave_request->approver_id !== $user->id && !$user->admin) {
+            return back()->with('error', 'You are not authorized to approve or deny this specific request.');
+        }
+
+        // 2. Perform the status update
+        $leave_request->approver_id = $user->id;
+        $leave_request->status_id = $request->status_id;
+        $leave_request->approved_date = now(); // Mark the action time
+        $leave_request->save();
+
+        ObjectComment::create([            
+                'object_type' => 'leave_request',
+                'object_id' => $leave_request->id,
+                'user_id' => $user->id,
+                'comment' => $request->comment,
+            ]);
+
+        $created_user = User::where('id', '=', $leave_request->user_id)->first();
+        $this->send_notification($leave_request, $created_user, 'mail.approval_notification', $leave_request->status->name);
+
+        return back()->with('success', 'Leave request status updated.');
+    } 
+    else {
+        // This is a standard edit of the request details
+        if ($leave_request->date_approved && !$canEdit) {
             return back()->with('error', 'Actioned leave requests cannot be modified.');
         }
 
-        $validated = $this->validateRequest($request, $leaveRequest->id);
+        $validated = $this->validateRequest($request, $leave_request->id);
 
         $validated['total_days'] = $this->calculateTotalDays(
             Carbon::parse($request->start_date),
             Carbon::parse($request->end_date)
         );
 
-        $leaveRequest->update($validated);
+        $leave_request->update($validated);
 
         return back()->with('success', 'Leave request updated successfully.');
     }
+}
 
     /**
      * Remove the specified leave request from storage (Permanent Delete).
      */
-    public function destroy(LeaveRequest $leaveRequest)
+    public function destroy(LeaveRequest $leave_request)
     {
         // Logic check: only allow deletion of pending requests or by admins
         $user = CacheHelper::User();
         $canEdit = $user->admin ? true : $user->role->permissions['leave_type'] > 5;
-        if ($leaveRequest->date_approved && !$canEdit) {
+        if ($leave_request->date_approved && !$canEdit) {
             return back()->with('error', 'You cannot delete a request that has already been processed.');
         }
 
-        $leaveRequest->delete();
+        $leave_request->delete();
 
         return back()->with('success', 'Leave request permanently removed.');
     }
@@ -328,14 +356,11 @@ class LeaveRequestController extends Controller
         $sql = 'insert into user_notifications (user_id, notification_id) select u.id, a.id FROM users u JOIN notifications a ON a.id = ? AND u.id IN (?,?)  
             WHERE NOT EXISTS(SELECT 1 FROM user_notifications u2 WHERE u2.user_id = u.id AND u2.notification_id = a.id)';        
 
-        DB::insert($sql, [$this->approval_notification_id, $dept_user->id, $create_user->id]);
+        DB::insert($sql, [CacheHelper::$approval_notification_id, $dept_user->id, $create_user->id]);
 
         CacheHelper::Cache('userNotifications', true);
 
-        $notification = new Notification();        
-        $notification->setEmail($this->approval_notification_id, 'Approvals', 'Leave Request Approval #' . $leave_request->id . ': ' . $leave_request->leave_type->name . ' [' . $leave_request->formatted_start_date . '-' . $leave_request->formatted_end_date . ']', '', '', $leave_request->HTML(), 'mail.leave_notification', $leave_request);
-
-        MailHelper::SendNotificationToUser($dept_user, $notification);
+        $this->send_notification($leave_request, $dept_user);
     }
 
     /**
@@ -370,5 +395,14 @@ class LeaveRequestController extends Controller
         }
 
         return round($totalDays, 2);
+    }
+
+    private function send_notification(LeaveRequest $leave_request, User $user, String $markDown = 'mail.approval_notification', String $status = 'Approval')
+    {
+        $notification = new Notification();
+        
+        $notification->setEmail(CacheHelper::$approval_notification_id, 'Approvals', 'Leave Request ' . $status . ' #' . $leave_request->id . ': ' . $leave_request->leave_type->name . ' [' . $leave_request->formatted_start_date . '-' . $leave_request->formatted_end_date . ']', '', '', $leave_request->HTML(), $markDown, $leave_request);
+
+        MailHelper::SendNotificationToUser($user, $notification);
     }
 }

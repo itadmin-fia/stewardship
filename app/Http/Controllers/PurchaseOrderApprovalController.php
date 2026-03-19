@@ -58,7 +58,7 @@ class PurchaseOrderApprovalController extends Controller
                 //echo $e;
             }      
         }  
-        $complete_id = CacheHelper::CacheFindObj('statuses', 'name', 'Complete')['id'];
+        $complete_id = CacheHelper::$complete_id;
         
         $purchase_order_approvals = PurchaseOrderApproval::where('purchase_order_approvals.approved', '=', ($request->approved === 'true' ? 1 : 0))
             ->join('purchase_orders', 'purchase_order_approvals.purchase_order_id', 'purchase_orders.id')
@@ -134,8 +134,6 @@ class PurchaseOrderApprovalController extends Controller
             'status_id' => 'required|int',       
         ]);
         $now = Carbon::now();
-        $approved_id = CacheHelper::CacheFindObj('statuses', 'name', 'Approved')['id'];
-        $denied_id = CacheHelper::CacheFindObj('statuses', 'name', 'Denied')['id'];
         $updDept = $request->update_type === 0;
         $user = Auth::user();
        
@@ -144,7 +142,7 @@ class PurchaseOrderApprovalController extends Controller
             $purchase_order_approval->update([            
                 'department_user_id' => $user->id,
                 'department_status_id' => $request->status_id,
-                'date_department_approved' => ($request->status_id === $approved_id ? $now : null),
+                'date_department_approved' => ($request->status_id === CacheHelper::$approved_id ? $now : null),
             ]);
             ObjectComment::create([            
                 'object_type' => 'purchase_order',
@@ -153,7 +151,7 @@ class PurchaseOrderApprovalController extends Controller
                 'comment' => $request->comment,
             ]);
 
-            if($request->status_id == $approved_id)
+            if($request->status_id == CacheHelper::$approved_id)
             {
                 $busi_user = User::where('email', '=', 'business.mgr@fia.edu.ph')->first();
                 if($busi_user->id === $user->id)
@@ -161,8 +159,8 @@ class PurchaseOrderApprovalController extends Controller
                     $purchase_order_approval->update([         
                         'business_user_id' => $user->id,   
                         'business_status_id' => $request->status_id,
-                        'date_business_approved' => ($request->status_id === $approved_id ? $now : null),
-                        'approved' => ($request->status_id === $approved_id ? true : false)
+                        'date_business_approved' => ($request->status_id === CacheHelper::$approved_id ? $now : null),
+                        'approved' => ($request->status_id === CacheHelper::$approved_id ? true : false)
                     ]);
                     ObjectComment::create([            
                         'object_type' => 'purchase_order',
@@ -170,7 +168,7 @@ class PurchaseOrderApprovalController extends Controller
                         'user_id' => $user->id,
                         'comment' => $request->comment,
                     ]);
-                    $this->set_order_status($purchase_order_approval, $approved_id);
+                    $this->set_order_status($purchase_order_approval, CacheHelper::$approved_id);
                     $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
                     $this->send_notification($purchase_order_approval, $order_user, 'mail.purchase_order_notification', 'is now Approved and ready to be ordered.', 'Approved');
                 }
@@ -181,7 +179,7 @@ class PurchaseOrderApprovalController extends Controller
             }
             else
             {
-                $this->set_order_status($purchase_order_approval, $denied_id);
+                $this->set_order_status($purchase_order_approval, CacheHelper::$denied_id);
 
                 $created_user = User::where('id', '=', $purchase_order_approval->purchase_order->user_id)->first();
                 $this->send_notification($purchase_order_approval, $created_user, 'mail.purchase_order_notification', 'has been denied. Please review the comments and revise as needed.', 'Denied');
@@ -192,8 +190,8 @@ class PurchaseOrderApprovalController extends Controller
             $purchase_order_approval->update([         
                 'business_user_id' => $user->id,   
                 'business_status_id' => $request->status_id,
-                'date_business_approved' => ($request->status_id === $approved_id ? $now : null),
-                'approved' => ($request->status_id === $approved_id ? true : false)
+                'date_business_approved' => ($request->status_id === CacheHelper::$approved_id ? $now : null),
+                'approved' => ($request->status_id === CacheHelper::$approved_id ? true : false)
             ]);
             ObjectComment::create([            
                 'object_type' => 'purchase_order',
@@ -202,16 +200,16 @@ class PurchaseOrderApprovalController extends Controller
                 'comment' => $request->comment,
             ]);
 
-            if($request->status_id == $approved_id)
+            if($request->status_id == CacheHelper::$approved_id)
             {
-                $this->set_order_status($purchase_order_approval, $approved_id);
+                $this->set_order_status($purchase_order_approval, CacheHelper::$approved_id);
 
                 $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
                 $this->send_notification($purchase_order_approval, $order_user, 'mail.purchase_order_notification', 'is now Approved and ready to be ordered.', 'Approved');
             }
             else
             {
-                $this->set_order_status($purchase_order_approval, $denied_id);
+                $this->set_order_status($purchase_order_approval, CacheHelper::$denied_id);
 
                 $created_user = User::where('id', '=', $purchase_order_approval->purchase_order->user_id)->first();
                 $this->send_notification($purchase_order_approval, $created_user, 'mail.purchase_order_notification', 'has been denied. Please review the comments and revise as needed.', 'Denied');

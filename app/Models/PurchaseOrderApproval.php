@@ -77,7 +77,7 @@ class PurchaseOrderApproval extends Model
 
     public function button_text()
     {
-        return $this->purchase_order->status->name;
+        return 'View Purchase Order ' . $this->purchase_order->status->name;
     }
 
     protected $fillable = [
