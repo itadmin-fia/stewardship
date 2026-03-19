@@ -70,7 +70,7 @@ class PurchaseOrderController extends Controller
                 //echo $e;
             }        
         }
-        $complete_id = CacheHelper::$complete_id;
+        $complete_id = CacheHelper::complete_id();
         $approved = ($request->approved === 'true' || $request->complete === 'true');
         session()->put('approved', $request->approved);
         session()->put('complete', $request->complete);
@@ -326,7 +326,7 @@ class PurchaseOrderController extends Controller
 
         $create_user = User::where('id', '=', $purchase_order->user_id)->first();
         $notification = new Notification();
-        $notification->setEmail(CacheHelper::$approval_notification_id, 'Approvals', 'Purchase Order #' . $purchase_order->id . ': ' . $purchase_order->description . ' Delivered!', '', '', $purchase_order->HTML(), 'mail.purchase_order_notification', $purchase_order);
+        $notification->setEmail(CacheHelper::approval_notification_id(), 'Approvals', 'Purchase Order #' . $purchase_order->id . ': ' . $purchase_order->description . ' Delivered!', '', '', $purchase_order->HTML(), 'mail.purchase_order_notification', $purchase_order);
 
         MailHelper::SendNotificationToUser($create_user, $notification);
 
@@ -352,7 +352,7 @@ class PurchaseOrderController extends Controller
 
     private function complete_purchase_order(Request $request, PurchaseOrder $purchase_order)
     {
-        $complete_id = CacheHelper::$complete_id;
+        $complete_id = CacheHelper::complete_id();
 
         //Create Bill in Xero
         $invoice = $purchase_order->to_xero_invoice();
@@ -434,8 +434,8 @@ class PurchaseOrderController extends Controller
         }
 
         $override_status_id = $this->should_reset_approval($request, $purchase_order);
-        if($request->status_id === CacheHelper::$awaiting_id)
-            $override_status_id = CacheHelper::$awaiting_id;
+        if($request->status_id === CacheHelper::awaiting_id())
+            $override_status_id = CacheHelper::awaiting_id();
 
         if($purchase_order === null)
         {
@@ -537,7 +537,7 @@ class PurchaseOrderController extends Controller
 
     private function should_reset_approval(Request $request, ?PurchaseOrder $purchase_order)
     {
-        $pass_id = $request->status_id === CacheHelper::$draft_id ? CacheHelper::$draft_id : CacheHelper::$awaiting_id;
+        $pass_id = $request->status_id === CacheHelper::draft_id() ? CacheHelper::draft_id() : CacheHelper::awaiting_id();
         if($purchase_order === null) //New Purchase Order, Reapprove
         {
             return $pass_id;
@@ -581,7 +581,7 @@ class PurchaseOrderController extends Controller
      */
     private function create_approval(PurchaseOrder $purchase_order)
     {      
-        if($purchase_order->status_id === CacheHelper::$awaiting_id)
+        if($purchase_order->status_id === CacheHelper::awaiting_id())
         {
             //Create Approval
             $upd = PurchaseOrderApproval::where('purchase_order_id', '=', $purchase_order->id)->first();            
@@ -597,10 +597,10 @@ class PurchaseOrderController extends Controller
                     'department_id' => $purchase_order->department_id,
                     'purchase_order_id' => $purchase_order->id,
                     'department_user_id' => $dept_user->id,
-                    'department_status_id' => CacheHelper::$awaiting_id,
+                    'department_status_id' => CacheHelper::awaiting_id(),
                     'date_department_approved' => null,
                     'business_user_id' => $busi_user->id,
-                    'business_status_id' => CacheHelper::$awaiting_id,
+                    'business_status_id' => CacheHelper::awaiting_id(),
                     'date_business_approved' => null,
                     'approved' => false
                 ]);
@@ -611,10 +611,10 @@ class PurchaseOrderController extends Controller
                     'department_id' => $purchase_order->department_id,
                     'purchase_order_id' => $purchase_order->id,
                     'department_user_id' => $dept_user->id,
-                    'department_status_id' => CacheHelper::$awaiting_id,
+                    'department_status_id' => CacheHelper::awaiting_id(),
                     'date_department_approved' => null,
                     'business_user_id' => $busi_user->id,
-                    'business_status_id' => CacheHelper::$awaiting_id,
+                    'business_status_id' => CacheHelper::awaiting_id(),
                     'date_business_approved' => null,
                     'approved' => false
                 ]);
@@ -623,26 +623,26 @@ class PurchaseOrderController extends Controller
             $sql = 'insert into user_notifications (user_id, notification_id) select u.id, a.id FROM users u JOIN notifications a ON a.id = ? AND u.id IN (?,?,?,?)  
                 WHERE NOT EXISTS(SELECT 1 FROM user_notifications u2 WHERE u2.user_id = u.id AND u2.notification_id = a.id)';            
 
-            DB::insert($sql, [CacheHelper::$approval_notification_id, $dept_user->id, $busi_user->id, $order_user->id, $create_user->id]);
+            DB::insert($sql, [CacheHelper::approval_notification_id(), $dept_user->id, $busi_user->id, $order_user->id, $create_user->id]);
 
             CacheHelper::Cache('userNotifications', true);
 
             $notification = new Notification();
             $upd->purchase_order = $purchase_order;
-            $notification->setEmail(CacheHelper::$approval_notification_id, 'Approvals', 'Purchase Order Approval #' . $upd->purchase_order->id . ': ' . $upd->purchase_order->description, '', '', $upd->HTML(), 'mail.approval_notification', $upd);
+            $notification->setEmail(CacheHelper::approval_notification_id(), 'Approvals', 'Purchase Order Approval #' . $upd->purchase_order->id . ': ' . $upd->purchase_order->description, '', '', $upd->HTML(), 'mail.approval_notification', $upd);
 
             MailHelper::SendNotificationToUser($dept_user, $notification);
 
             return $upd;
         }
-        if($purchase_order->status_id === CacheHelper::$draft_id)
+        if($purchase_order->status_id === CacheHelper::draft_id())
         {
             $order_user = User::where('email', '=', 'office.assistant@fia.edu.ph')->first();
             $create_user = User::where('id', '=', $purchase_order->user_id)->first();
             if($create_user->id !== $order_user->id)
             {
                 $notification = new Notification();
-                $notification->setEmail(CacheHelper::$approval_notification_id, 'Approvals', 'Purchase Order Draft #' . $purchase_order->id . ': ' . $purchase_order->description . ' Review', '', '', $purchase_order->HTML('is awaiting draft review.'), 'mail.purchase_order_notification', $purchase_order);
+                $notification->setEmail(CacheHelper::approval_notification_id(), 'Approvals', 'Purchase Order Draft #' . $purchase_order->id . ': ' . $purchase_order->description . ' Review', '', '', $purchase_order->HTML('is awaiting draft review.'), 'mail.purchase_order_notification', $purchase_order);
 
                 MailHelper::SendNotificationToUser($order_user, $notification);
             }

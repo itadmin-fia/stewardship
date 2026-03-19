@@ -439,7 +439,7 @@ const holidayTooltip = (hol) => {
                                         <td class="p-2 text-right">
                                             <div class="flex gap-2 justify-end">
                                                 <EditButton tooltip="Edit Leave Request" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" :block="false" :href="route('leave_request.edit', leave_request.id)" />
-                                                <DeleteButton tooltip="Delete Leave Request" :heading="`Delete ${leave_request.leave_type.name} Leave?`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" :block="false" :href="route('leave_request.destroy', leave_request.id)" />
+                                                <DeleteButton tooltip="Delete Leave Request" :heading="`Delete ${leave_request.leave_type.name}?`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" :block="false" :href="route('leave_request.destroy', leave_request.id)" />
                                             </div>
                                         </td>
                                     </tr>

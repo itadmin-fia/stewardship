@@ -136,9 +136,9 @@ class LeaveRequest extends Model
         $mod = "";
         switch($this->status->id)
         {
-            case CacheHelper::$awaiting_id: $mod = 'is awaiting your review'; break;
-            case CacheHelper::$approved_id: $mod = 'has been approved by ' . $this->approver->full_name; break;
-            case CacheHelper::$denied_id: $mod = 'was denied by ' . $this->approver->full_name . '. Please review your request with them.'; break;
+            case CacheHelper::awaiting_id(): $mod = 'is awaiting your review'; break;
+            case CacheHelper::approved_id(): $mod = 'has been approved by ' . $this->approver->full_name; break;
+            case CacheHelper::denied_id(): $mod = 'was denied by ' . $this->approver->full_name . '. Please review your request with them.'; break;
         }
         try
         {

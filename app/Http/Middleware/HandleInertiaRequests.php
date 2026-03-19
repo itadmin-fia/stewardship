@@ -31,13 +31,6 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        // Check if the static property is unset/null
-        if (!CacheHelper::$initialized) {        
-            CacheHelper::Cache('notifications');    
-            CacheHelper::Cache('status');
-            CacheHelper::$initialized = true;
-        }
-
         return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $request->user()?->load('role'),

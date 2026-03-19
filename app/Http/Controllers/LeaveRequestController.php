@@ -82,7 +82,7 @@ class LeaveRequestController extends Controller
                 $q->whereDate('start_date', '>=', $start_date)
                   ->where('end_date', '<=', $end_date);
             })
-            ->where('status_id', ($request->approved === 'true' ? '=': '<>'), CacheHelper::$approved_id)
+            ->when($request->has('approved'), fn($q) => $q->where('status_id', ($request->approved === 'true' ? '=': '<>'), CacheHelper::approved_id()))
             ->join('departments as department', 'leave_requests.department_id', 'department.id')
             ->join('categories as status', 'leave_requests.status_id', 'status.id')
             ->join('leave_types as ltype', 'leave_requests.leave_type_id', 'ltype.id')
@@ -186,7 +186,7 @@ class LeaveRequestController extends Controller
         $dept_user = User::where('staff_id', '=', $dept_staff_id)->first(); 
             
         $validated['approver_id'] = $dept_user->id;
-        $validated['status_id'] = CacheHelper::$awaiting_id;
+        $validated['status_id'] = CacheHelper::awaiting_id();
 
         $leave_request = LeaveRequest::create($validated);
 
@@ -277,7 +277,7 @@ public function update(Request $request, LeaveRequest $leave_request)
         // 2. Perform the status update
         $leave_request->approver_id = $user->id;
         $leave_request->status_id = $request->status_id;
-        $leave_request->approved_date = now(); // Mark the action time
+        $leave_request->approved_date = ($request->status_id === CacheHelper::approved_id() ? now() : null); // Mark the action time
         $leave_request->save();
 
         ObjectComment::create([            
@@ -356,7 +356,7 @@ public function update(Request $request, LeaveRequest $leave_request)
         $sql = 'insert into user_notifications (user_id, notification_id) select u.id, a.id FROM users u JOIN notifications a ON a.id = ? AND u.id IN (?,?)  
             WHERE NOT EXISTS(SELECT 1 FROM user_notifications u2 WHERE u2.user_id = u.id AND u2.notification_id = a.id)';        
 
-        DB::insert($sql, [CacheHelper::$approval_notification_id, $dept_user->id, $create_user->id]);
+        DB::insert($sql, [CacheHelper::approval_notification_id(), $dept_user->id, $create_user->id]);
 
         CacheHelper::Cache('userNotifications', true);
 
@@ -401,7 +401,7 @@ public function update(Request $request, LeaveRequest $leave_request)
     {
         $notification = new Notification();
         
-        $notification->setEmail(CacheHelper::$approval_notification_id, 'Approvals', 'Leave Request ' . $status . ' #' . $leave_request->id . ': ' . $leave_request->leave_type->name . ' [' . $leave_request->formatted_start_date . '-' . $leave_request->formatted_end_date . ']', '', '', $leave_request->HTML(), $markDown, $leave_request);
+        $notification->setEmail(CacheHelper::approval_notification_id(), 'Approvals', 'Leave Request ' . $status . ' #' . $leave_request->id . ': ' . $leave_request->leave_type->name . ' [' . $leave_request->formatted_start_date . '-' . $leave_request->formatted_end_date . ']', '', '', $leave_request->HTML(), $markDown, $leave_request);
 
         MailHelper::SendNotificationToUser($user, $notification);
     }

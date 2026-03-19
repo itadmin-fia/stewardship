@@ -181,7 +181,7 @@ class XeroAccountController extends Controller
         }
 
         //Find incomplete Details & Group By xero_account_id
-        $complete_id = CacheHelper::$complete_id;
+        $complete_id = CacheHelper::complete_id();
         $details = PurchaseOrderDetail::join('purchase_orders as po', 'purchase_order_details.purchase_order_id', 'po.id')
         ->where('po.status_id', '!=', $complete_id)
         ->whereIn('xero_account_id', $xero_account_ids)

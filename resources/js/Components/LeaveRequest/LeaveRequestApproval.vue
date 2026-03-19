@@ -55,6 +55,8 @@ const submit = () => {
     }
 
     form.put(route('leave_request.update', form.id), {
+        preserveScroll: true,
+        preserveState: true,
         onSuccess: () => {
             status.value = `Leave Request ${updStatus.name} successfully.`;
             setTimeout(() => status.value = '', 3000);
