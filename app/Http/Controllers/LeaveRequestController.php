@@ -309,8 +309,11 @@ class LeaveRequestController extends Controller
 
             $validated['status_id'] = $this->should_reset_approval($validated, $leave_request);
 
-            if($leave_request->status_id <> $validated['status_id'])                
+            if($leave_request->status_id <> $validated['status_id'])
+            {                
                 $this->set_approval($leave_request);
+                $validated['approved_date'] = null;
+            }
 
             $leave_request->update($validated);
 
