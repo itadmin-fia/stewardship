@@ -10,6 +10,8 @@ import Footer from './Partials/Footer.vue';
 import Toast from '@/Components/Toast.vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
 import { PhoneIcon, AtSymbolIcon } from '@heroicons/vue/24/outline'
+import Loader from '@/Components/Loader.vue';
+import ModalListener from '@/Components/ModalListener.vue';
 
 const showingNavigationDropdown = ref(false);
 
@@ -237,9 +239,10 @@ const canView = (permission) => {
                     </div>
                 </div>
             </main>
-
             <Toast :success="$page.props.flash.success" :error="$page.props.flash.error" :status="$page.props.flash.status" />
         </div>
         <Footer :version="version"></Footer>
     </div>
+    <ModalListener />
+    <Loader />
 </template>

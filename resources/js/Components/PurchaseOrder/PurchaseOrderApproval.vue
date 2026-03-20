@@ -188,5 +188,11 @@ onBeforeMount(() => {
                 >Deny</button>       
             </div>
         </div>
-    </form>        
+    </form>   
+    <div v-if="status" class="font-medium text-sm text-red-600">
+        {{ status }}
+        <ul class="list-disc list-inside" v-if="errors && Object.keys(errors)">
+            <li v-for="error in Object.entries(errors).filter(error => error)"><a :href="`#${error[0]}`">{{ error[1] }}</a></li>
+        </ul>
+    </div>     
 </template>

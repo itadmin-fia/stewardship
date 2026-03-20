@@ -43,6 +43,17 @@ width: 100px;
 min-width: 100px;
 }
 
+/* Prevents the 'jumping' layout when scrollbar is hidden */
+body.overflow-hidden {
+    overflow: hidden;
+    padding-right: var(--scrollbar-width, 0px); /* Optional: advanced fix */
+}
+
+/* A simpler CSS-only trick to keep the layout stable */
+html {
+    scrollbar-gutter: stable;
+}
+
 .container {
     position: relative;
 }

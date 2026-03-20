@@ -19,6 +19,7 @@ import Table from '@/Components/Table.vue';
 import { formatDateTimeTZ } from '@/helpers/dates';
 import SmartTH from '@/Components/SmartTH.vue';
 import SmartSearch from '@/Components/SmartSearch.vue';
+import ViewButton from '@/Components/ViewButton.vue';
 
 // Initialize Dayjs Plugins
 dayjs.extend(isBetween);
@@ -117,6 +118,15 @@ onMounted(() => {
     // Check if an ID was passed in the URL (e.g., /leave-requests?leave_request=123)
     if (leave_id) 
     {
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.delete('leave_request');
+            
+        // Replace the current browser history state without a page reload
+        const newRelativePathQuery = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
+        
+        // This changes the URL in the address bar so the 'sticky' ID is gone
+        window.history.replaceState({}, '', newRelativePathQuery);
+
         loading.value = true;
         router.get(route('leave_request.show', leave_id), {}, {
             preserveState: true,
@@ -313,144 +323,140 @@ const holidayTooltip = (hol) => {
 
         <div>
             <Breadcrumbs :breadcrumbs="breadcrumbs" />
-            <div class="encapsulate">
-                <div class="py-4">
-                    <div class="sm:px-6 lg:px-8">
-                        <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
-                            <div class="mb-4">
-                                <Checkbox v-model:checked="calendar" label="Calendar View" />
-                            </div>
-
-                            <div class="overflow-x-auto" v-if="calendar">                            
-                                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-                                    <h2 class="text-2xl font-bold text-gray-800 hidden lg:block">
-                                        {{ currentViewDate.format('MMMM YYYY') }}
-                                    </h2> 
-                                    <div class="flex gap-2">
-                                        <select :value="currentViewDate.month()" @change="jumpToDate('month', $event.target.value)" class="border-gray-300 rounded-md text-sm">
-                                            <option v-for="(month, index) in months" :key="month" :value="index">{{ month }}</option>
-                                        </select>
-                                        <select :value="currentViewDate.year()" @change="jumpToDate('year', $event.target.value)" class="border-gray-300 rounded-md text-sm">
-                                            <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
-                                        </select>
-                                    </div>
-                                    <div class="flex gap-2">
-                                        <button @click="navigate('prev')" class="p-2 border rounded hover:bg-gray-50"><ChevronLeftIcon class="h-4 w-4"/></button>
-                                        <button @click="goToDate(dayjs())" class="px-4 py-2 border rounded hover:bg-gray-50 bg-gray-50 text-sm">Today</button>
-                                        <button @click="navigate('next')" class="p-2 border rounded hover:bg-gray-50"><ChevronRightIcon class="h-4 w-4"/></button>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-7 border-l border-t border-gray-200 min-h-[600px] relative">
-                                    <div v-for="day in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']" :key="day" 
-                                        class="p-2 border-r border-b bg-gray-50 text-center text-xs font-bold uppercase text-gray-500">
-                                        {{ day }}
-                                    </div>
-                                    
-                                    <div v-for="(cell, idx) in daysInMonth" :key="idx" 
-                                    	:aria-label="cell.holiday ? holidayTooltip(cell.holiday) : ''"
-	                                    :title="cell.holiday ? holidayTooltip(cell.holiday) : ''"
-                                        :class="[
-                                            'p-2 border-r border-b relative transition-all group min-h-[100px]',
-                                            cell.padding ? 'bg-gray-50/50' : '',
-                                            cell.holiday ? 
-                                                cell.holiday.is_non_working ? 'bg-red-50/60 hover:bg-red-50' : 
-                                                cell.holiday.is_working ? 'bg-yellow-50/60 hover:bg-yellow-50' :                                                 
-                                                'bg-blue-50/60 hover:bg-blue-50' : 
-                                                'bg-white hover:bg-slate-50',
-                                            cell.isToday ? 'ring-2 ring-inset ring-blue-500 z-10' : ''
-                                        ]">
-                                        
-                                        <div class="flex justify-between items-start mb-1 min-h-[1.5rem]">
-                                            <span v-if="!cell.padding" :class="[
-                                                'text-sm', 
-                                                cell.holiday 
-                                                    ? ['font-bold', cell.holiday.is_non_working ? 'text-red-600' : cell.holiday.is_working ? 'text-yellow-600' : 'text-blue-600'] 
-                                                    : 'text-gray-500'
-                                            ]">
-                                                {{ cell.day }}
-                                            </span>
-
-                                            <div v-if="cell.holiday" class="flex flex-col items-end text-right overflow-hidden ml-2">
-                                                <span :class="[
-                                                    'text-[10px] sm:text-xs leading-tight font-medium truncate w-full',
-                                                    cell.holiday.is_non_working ? 'text-red-800' : cell.holiday.is_working ? 'text-yellow-800' : 'text-blue-800'
-                                                ]">
-                                                    {{ cell.holiday.name }}
-                                                    <div class="block">
-                                                        <span v-if="cell.holiday.is_recurring" class="inline-flex italic text-[9px] opacity-70 pl-2">Annual</span>
-                                                        <span v-if="cell.holiday.is_non_working" class="inline-flex italic text-[9px] opacity-70 pl-2">Special Non-Working</span>
-                                                        <span v-if="cell.holiday.is_working" class="inline-flex italic text-[9px] opacity-70 pl-2">Special Working</span>
-                                                    </div>
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <div class="flex flex-col gap-1 flex-grow">
-                                            <Link v-for="leave in cell.leave_requests" 
-                                                :key="leave.id"
-                                                :href="route('leave_request.show', leave.id)"
-                                                :title="`${leave.user.full_name}: ${leave.reason}`"
-                                                :class="[
-                                                    'block text-[10px] py-0.5 px-1 truncate transition-all border-y z-0',
-                                                    'bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200',
-                                                    leave.isStart ? 'rounded-l ml-1 border-l' : '-ml-1',
-                                                    leave.isEnd ? 'rounded-r mr-1 border-r' : '-mr-1'
-                                                ]">
-                                                <span v-if="leave.showLabel" class="whitespace-nowrap">
-                                                    <strong>{{ leave.user.full_name }}</strong> <span class="opacity-75">{{ leave.reason }}</span>
-                                                </span>
-                                                &nbsp;
-                                            </Link>
-                                        </div>
-
-                                        <div v-if="!cell.padding" class="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 p-0.5 rounded shadow-sm z-20">
-                                            <CreateButton 
-                                                tooltip="Create Leave Request"
-                                                :compact="isCompact"
-                                                :admin="$page.props.auth.user.admin" 
-                                                :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
-                                                :block="cell.isPast" 
-                                                :href="route('leave_request.create', { date: cell.date })" 
-                                                :dynamic="true" 
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <template v-else>
-                                <SmartSearch :table="table" :buildDbMethod="buildSmartDB" @refresh="refreshList" v-model="table.filters.search" />
-                                <Table :loading="loading" :columns="table.columns.length" :items_length="props.leave_requests.data?.length || 0" :min_width="1500">
-                                    <template v-slot:head>
-                                        <SmartTH :table="table" @refresh="refreshList" />
-                                    </template>
-
-                                    <tr class="border-b" v-for="leave_request in (props.leave_requests.data || props.leave_requests)" :key="leave_request.id">
-                                        <td class="p-2"><Link :href="route('leave_request.show', leave_request.id)">{{ leave_request.user.full_name }}</Link></td>
-                                        <td class="p-2">{{ leave_request.department?.name }}</td>
-                                        <td class="p-2">{{ leave_request.formatted_start_date }}</td>
-                                        <td class="p-2">{{ leave_request.formatted_end_date }}</td>
-                                        <td class="p-2">{{ leave_request.total_days }}</td>
-                                        <td class="p-2">{{ leave_request.reason }}</td>                     
-                                        <td class="p-2">{{ leave_request.approver?.full_name }}</td>
-                                        <td class="p-2">{{ formatDateTimeTZ(leave_request.approved_date) }}</td>
-                                        <td class="p-2">{{ leave_request.status?.name }}</td>
-                                        <td class="p-2 text-right">
-                                            <div class="flex gap-2 justify-end">
-                                                <EditButton tooltip="Edit Leave Request" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" :block="false" :href="route('leave_request.edit', leave_request.id)" />
-                                                <DeleteButton tooltip="Delete Leave Request" :heading="`Delete ${leave_request.leave_type.name}?`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" :block="false" :href="route('leave_request.destroy', leave_request.id)" />
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </Table>
-                                <PaginationLinks :pagination="props.leave_requests" />
-                            </template>
+            <div class="py-4">
+                <div class="sm:px-6 lg:px-8">
+                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8 grid">
+                        <div class="mb-4">
+                            <Checkbox v-model:checked="calendar" label="Calendar View" />
                         </div>
+
+                        <div class="overflow-x-auto" v-if="calendar">                            
+                            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                                <h2 class="text-2xl font-bold text-gray-800 hidden lg:block">
+                                    {{ currentViewDate.format('MMMM YYYY') }}
+                                </h2> 
+                                <div class="flex gap-2">
+                                    <select :value="currentViewDate.month()" @change="jumpToDate('month', $event.target.value)" class="border-gray-300 rounded-md text-sm">
+                                        <option v-for="(month, index) in months" :key="month" :value="index">{{ month }}</option>
+                                    </select>
+                                    <select :value="currentViewDate.year()" @change="jumpToDate('year', $event.target.value)" class="border-gray-300 rounded-md text-sm">
+                                        <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
+                                    </select>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button @click="navigate('prev')" class="p-2 border rounded hover:bg-gray-50"><ChevronLeftIcon class="h-4 w-4"/></button>
+                                    <button @click="goToDate(dayjs())" class="px-4 py-2 border rounded hover:bg-gray-50 bg-gray-50 text-sm">Today</button>
+                                    <button @click="navigate('next')" class="p-2 border rounded hover:bg-gray-50"><ChevronRightIcon class="h-4 w-4"/></button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-7 border-l border-t border-gray-200 min-h-[600px] relative">
+                                <div v-for="day in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']" :key="day" 
+                                    class="p-2 border-r border-b bg-gray-50 text-center text-xs font-bold uppercase text-gray-500">
+                                    {{ day }}
+                                </div>
+                                
+                                <div v-for="(cell, idx) in daysInMonth" :key="idx" 
+                                    :aria-label="cell.holiday ? holidayTooltip(cell.holiday) : ''"
+                                    :title="cell.holiday ? holidayTooltip(cell.holiday) : ''"
+                                    :class="[
+                                        'p-2 border-r border-b relative transition-all group min-h-[100px]',
+                                        cell.padding ? 'bg-gray-50/50' : '',
+                                        cell.holiday ? 
+                                            cell.holiday.is_non_working ? 'bg-red-50/60 hover:bg-red-50' : 
+                                            cell.holiday.is_working ? 'bg-yellow-50/60 hover:bg-yellow-50' :                                                 
+                                            'bg-blue-50/60 hover:bg-blue-50' : 
+                                            'bg-white hover:bg-slate-50',
+                                        cell.isToday ? 'ring-2 ring-inset ring-blue-500 z-10' : ''
+                                    ]">
+                                    
+                                    <div class="flex justify-between items-start mb-1 min-h-[1.5rem]">
+                                        <span v-if="!cell.padding" :class="[
+                                            'text-sm', 
+                                            cell.holiday 
+                                                ? ['font-bold', cell.holiday.is_non_working ? 'text-red-600' : cell.holiday.is_working ? 'text-yellow-600' : 'text-blue-600'] 
+                                                : 'text-gray-500'
+                                        ]">
+                                            {{ cell.day }}
+                                        </span>
+
+                                        <div v-if="cell.holiday" class="flex flex-col items-end text-right overflow-hidden ml-2">
+                                            <span :class="[
+                                                'text-[10px] sm:text-xs leading-tight font-medium truncate w-full',
+                                                cell.holiday.is_non_working ? 'text-red-800' : cell.holiday.is_working ? 'text-yellow-800' : 'text-blue-800'
+                                            ]">
+                                                {{ cell.holiday.name }}
+                                                <div class="block">
+                                                    <span v-if="cell.holiday.is_recurring" class="inline-flex italic text-[9px] opacity-70 pl-2">Annual</span>
+                                                    <span v-if="cell.holiday.is_non_working" class="inline-flex italic text-[9px] opacity-70 pl-2">Special Non-Working</span>
+                                                    <span v-if="cell.holiday.is_working" class="inline-flex italic text-[9px] opacity-70 pl-2">Special Working</span>
+                                                </div>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-col gap-1 flex-grow">
+                                        <Link v-for="leave in cell.leave_requests" 
+                                            :key="leave.id"
+                                            :href="route('leave_request.show', leave.id)"
+                                            :title="`${leave.user.full_name}: ${leave.reason}`"
+                                            :class="[
+                                                'block text-[10px] py-0.5 px-1 truncate transition-all border-y z-0',
+                                                'bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200',
+                                                leave.isStart ? 'rounded-l ml-1 border-l' : '-ml-1',
+                                                leave.isEnd ? 'rounded-r mr-1 border-r' : '-mr-1'
+                                            ]">
+                                            <span v-if="leave.showLabel" class="whitespace-nowrap">
+                                                <strong>{{ leave.user.full_name }}</strong> <span class="opacity-75">{{ leave.reason }}</span>
+                                            </span>
+                                            &nbsp;
+                                        </Link>
+                                    </div>
+
+                                    <div v-if="!cell.padding" class="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 p-0.5 rounded shadow-sm z-20">
+                                        <CreateButton 
+                                            tooltip="Create Leave Request"
+                                            :compact="isCompact"
+                                            :admin="$page.props.auth.user.admin" 
+                                            :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
+                                            :block="cell.isPast" 
+                                            :href="route('leave_request.create', { date: cell.date })" 
+                                            :dynamic="true" 
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <template v-else>
+                            <SmartSearch :table="table" :buildDbMethod="buildSmartDB" @refresh="refreshList" v-model="table.filters.search" />
+                            <Table :loading="loading" :columns="table.columns.length" :items_length="props.leave_requests.data?.length || 0" :min_width="1500">
+                                <template v-slot:head>
+                                    <SmartTH :table="table" @refresh="refreshList" />
+                                </template>
+
+                                <tr class="border-b" v-for="leave_request in (props.leave_requests.data || props.leave_requests)" :key="leave_request.id">
+                                    <td class="p-2"><Link :href="route('leave_request.show', leave_request.id)">{{ leave_request.user.full_name }}</Link></td>
+                                    <td class="p-2">{{ leave_request.department?.name }}</td>
+                                    <td class="p-2">{{ leave_request.formatted_start_date }}</td>
+                                    <td class="p-2">{{ leave_request.formatted_end_date }}</td>
+                                    <td class="p-2">{{ leave_request.total_days }}</td>
+                                    <td class="p-2">{{ leave_request.reason }}</td>                     
+                                    <td class="p-2">{{ leave_request.approver?.full_name }}</td>
+                                    <td class="p-2">{{ formatDateTimeTZ(leave_request.approved_date) }}</td>
+                                    <td class="p-2">{{ leave_request.status?.name }}</td>
+                                    <td class="p-2 text-right">
+                                        <div class="flex gap-2 justify-end">
+                                            <ViewButton tooltip="View Leave Request" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" :href="route('leave_request.show', leave_request.id)" :dynamic="true" />
+                                            <EditButton tooltip="Edit Leave Request" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" :href="route('leave_request.edit', leave_request.id)" :dynamic="true" />
+                                            <DeleteButton tooltip="Delete Leave Request" :heading="`Delete ${leave_request.leave_type.name}?`" :admin="$page.props.auth.user.admin" :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" :href="route('leave_request.destroy', leave_request.id)" />
+                                        </div>
+                                    </td>
+                                </tr>
+                            </Table>
+                            <PaginationLinks :pagination="props.leave_requests" />
+                        </template>
                     </div>
-                </div>
-                <div id="loader-wrapper" v-if="loading">
-                    <div id="loader" style="top:10%;"></div>
                 </div>
             </div>
         </div>

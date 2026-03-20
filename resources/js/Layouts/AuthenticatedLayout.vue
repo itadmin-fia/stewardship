@@ -13,6 +13,7 @@ import { Link, usePage, router } from '@inertiajs/vue3';
 import { PhoneIcon, AtSymbolIcon } from '@heroicons/vue/24/outline'
 import { formatDateForUrlParameter } from '@/helpers/dates'
 import ModalListener from '@/Components/ModalListener.vue';
+import Loader from '@/Components/Loader.vue';
 
 const showingNavigationDropdown = ref(false);
 
@@ -588,9 +589,10 @@ const adminNavigation = [
                     </div>
                 </div>
             </main>
-            <ModalListener />
             <Toast :success="$page.props.flash.success" :error="$page.props.flash.error" :status="$page.props.flash.status" />
         </div>
         <Footer :version="version"></Footer>
     </div>
+    <ModalListener />
+    <Loader />
 </template>

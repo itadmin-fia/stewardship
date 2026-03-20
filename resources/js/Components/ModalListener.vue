@@ -16,7 +16,13 @@ if (!modalData.value?.component) return null;
 });
 
 watch(modalData, (value) => {
-    show.value = !!value;
+    if (value && value.component) {
+        show.value = true;
+    }
+    else
+    {
+        show.value = false;
+    }
 }, { immediate: true });
 
 const close = () => {
@@ -42,16 +48,24 @@ const close = () => {
             leave-from-class="opacity-100"
             leave-to-class="opacity-0"
         >
-            <div v-if="show" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" @click="close"></div>
+            <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center p-4">
                 
-                <div class="relative z-10 w-full">
-                    <component 
-                        :is="component" 
-                        v-bind="modalData.props" 
-                        @close="close" 
-                    />
+                <div 
+                    class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" 
+                    @click.self="close"
+                ></div>
+                
+                <div class="relative z-10 w-full flex justify-center pointer-events-none">
+                    
+                    <div class="pointer-events-auto">
+                        <component v-if="modalData && modalData.props"
+                            :is="component" 
+                            v-bind="modalData.props" 
+                            @close="close" 
+                        />
+                    </div>
                 </div>
+
             </div>
         </transition>
     </Teleport>

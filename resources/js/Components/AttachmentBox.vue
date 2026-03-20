@@ -31,7 +31,8 @@ const form = useForm({
     file: null,
 });    
 
-const loading = ref(false)
+const status = ref('');
+const loading = ref(false);
 const emit = defineEmits(['handleAttachment']);
 const refreshAttachments = () => {
     loading.value = true;
@@ -40,20 +41,22 @@ const refreshAttachments = () => {
             object_type: props.object_type, 
             object_id: props.object_id
         }
+    }, {
+        preserveScroll: true,
+        preserveState: true,
+        only: ['flash'],
     }).then(res => {
+        status.value = '';
         loading.value = false
         props.attachments = res.data.attachments
         scrollToBottom();
-        emit('handleAttachment', { count: props.attachments.length });
+        emit('handleAttachment', { count: props.attachments.data.length });
     }).catch(error => {
-        loading.value = false
+        loading.value = false;
     });
 }
 
 defineExpose({ refreshAttachments });
-
-
-let status = ref('')
 
 const submit = () => {
     status.value = '';
@@ -73,18 +76,17 @@ const submit = () => {
         return;
     }
 
-    loading.value = true;    
-
     form.post(route('attachments.store'), {
         preserveScroll: true,
+        preserveState: true,
+        only: ['flash'],
         onSuccess: () => {
             form.reset()
             document.getElementById('fileInput').value = null;
             refreshAttachments();
         },
         onError: () => {
-            status.value = `Please correct the errors and try again`
-            loading.value = false
+            status.value = `Please correct the errors and try again.`
         }
     });
 };
@@ -95,7 +97,10 @@ const deleteAttachment = (id) => {
     loading.value = true;
     axios.delete(route('attachments.destroy', id))
         .then(() => refreshAttachments())
-        .catch(() => loading.value = false);
+        .catch(() => {
+            status.value = `One or more errors occurred.`
+            loading.value = false
+        });
 };
 
 function noAttachments(){
@@ -195,6 +200,12 @@ onBeforeMount(() => {
                 <InputError class="mt-2" :message="form.errors.file" />
             </main>
         </form>
+        <div v-if="status" class="font-medium text-sm text-red-600">
+            {{ status }}
+            <ul class="list-disc list-inside" v-if="errors && Object.keys(errors)">
+                <li v-for="error in Object.entries(errors).filter(error => error)"><a :href="`#${error[0]}`">{{ error[1] }}</a></li>
+            </ul>
+        </div>
 
         <div id="loader-wrapper" v-if="loading">
             <div id="loader"></div>

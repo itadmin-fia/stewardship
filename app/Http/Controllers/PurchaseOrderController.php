@@ -81,7 +81,19 @@ class PurchaseOrderController extends Controller
             ->join('categories as priority', 'purchase_orders.priority_id', 'priority.id')
             ->join('categories as status', 'purchase_orders.status_id', 'status.id')
             ->leftJoin('purchase_order_approvals as approval', 'purchase_orders.id', 'approval.purchase_order_id')
-            ->where(fn($g) => $g->whereNull('approval.id')->orWhere('approval.approved', '=', ($approved ? 1 : 0)))
+            ->where(function($query) use ($approved) {
+                $targetValue = $approved ? 1 : 0;
+
+                $query->where(function($q) use ($targetValue) {
+                    // Match the value normally
+                    $q->where('approval.approved', '=', $targetValue);
+                    
+                    // If we are looking for 'false' (0), also include the NULLs
+                    if ($targetValue === 0) {
+                        $q->orWhereNull('approval.approved');
+                    }
+                });
+            })
             ->when($field === 'po#', fn($q) => $q->where('purchase_orders.id', '=', $request->id))
             ->when($field === 'department', fn($q) => $q->where('purchase_orders.department_id', '=', $request->id))
             ->when($field === 'description', fn($q) => $q->where('purchase_orders.description', 'LIKE', '%' . $request->search . '%'))

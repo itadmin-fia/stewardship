@@ -36,7 +36,9 @@ import { formatDateTimeTZ } from '@/helpers/dates';
                 object_id: props.object_id
             }
         }, {
-            preserveState: true
+            preserveState: true,
+            preserveScroll: true,
+            only: ['flash']
         }).then(res => {
             loading.value = false
             props.comments = res.data.comments
@@ -53,16 +55,17 @@ import { formatDateTimeTZ } from '@/helpers/dates';
     
     let status = ref('')
     const submit = () => {
-        loading.value = true;
         form.post(route('comments.store'), {
             preserveScroll: true,
+            preserveState: true,
+            only: ['flash'],
             onSuccess: () => {
+                status.value = '';
                 form.reset()
                 refreshComments();
             },
             onError: () => {
                 status.value = `Please correct the errors and try again`
-                loading.value = false
             }
         });
     };
@@ -134,6 +137,12 @@ import { formatDateTimeTZ } from '@/helpers/dates';
                 </div>
             </main>
         </form>
+        <div v-if="status" class="font-medium text-sm text-red-600">
+            {{ status }}
+            <ul class="list-disc list-inside" v-if="errors && Object.keys(errors)">
+                <li v-for="error in Object.entries(errors).filter(error => error)"><a :href="`#${error[0]}`">{{ error[1] }}</a></li>
+            </ul>
+        </div>
         <div id="loader-wrapper" v-if="loading">
             <div id="loader"></div>
         </div>

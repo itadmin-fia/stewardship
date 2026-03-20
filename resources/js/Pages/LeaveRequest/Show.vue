@@ -1,6 +1,5 @@
 <script setup>
-import { Head, usePage } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
 
 // Components
 import LeaveRequestApproval from '@/Components/LeaveRequest/LeaveRequestApproval.vue';
@@ -14,28 +13,21 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close']);
-const commentBoxRef = ref(null);
-
-/**
- * Helper to resolve nested data. 
- * We skip start_date and end_date here because we are handling them manually below.
- */
-const getDisplayValue = (name) => {
-    if (name === 'leave_type_id') return props.leave_request.leave_type?.name;
-    if (name === 'department_id') return props.leave_request.department?.name;
-    return props.leave_request[name] || 'N/A';
-};
 
 const statusUpdated = () => {
-    if(commentBoxRef.value)
-        commentBoxRef.value.refreshComments();
+    emit('close');
+    router.reload({ 
+        only: ['leave_requests'], // Matches the key in your Index controller
+        preserveState: true,
+        preserveScroll: true,
+    });
 }
 </script>
 
 <template>
     <Head :title="`Leave Request #${leave_request.id}`" />
 
-    <div class="w-full mx-auto animate-in fade-in zoom-in duration-200" style="max-width: 1020px;">
+    <div class="w-full mx-auto animate-in fade-in zoom-in duration-200" style="max-width: 1300px;">
         <div class="py-4 px-2 sm:px-4">
             <div class="bg-white shadow-xl sm:rounded-lg flex flex-col overflow-hidden" style="max-height: 90vh;">
                 
@@ -58,7 +50,6 @@ const statusUpdated = () => {
                 <div class="flex-1 overflow-y-auto p-4 custom-scrollbar">
                     <div class="grid gap-4">
                         
-                        <h3 class="text-[10px] font-bold text-primary-500 tracking-widest mb-1 uppercase">Timeframe</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <h4 class="uppercase text-xs font-bold text-primary-500 mb-0.5">Dates Requested</h4>
@@ -74,7 +65,6 @@ const statusUpdated = () => {
                             </div>
                         </div>
 
-                        <h3 class="text-[10px] font-bold text-primary-500 tracking-widest mb-1 uppercase">Request Details</h3>
                         <div class="flex flex-col md:flex-row md:items-center gap-4">
                             <div class="flex-1">
                                 <h3 class="uppercase text-xs font-bold text-primary-500">Department</h3>
@@ -114,7 +104,7 @@ const statusUpdated = () => {
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 border-t pt-4">
                             <div class="w-full">
-                                <CommentBox ref="commentBoxRef" :object_id="props.leave_request.id" :object_type="'leave_request'" />
+                                <CommentBox :object_id="props.leave_request.id" :object_type="'leave_request'" />
                             </div>
                             <div class="w-full">
                                 <AttachmentBox :object_id="props.leave_request.id" :object_type="'leave_request'"/>

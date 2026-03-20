@@ -57,9 +57,10 @@ const submit = () => {
     form.put(route('leave_request.update', form.id), {
         preserveScroll: true,
         preserveState: true,
+        only: ['flash'],
         onSuccess: () => {
-            status.value = `Leave Request ${updStatus.name} successfully.`;
-            setTimeout(() => status.value = '', 3000);
+            form.comment = '';
+            status.value = '';
             emit('statusUpdated');
         },
         onError: () => {
@@ -130,4 +131,10 @@ onBeforeMount(() => {
             </div>
         </div>
     </form>
+    <div v-if="status" class="font-medium text-sm text-red-600">
+        {{ status }}
+        <ul class="list-disc list-inside" v-if="errors && Object.keys(errors)">
+            <li v-for="error in Object.entries(errors).filter(error => error)"><a :href="`#${error[0]}`">{{ error[1] }}</a></li>
+        </ul>
+    </div>
 </template>

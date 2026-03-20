@@ -6,9 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\URL;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use App\Helpers\CacheHelper;
-use Illuminate\Cache\Events\CacheHit;
 
 class LeaveRequest extends Model
 {
@@ -35,25 +33,35 @@ class LeaveRequest extends Model
 
     protected $appends = [
         'formatted_start_date',
-        'formatted_end_date'
+        'formatted_end_date',
     ];
 
-    protected function formattedStartDate(): Attribute
+    public function getFormattedStartDateAttribute()
     {
-        return Attribute::get(fn () => 
-            Carbon::parse($this->start_date)
-                ->timezone(CacheHelper::User()->timezone ?? 'Asia/Manila')
-                ->format('F, j Y g:i A')
-        );
+        return Carbon::parse($this->start_date)
+            ->timezone(CacheHelper::User()->timezone ?? 'Asia/Manila')
+            ->format('F, j Y g:i A');
     }
 
-    protected function formattedEndDate(): Attribute
+    public function getFormattedEndDateAttribute()
     {
-        return Attribute::get(fn () => 
-            Carbon::parse($this->end_date)
-                ->timezone(CacheHelper::User()->timezone ?? 'Asia/Manila')
-                ->format('F, j Y g:i A')
-        );
+        return Carbon::parse($this->end_date)
+            ->timezone(CacheHelper::User()->timezone ?? 'Asia/Manila')
+            ->format('F, j Y g:i A');
+    }
+
+    public function getStartDateFormAttribute()
+    {
+        return Carbon::parse($this->start_date)
+            ->timezone(CacheHelper::User()->timezone ?? 'Asia/Manila')
+            ->format('Y-m-d\TH:i');
+    }
+
+    public function getEndDateFormAttribute()
+    {
+        return Carbon::parse($this->end_date)
+            ->timezone(CacheHelper::User()->timezone ?? 'Asia/Manila')
+            ->format('Y-m-d\TH:i');
     }
 
     public function user(): BelongsTo

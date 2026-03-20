@@ -57,7 +57,7 @@
 
 <template>
     <Transition name="toast" appear>
-        <span :class="`fixed right-0 bottom-2 p-4 text-white flex justify-between gap-8 items-center ${typeClasses}`" v-if="open">
+        <span :class="`z-[110] fixed right-0 bottom-2 p-4 text-white flex justify-between gap-8 items-center ${typeClasses}`" v-if="open">
             <span>{{ message }}</span>
             <button @click.prevent="close">x</button>
         </span>

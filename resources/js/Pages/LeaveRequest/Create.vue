@@ -1,5 +1,5 @@
 <script setup>
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 // In-house Components
@@ -32,7 +32,7 @@ const form = useForm({
     reason: '',
 });
 
-let status = ref('');
+const status = ref('');
 const reqAttachments = ref(false);
 const requestId = ref(null);
 const attachmentCount = ref(0); // Track uploaded files
@@ -40,7 +40,6 @@ const attachmentCount = ref(0); // Track uploaded files
 const submit = () => {
     // If we already have a requestId, the button should now "Finish" and close
     if (requestId.value && attachmentCount.value > 0 && reqAttachments.value === true) {
-        debugger;
         emit('close');
         return;
     }
@@ -53,18 +52,22 @@ const submit = () => {
         form.post(props.submit_route, {
             preserveScroll: true,
             preserveState: true,
+            only: ['flash'],
             onSuccess: (page) => {
                 // Check if the flash/props contain the new leave request ID
             
                 const newId = page.props.flash?.id;
                 
                 if (newId && reqAttachments.value === true) {
-                    debugger;
                     requestId.value = newId;
                     status.value = "Leave request saved. Please upload required attachments to complete.";
+                    router.reload({ 
+                        only: ['leave_requests'], // Matches the key in your Index controller
+                        preserveState: true,
+                        preserveScroll: true,
+                    });
                 } else {
                     // If no ID is returned, assume no attachment is needed and close
-                    debugger;
                     emit('close');
                 }
             },
@@ -179,15 +182,8 @@ const handleAttachment = (attachments) => {
                             <strong>Request #{{ requestId }} Created.</strong> Please upload supporting documents (e.g., Medical Certificate) to finalize your request.
                         </p>
                     </div>
-
-                    <div class="flex flex-col md:flex-row md:justify-between items-start md:items-start gap-4">  
-                        <div class="flex justify-start py-2 w-full md:w-full">
-                            <CommentBox :object_id="requestId" :object_type="'leave_request'" />
-                        </div>
-                        <div class="flex justify-start py-2 w-full md:w-full">
-                            <AttachmentBox :object_id="requestId" :object_type="'leave_request'" @handle-attachment="handleAttachment"/>
-                        </div>
-                    </div>
+                    <AttachmentBox :object_id="requestId" :object_type="'leave_request'" @handle-attachment="handleAttachment"/>
+                    <CommentBox :object_id="requestId" :object_type="'leave_request'" />
 
                     <div class="mt-8 flex justify-end">
                         <button 
