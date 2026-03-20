@@ -45,7 +45,6 @@ return new class extends Migration
             $table->foreignIdFor(Category::class, 'status_id')->nullable()->constrained('categories')->nullOnDelete();
             $table->foreignIdFor(User::class, 'approver_id')->constrained('users')->cascadeOnDelete();
             $table->timestamp('approved_date')->nullable();
-            $table->boolean('approved')->default(false);
             
             $table->timestamps();
         });
