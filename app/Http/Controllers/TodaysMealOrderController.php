@@ -41,7 +41,7 @@ class TodaysMealOrderController extends Controller
         {
             foreach($selectedMenuItem->mealOrders as $order)
             {
-                if(str_contains($order->orderable->category->name, 'Staff'))
+                if($order->orderable->category?->name != null && str_contains($order->orderable->category?->name, 'Staff'))
                     $order->orderable->category->name = 'Staff';
             }
         }
