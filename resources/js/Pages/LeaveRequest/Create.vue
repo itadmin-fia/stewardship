@@ -23,12 +23,21 @@ const props = defineProps({
 
 const emit = defineEmits(['close']);
 
-// Form initialization using props
+// 1. Determine the day of the week (0 = Sunday, 6 = Saturday)
+const day = props.initial_date ? new Date(props.initial_date).getDay() : null;
+
+// 2. Define time strings based on the day
+// We check for Saturday (6). Weekdays (1-5) get 07:30/16:30. 
+// Sunday (0) defaults to weekday hours or you can adjust as needed.
+const isSaturday = day === 6;
+const startTime = isSaturday ? '07:00' : '07:30';
+const endTime   = isSaturday ? '16:00' : '16:30';
+
 const form = useForm({
     leave_type_id: '',
-    department_id: props.defaultDepts?.length > 0 ? props.defaultDepts[0] : '',
-    start_date: props.initial_date ? `${props.initial_date}T08:00` : '', // Default to 8AM
-    end_date: props.initial_date ? `${props.initial_date}T17:00` : '',   // Default to 5PM
+    department_id: props.defaultDepts?.[0] ?? '',
+    start_date: props.initial_date ? `${props.initial_date}T${startTime}` : '',
+    end_date: props.initial_date ? `${props.initial_date}T${endTime}` : '',
     reason: '',
 });
 

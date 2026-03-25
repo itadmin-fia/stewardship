@@ -322,7 +322,7 @@ const filter_accounts = () =>
                                         :id="'status_id'" :name="'status_id'" v-model.number="form.status_id">
                                         <option value="0">- Select -</option>
                                         <template v-for="status in statuses">
-                                            <option :value="status.id" v-if="status.name != 'Complete' || canComplete">{{
+                                            <option :value="status.id" v-if="(status.name != 'Complete' || canComplete) && status.name != 'Approved' && status.name != 'Denied'">{{
                                                 status.name }}
                                             </option>
                                         </template>
@@ -383,7 +383,7 @@ const filter_accounts = () =>
                                             :id="order_detail.id + '_status'" :name="order_detail.id + '_status_id'" v-model.number="order_detail.status_id">
                                             <option value="0">- Select -</option>
                                             <template v-for="status in statuses">
-                                                <option :value="status.id" v-if="status.name != 'Complete' || canComplete">{{
+                                                <option :value="status.id" v-if="(status.name != 'Complete' || canComplete) && status.name != 'Approved' && status.name != 'Denied'">{{
                                                     status.name }}
                                                 </option>
                                             </template>

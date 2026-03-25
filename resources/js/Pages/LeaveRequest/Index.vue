@@ -231,17 +231,22 @@ const goToDate = (date) => {
     refreshCalendarData();
 };
 
+const show_total = false;
+
 const table = ref({
     columns: [
         { label: 'Requestor', sortable: true, sort_label: 'requestor', width: 'w-36' },       
-        { label: 'Department', sortable: true, sort_label: 'department', width: 'w-36' },    
-        { label: 'Start Date', sortable: true, sort_label: 'start_date', width: 'w-36' },
-        { label: 'End Date', sortable: true, sort_label: 'end_date', width: 'w-36' },
-        { label: 'Days', sortable: true, sort_label: 'total_days', width: 'w-12' },
+        { label: 'Department', sortable: true, sort_label: 'department', width: 'w-28' },    
+        { label: 'Start Date', sortable: true, sort_label: 'start_date', width: 'w-40' },
+        { label: 'End Date', sortable: true, sort_label: 'end_date', width: 'w-40' },
+        
+        // Conditional injection using the spread operator
+        ...(show_total ? [{ label: 'Days', sortable: true, sort_label: 'total_days', width: 'w-12' }] : []),
+        
         { label: 'Reason', sortable: true, sort_label: 'reason', width: 'w-40' }, 
         { label: 'Approver', sortable: true, sort_label: 'approver', width: 'w-36' },
-        { label: 'Approved Date', sortable: true, sort_label: 'approved_date', width: 'w-36' },
-        { label: 'Status', sortable: true, sort_label: 'status.name', width: 'w-40' },
+        { label: 'Approved Date', sortable: true, sort_label: 'approved_date', width: 'w-40' },
+        { label: 'Status', sortable: true, sort_label: 'status.name', width: 'w-36' },
     ],
     filters: {
         search: route().params.search ?? '',
@@ -440,7 +445,7 @@ const holidayTooltip = (hol) => {
                                     <td class="p-2">{{ leave_request.department?.name }}</td>
                                     <td class="p-2">{{ leave_request.formatted_start_date }}</td>
                                     <td class="p-2">{{ leave_request.formatted_end_date }}</td>
-                                    <td class="p-2">{{ leave_request.total_days }}</td>
+                                    <td v-if="total_days" class="p-2">{{ leave_request.total_days }}</td>
                                     <td class="p-2">{{ leave_request.reason }}</td>                     
                                     <td class="p-2">{{ leave_request.approver?.full_name }}</td>
                                     <td class="p-2">{{ formatDateTimeTZ(leave_request.approved_date) }}</td>

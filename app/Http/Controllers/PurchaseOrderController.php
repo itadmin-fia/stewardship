@@ -228,7 +228,7 @@ class PurchaseOrderController extends Controller
         $exclude = ['Complete'];
         if($purchase_order->approval === null || $purchase_order->approval->approved !== 1)
         {
-            array_push($exclude, 'Delivered', 'Ordered', 'Back Ordered', 'Approved', 'Denied');
+            array_push($exclude, 'Delivered', 'Ordered', 'Back Ordered');
         }
 
         $contacts = CacheHelper::Cache('xeroContacts');

@@ -12,6 +12,8 @@ const props = defineProps({
     statuses: Array,
 });
 
+const show_total = false;
+
 const emit = defineEmits(['close']);
 
 const statusUpdated = () => {
@@ -57,7 +59,7 @@ const statusUpdated = () => {
                                     {{ props.leave_request.formatted_start_date }} — {{ props.leave_request.formatted_end_date }}
                                 </p>
                             </div>
-                            <div>
+                            <div v-if="show_total === true">
                                 <h4 class="uppercase text-xs font-bold text-primary-500 mb-0.5">Days Requested</h4>
                                 <p class="text-sm text-gray-900 font-medium">
                                     {{ props.leave_request.total_days }} {{ props.leave_request.total_days <= 1 ? 'Day' : 'Days' }}
