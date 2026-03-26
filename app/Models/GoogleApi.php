@@ -266,4 +266,50 @@ class GoogleApi extends BaseApi
         else
             return [];
     }
+
+    /**
+     * Generic PUT for Google APIs.
+     */
+    public function PUT(int $service, string $endpoint, $request)
+    {
+        $valid = $this->is_valid();
+        if($valid)
+        {
+            if (!isset($this->api_urls[$service])) {
+                return false;
+            }
+
+            try
+            {
+                $final_url = $this->api_urls[$service] . $endpoint;
+
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $this->token,
+                    'Accept' => 'application/json',
+                ])->put($final_url, $request->object);
+
+                $data = $response->json();
+                if (is_null($data)) {
+                    $data = [
+                        'message' => $response->reason() ?: 'No response body returned from API.',
+                        'status' => $response->status(),
+                    ];
+                }
+
+                return $data;
+            }
+            catch(Exception $e)
+            {
+                Log::error('GoogleAPI Failure - PUT ' . $endpoint, [
+                    'message' => $e->getMessage(),
+                    'trace'   => $e->getTraceAsString(),
+                ]);
+                return [];
+            }
+        }
+        else if($valid === $this::reAuth)
+            return $this::reAuth;
+        else
+            return [];
+    }
 }

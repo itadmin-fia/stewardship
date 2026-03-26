@@ -10,7 +10,7 @@ import dayjs from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import Checkbox from '@/Components/Checkbox.vue'
-import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
+import { ChevronLeftIcon, ChevronRightIcon, DocumentMagnifyingGlassIcon } from '@heroicons/vue/24/outline';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
 import Table from '@/Components/Table.vue';
 import { formatDateTimeTZ } from '@/helpers/dates';
@@ -23,7 +23,7 @@ dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
 
 const props = defineProps({
-    leave_requests: Object, // Changed to Object as it's likely paginated
+    leave_requests: Object, 
     departments: Array,
     leave_types: Array,
     statuses: Array,
@@ -35,7 +35,6 @@ const props = defineProps({
 const getInitialDate = () => {
     const { month, year } = route().params;
     if (month && year) {
-        // Construct date: year, month (0-indexed), and 1st day
         return dayjs().year(year).month(month - 1).date(1);
     }
     return dayjs();
@@ -45,25 +44,23 @@ const currentViewDate = ref(getInitialDate());
 const today = dayjs();
 const loading = ref(false);
 const isCompact = ref(false);
-const calendar = ref(route().params.calendar !== 'false'); // Sync with URL state
+const calendar = ref(route().params.calendar !== 'false');
 
-// Trigger a server-side fetch whenever calendar view or date window changes
 const refreshCalendarData = () => {
     loading.value = true;
     router.get(route('leave_request.index'), {
         calendar: calendar.value,
-        month: currentViewDate.value.month() + 1, // Carbon is 1-indexed, JS is 0-indexed
+        month: currentViewDate.value.month() + 1,
         year: currentViewDate.value.year(),
         approved: route().params.approved,
     }, {
         preserveState: true,
-        only: ['leave_requests', 'holidays'], // Only fetch the changing data
+        only: ['leave_requests', 'holidays'],
         onSuccess: () => { loading.value = false },
         onError: () => { loading.value = false }
     });
 };
 
-// Updated Navigation Functions
 const navigate = (dir) => {
     currentViewDate.value = dir === 'next' 
         ? currentViewDate.value.add(1, 'month') 
@@ -78,21 +75,19 @@ const jumpToDate = (type, val) => {
     refreshCalendarData();
 };
 
-// Watch for the calendar toggle to switch between Table (Paginated) and Calendar (Full Month)
 watch(calendar, (newVal) => {
     loading.value = true;
+    props.leave_requests = [];
     router.get(route('leave_request.index'), {
         calendar: newVal,
         approved: route().params.approved,
-        // Reset to today's month/year when switching back to calendar
-        month: currentViewDate.value.month() + 1, // Carbon is 1-indexed, JS is 0-indexed
+        month: currentViewDate.value.month() + 1,
         year: currentViewDate.value.year(),
     }, {
         onSuccess: () => { loading.value = false }
     });
 });
 
-// Fixed: Correctly determine "approved" status from route params
 const approvedStatus = computed(() => {
     const val = route().params.approved?.toLowerCase();
     if (val === 'true') return 1;
@@ -108,26 +103,16 @@ onMounted(() => {
     checkWidth();
     window.addEventListener('resize', checkWidth);
     const leave_id = route().params.leave_request;
-
-    // Check if an ID was passed in the URL (e.g., /leave-requests?leave_request=123)
-    if (leave_id) 
-    {
+    if (leave_id) {
         const urlParams = new URLSearchParams(window.location.search);
         urlParams.delete('leave_request');
-            
-        // Replace the current browser history state without a page reload
         const newRelativePathQuery = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
-        
-        // This changes the URL in the address bar so the 'sticky' ID is gone
         window.history.replaceState({}, '', newRelativePathQuery);
-
         loading.value = true;
         router.get(route('leave_request.show', leave_id), {}, {
             preserveState: true,
             preserveScroll: true,
-            onFinish: (page) => {
-                loading.value = false;
-            }
+            onFinish: () => { loading.value = false; }
         });
     }
 });
@@ -136,10 +121,7 @@ onUnmounted(() => {
     window.removeEventListener('resize', checkWidth);
 });
 
-const months = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-];
+const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const years = Array.from({ length: 16 }, (_, i) => today.year() - 5 + i);
 
 // --- Calendar Logic ---
@@ -150,7 +132,7 @@ const daysInMonth = computed(() => {
     const currentMonthStr = startOfMonth.format('MM');
 
     const holidayMap = new Map();
-    const leaveMap = new Map();
+    const leaveMap = new Map(); // DateStr -> Array of Slots [LeaveObj, null, LeaveObj]
 
     // 1. Map Holidays
     props.holidays.forEach(h => {
@@ -162,65 +144,69 @@ const daysInMonth = computed(() => {
         }
     });
 
-    // 2. Map Leaves (UTC -> Local)
+    // 2. Map Leaves (UTC -> Local + Lane Stacking)
     const allLeaves = props.leave_requests.data || props.leave_requests;
-    allLeaves.forEach(l => {
-        // 1. Convert to local time first to get the correct "Human" day
+    
+    // Sort leaves: Longest first ensures better visual stacking
+    const sortedLeaves = [...allLeaves].sort((a, b) => {
+        const durA = dayjs(a.end_date).diff(dayjs(a.start_date));
+        const durB = dayjs(b.end_date).diff(dayjs(b.start_date));
+        return durB - durA || dayjs(a.start_date).diff(dayjs(b.start_date));
+    });
+
+    sortedLeaves.forEach(l => {
         const localStart = dayjs(l.start_date + 'Z');
         const localEnd = dayjs(l.end_date + 'Z');
-        
-        // 2. Create "Pure Date" objects (00:00:00) by formatting and re-parsing
-        // This ensures no 23:30 or 07:30 time residue affects the comparison logic
-        let current = dayjs(localStart.format('YYYY-MM-DD'));
-        const end = dayjs(localEnd.format('YYYY-MM-DD'));
-        
-        while (current.isSameOrBefore(end, 'day')) {
-            const dateStr = current.format('YYYY-MM-DD');
-            
+        const startStr = localStart.format('YYYY-MM-DD');
+        const endStr = localEnd.format('YYYY-MM-DD');
+
+        // A. Find first slot available across all days of this leave
+        let slot = 0;
+        let slotFound = false;
+        while (!slotFound) {
+            let isAvailable = true;
+            let check = dayjs(startStr);
+            while (check.isSameOrBefore(dayjs(endStr), 'day')) {
+                const daySlots = leaveMap.get(check.format('YYYY-MM-DD')) || [];
+                if (daySlots[slot]) {
+                    isAvailable = false;
+                    break;
+                }
+                check = check.add(1, 'day');
+            }
+            if (isAvailable) slotFound = true;
+            else slot++;
+        }
+
+        // B. Fill the lane
+        let fill = dayjs(startStr);
+        while (fill.isSameOrBefore(dayjs(endStr), 'day')) {
+            const dateStr = fill.format('YYYY-MM-DD');
             if (!leaveMap.has(dateStr)) leaveMap.set(dateStr, []);
             
-            if (!leaveMap.get(dateStr).some(existing => existing.id === l.id)) {
-                leaveMap.get(dateStr).push(l);
-            }
-            
-            current = current.add(1, 'day');
+            leaveMap.get(dateStr)[slot] = {
+                ...l,
+                isStart: dateStr === startStr,
+                isEnd: dateStr === endStr,
+                showLabel: dateStr === startStr || fill.day() === 0
+            };
+            fill = fill.add(1, 'day');
         }
     });
 
     const days = [];
-    // Padding
-    for (let i = 0; i < startOfMonth.day(); i++) {
-        days.push({ padding: true });
-    }
+    for (let i = 0; i < startOfMonth.day(); i++) { days.push({ padding: true }); }
 
-    // Actual Days
     for (let d = 1; d <= startOfMonth.daysInMonth(); d++) {
         const dateObj = startOfMonth.date(d);
         const dateStr = dateObj.format('YYYY-MM-DD');
         const monthDayStr = dateObj.format('MM-DD');
 
-        const leavesOnDay = (leaveMap.get(dateStr) || []).map(l => {
-            // Use the exact same formatting as the loop above
-            const localStartStr = dayjs(l.start_date + 'Z').format('YYYY-MM-DD');
-            const localEndStr = dayjs(l.end_date + 'Z').format('YYYY-MM-DD');
-
-            const isStart = localStartStr === dateStr;
-            const isEnd = localEndStr === dateStr;
-            const isRowStart = dateObj.day() === 0;
-
-            return {
-                ...l,
-                isStart,
-                isEnd,
-                showLabel: isStart || isRowStart
-            };
-        });
-
         days.push({ 
             day: d, 
             date: dateStr, 
             holiday: holidayMap.get(dateStr) || holidayMap.get(monthDayStr),
-            leave_requests: leavesOnDay,
+            leave_requests: leaveMap.get(dateStr) || [], 
             isToday: dateStr === todayStr,
             isPast: dateObj.isBefore(today, 'day'),
         });
@@ -241,10 +227,7 @@ const table = ref({
         { label: 'Department', sortable: true, sort_label: 'department', width: 'w-28' },    
         { label: 'Start Date', sortable: true, sort_label: 'start_date', width: 'w-40' },
         { label: 'End Date', sortable: true, sort_label: 'end_date', width: 'w-40' },
-        
-        // Conditional injection using the spread operator
         ...(show_total ? [{ label: 'Days', sortable: true, sort_label: 'total_days', width: 'w-12' }] : []),
-        
         { label: 'Approver', sortable: true, sort_label: 'approver', width: 'w-36' },
         { label: 'Approved Date', sortable: true, sort_label: 'approved_date', width: 'w-40' },
         { label: 'Status', sortable: true, sort_label: 'status.name', width: 'w-36' },
@@ -280,7 +263,7 @@ const refreshList = () => {
         ...table.value.filters,
         approved: route().params.approved,
         calendar: false,
-        month: currentViewDate.value.month() + 1, // Carbon is 1-indexed, JS is 0-indexed
+        month: currentViewDate.value.month() + 1,
         year: currentViewDate.value.year(),
         sort: table.value.sort, 
         sort_direction: table.value.sort_direction
@@ -305,24 +288,31 @@ const breadcrumbs = computed(() => [
 const holidayTooltip = (hol) => {
     return `${hol.name}: ${(hol.is_recurring ? 'Annual ' : '')}${(hol.is_non_working ? 'Special Non-Working ' : '')}${(hol.is_working ? 'Special Working' : '')}`;
 }
-
-
 </script>
 
 <template>
     <Head :title="pageLabel" />
-
     <AuthenticatedLayout>
         <template #header>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight flex justify-between items-center">
                 {{ pageLabel }}
-                <CreateButton 
-                    tooltip="Create Leave Request"
-                    :admin="$page.props.auth.user.admin" 
-                    :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
-                    :href="route('leave_request.create', { date: today })" 
-                    :dynamic="true" 
-                />
+                <div class="flex items-center gap-4">
+                    <a v-if="$page.props.auth.user.admin || ($page.props.auth.user.role?.permissions?.['leave_request'] ?? 0) > 5"
+                        title="View Data Link Spreadsheet"
+                        href="https://docs.google.com/spreadsheets/d/10fi60vdKk09jQOGL3A8-RV9wcLUt3ppokXlrt4AdzD4/edit" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        class="px-2 py-1 inline-flex items-center bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                        <DocumentMagnifyingGlassIcon :class="[(!isCompact ? 'h-5 w-5' : 'h-3 w-3'), 'text-white']"/>Sheet
+                    </a>
+                    <CreateButton 
+                        tooltip="Create Leave Request"
+                        :admin="$page.props.auth.user.admin" 
+                        :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
+                        :href="route('leave_request.create', { date: today.format('YYYY-MM-DD') })" 
+                        :dynamic="true" 
+                    />
+                </div>
             </h2>
         </template>
 
@@ -365,7 +355,7 @@ const holidayTooltip = (hol) => {
                                     :aria-label="cell.holiday ? holidayTooltip(cell.holiday) : ''"
                                     :title="cell.holiday ? holidayTooltip(cell.holiday) : ''"
                                     :class="[
-                                        'p-2 border-r border-b relative transition-all group min-h-[100px]',
+                                        'border-r border-b relative group min-h-[110px] flex flex-col',
                                         cell.padding ? 'bg-gray-50/50' : '',
                                         cell.holiday ? 
                                             cell.holiday.is_non_working ? 'bg-red-50/60 hover:bg-red-50' : 
@@ -375,9 +365,9 @@ const holidayTooltip = (hol) => {
                                         cell.isToday ? 'ring-2 ring-inset ring-blue-500 z-10' : ''
                                     ]">
                                     
-                                    <div class="flex justify-between items-start mb-1 min-h-[1.5rem]">
+                                    <div class="flex justify-between items-start mb-1">
                                         <span v-if="!cell.padding" :class="[
-                                            'text-sm', 
+                                            'text-sm pl-2 pt-2', 
                                             cell.holiday 
                                                 ? ['font-bold', cell.holiday.is_non_working ? 'text-red-600' : cell.holiday.is_working ? 'text-yellow-600' : 'text-blue-600'] 
                                                 : 'text-gray-500'
@@ -387,7 +377,7 @@ const holidayTooltip = (hol) => {
 
                                         <div v-if="cell.holiday" class="flex flex-col items-end text-right overflow-hidden ml-2">
                                             <span :class="[
-                                                'text-[10px] sm:text-xs leading-tight font-medium truncate w-full',
+                                                'text-[10px] pr-2 pt-2 sm:text-xs leading-tight font-medium truncate w-full',
                                                 cell.holiday.is_non_working ? 'text-red-800' : cell.holiday.is_working ? 'text-yellow-800' : 'text-blue-800'
                                             ]">
                                                 {{ cell.holiday.name }}
@@ -400,22 +390,30 @@ const holidayTooltip = (hol) => {
                                         </div>
                                     </div>
 
-                                    <div class="flex flex-col gap-1 flex-grow">
-                                        <Link v-for="leave in cell.leave_requests" 
-                                            :key="leave.id"
-                                            :href="route('leave_request.show', leave.id)"
-                                            :style="{ 
-                                                backgroundColor: leave.leave_type?.color + '20', // Add '20' for 12% opacity (bg)
-                                                color: leave.leave_type?.color,                 // Full opacity for text
-                                                borderColor: leave.leave_type?.color + '40'     // 25% opacity for border
-                                            }"
-                                            :class="[
-                                                'block text-[10px] py-0.5 px-1 truncate transition-all border-y z-0',
-                                                leave.isStart ? 'rounded-l ml-1 border-l' : '-ml-1',
-                                                leave.isEnd ? 'rounded-r mr-1 border-r' : '-mr-1'
-                                            ]"
-                                        >{{ leave.user.full_name }} - {{ leave.leave_type.name }}
-                                        </Link>
+                                    <div class="flex flex-col gap-1 flex-grow overflow-hidden">
+                                        <template v-for="(leave, slotIdx) in cell.leave_requests" :key="slotIdx">
+                                            <Link v-if="leave" 
+                                                :href="route('leave_request.show', leave.id)"
+                                                :style="{ 
+                                                        backgroundColor: leave.leave_type?.color + '20', 
+                                                        color: leave.leave_type?.color,                 
+                                                        borderColor: leave.leave_type?.color + '40',
+                                                        // Add the diagonal stripes if not approved
+                                                        backgroundImage: !leave.approved_date 
+                                                            ? `repeating-linear-gradient(45deg, transparent, transparent 5px, ${leave.leave_type?.color}15 5px, ${leave.leave_type?.color}15 10px)` 
+                                                            : 'none'
+                                                    }"
+                                                :class="[
+                                                    'block text-[10px] h-5 leading-5 px-1 truncate border-y relative transition-all font-medium',
+                                                    leave.isStart ? 'rounded-l-md ml-1 border-l' : '-ml-2 border-l-0',
+                                                    leave.isEnd ? 'rounded-r-md mr-1 border-r' : '-mr-2 border-r-0',
+                                                    !leave.approved_date ? 'opacity-80' : '',
+                                                ]"
+                                            >
+                                                {{ (leave.showLabel ? leave.user.full_name + ' - ' + leave.leave_type.name : '') }}
+                                            </Link>
+                                            <div v-else class="h-5"></div>
+                                        </template>
                                     </div>
 
                                     <div v-if="!cell.padding" class="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 p-0.5 rounded shadow-sm z-20">

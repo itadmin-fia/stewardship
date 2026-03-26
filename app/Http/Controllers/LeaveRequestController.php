@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Department;
 use App\Models\User;
-use Illuminate\Cache\Events\CacheHit;
+use App\Models\GoogleApi;
 
 class LeaveRequestController extends Controller
 {
@@ -33,11 +33,10 @@ class LeaveRequestController extends Controller
     {
         $user = Auth::User();
         $view_all = $user->admin ? true : ($user->role->permissions['leave_request'] ?? 0) > 5;
-        $dept_id = CacheHelper::CacheFindObj('departments', 'head_id', $user->staff_id ?? 0) ?? CacheHelper::CacheFindObj('departments', 'acting_head_id', $user->staff_id ?? 0) ?? -1;
+        $dept_id = CacheHelper::CacheFindObj('departments', 'approver_id', $user->staff_id ?? 0) ?? CacheHelper::CacheFindObj('departments', 'head_id', $user->staff_id ?? 0) ?? CacheHelper::CacheFindObj('departments', 'acting_head_id', $user->staff_id ?? 0) ?? -1;
         
         $sort = $request->input('sort', 'start_date');
         $sort_direction = $request->input('sort_direction', 'asc');
-        $page = $request->query('page', 1);
         
         // Capture Calendar Toggles
         $isCalendar = $request->boolean('calendar', true); 
@@ -98,7 +97,10 @@ class LeaveRequestController extends Controller
                 ->where('requestor.first_name', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('requestor.last_name', 'LIKE', '%' . $request->search . '%')
                 ->orWhere('leave_requests.reason', 'LIKE', '%' . $request->search . '%')))
-            ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('leave_requests.user_id', '=', $user->id)->orWhere('leave_requests.department_id', '=', $dept_id)))
+            ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('leave_requests.user_id', '=', $user->id)->orWhere('leave_requests.department_id', '=', $dept_id)
+                ->when($isCalendar, fn($inner) => 
+                $inner->orWhereNotNull('leave_requests.approved_date')
+            )))
             ->select('leave_requests.*')
             ->with(['department:id,name', 'status:id,name', 'leave_type:id,name,color', 'user:id,first_name,last_name', 'approver:id,first_name,last_name'])
             ->orderBy($sort, $sort_direction);
@@ -295,6 +297,8 @@ class LeaveRequestController extends Controller
             $created_user = User::where('id', '=', $leave_request->user_id)->first();
             $this->send_notification($leave_request, $created_user, 'mail.approval_notification', $leave_request->status->name);
 
+            $this->sync_google_sheet($leave_request);
+
             return back()->with('success', 'Leave request status updated.');
         } 
         else {
@@ -331,6 +335,8 @@ class LeaveRequestController extends Controller
 
             if($notify === true)
                 $this->set_approval($leave_request);
+
+            $this->sync_google_sheet($leave_request);
 
             return back()->with('success', 'Leave request updated successfully.');
         }
@@ -454,5 +460,75 @@ class LeaveRequestController extends Controller
         $notification->setEmail(CacheHelper::approval_notification_id(), 'Approvals', 'Leave Request ' . $status . ' #' . $leave_request->id . ': ' . $leave_request->leave_type->name . ' [' . $leave_request->formatted_start_date . '-' . $leave_request->formatted_end_date . ']', '', '', $leave_request->HTML(), $markDown, $leave_request);
 
         MailHelper::SendNotificationToUser($user, $notification);
+    }
+
+    private function sync_google_sheet(LeaveRequest $leave_request)
+    {
+        if($leave_request->approved_date === null)
+            return;
+
+        $google_api = CacheHelper::CacheObj('googleApi');
+        if (!$google_api || !$google_api->is_valid()) {
+            return back()->with('error','Google Sheets Unavailable');
+        }
+
+        $spreadsheetId = '10fi60vdKk09jQOGL3A8-RV9wcLUt3ppokXlrt4AdzD4';
+        $sheetName = 'Leave'; // Using the name is safer than index '0' for ranges
+
+        // 1. Prepare Data Row
+        $timezone = CacheHelper::User()->timezone ?? 'Asia/Manila';
+        $start = Carbon::parse($leave_request->start_date)->timezone($timezone);
+        $end = Carbon::parse($leave_request->end_date)->timezone($timezone);
+        $approved = $leave_request->approved_date 
+            ? Carbon::parse($leave_request->approved_date)->timezone($timezone)->format('m/d/Y g:i A') 
+            : '';
+
+        $values = [
+            $leave_request->id,                    // A: Request #
+            $leave_request->user->full_name,       // B: Requestor
+            $start->format('m/d/Y'),               // C: Start Date
+            $start->format('g:i A'),               // D: Start Time
+            $end->format('m/d/Y'),                 // E: End Date
+            $end->format('g:i A'),                 // F: End Time
+            $leave_request->leave_type->name,      // G: Leave Type
+            $leave_request->approver->full_name ?? '', // H: Approver
+            $approved                              // I: Approval Date
+        ];
+
+        // 2. Check if ID exists (Fetch Column A)
+        $rangeA = "{$sheetName}!A:A";
+        $existingData = $google_api->GET(GoogleApi::SHEETS, "{$spreadsheetId}/values/{$rangeA}");
+
+        $rowIndex = -1;
+        if (isset($existingData['values'])) {
+            foreach ($existingData['values'] as $index => $row) {
+                if (isset($row[0]) && $row[0] == $leave_request->id) {
+                    $rowIndex = $index + 1; // Sheets is 1-indexed
+                    break;
+                }
+            }
+        }
+
+        // 3. Construct the Request Object for the API
+        $requestBody = new \stdClass();
+        $requestBody->object = [
+            'values' => [$values]
+        ];
+
+        if ($rowIndex > 0) {
+            // UPDATE EXISTING ROW
+            // Note: Your POST method uses Http::post. Google Update usually requires PUT.
+            // We can use the 'values.update' endpoint which sometimes allows POST with Method Overriding, 
+            // but here we'll assume we're targeting the specific range.
+            $updateRange = "{$sheetName}!A{$rowIndex}:I{$rowIndex}";
+            
+            // Custom call since your POST method is hardcoded to POST
+            $google_api->PUT(GoogleApi::SHEETS, "{$spreadsheetId}/values/{$updateRange}?valueInputOption=USER_ENTERED", $requestBody);
+        } 
+        else {
+            // APPEND NEW ROW
+            $appendRange = "{$sheetName}!A1";
+            $google_api->POST(GoogleApi::SHEETS, "{$spreadsheetId}/values/{$appendRange}:append?valueInputOption=USER_ENTERED", $requestBody);
+        }
     }
 }

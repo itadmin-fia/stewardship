@@ -45,7 +45,7 @@ var form = useForm({
 const endpoints = [
     {api: 'Calendar', name: 'Events', service: 0, url: 'calendars/fia.edu.ph_u4dm6grf74lrm9achmv5nnije8@group.calendar.google.com/events', options: `?timeMin=${new Date().toISOString()}&singleEvents=true&orderBy=startTime&maxResults=10`} , 
     {api: 'Drive', name: 'List Files', service: 1, url: 'files', options: `?q='${props.root_folder_id}'+in+parents+and+trashed=false&fields=files(id,name,mimeType)`},
-    {api: 'Sheets', name: 'Get Sheet', service: 2, url: '10fi60vdKk09jQOGL3A8-RV9wcLUt3ppokXlrt4AdzD4', options: ''},
+    {api: 'Sheets', name: 'Get Drive Link', service: 2, url: '10fi60vdKk09jQOGL3A8-RV9wcLUt3ppokXlrt4AdzD4', options: ''},
 ];
 var api_data = {};
 

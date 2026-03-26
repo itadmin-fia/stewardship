@@ -110,6 +110,9 @@ class ObjectAttachmentController extends Controller
         // Use generic GET method from GoogleApi
         $result = $api->GET(GoogleApi::DRIVE, "?q=" . urlencode($query));
 
+        if($result === GoogleApi::reAuth)
+            return to_route('google_api.auth');
+
         if (!empty($result['files'])) {
             return $result['files'][0]['id'];
         }
