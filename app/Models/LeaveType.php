@@ -20,6 +20,7 @@ class LeaveType extends Model
         'requires_attachment',
         'is_paid',
         'allow_negative_balance',
+        'color',
     ];
 
     /**
@@ -48,6 +49,14 @@ class LeaveType extends Model
                 'group_label' => 'General Information',
                 'inputs' => [
                     ['name' => 'name', 'label' => 'Leave Type Name', 'type' => 'text', 'required' => true, 'placeholder' => 'e.g., Sick Leave', 'tooltip' => 'A brief description of this type of leave.'],
+                    [
+                        'name' => 'color', 
+                        'label' => 'Calendar Color', 
+                        'type' => 'color', // Triggers the color picker
+                        'required' => true, 
+                        'default' => '#3b82f6', 
+                        'tooltip' => 'Select the color that will represent this leave type on the calendar view.'
+                    ],
                 ],
             ],
             [

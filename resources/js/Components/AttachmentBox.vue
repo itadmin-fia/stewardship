@@ -4,7 +4,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { ref, nextTick, onBeforeMount } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
-import { PaperClipIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline';
+import { PaperClipIcon, CloudArrowUpIcon, TrashIcon } from '@heroicons/vue/24/outline';
 import axios from 'axios';
 import { formatDateTimeTZ } from '@/helpers/dates';
 
@@ -190,7 +190,7 @@ onBeforeMount(() => {
                             aria-label="Upload Attachment"
                             title="Upload Attachment"
                         >
-                            <PlusIcon class="h-5 w-5 text-white" />
+                            <CloudArrowUpIcon class="h-5 w-5 text-white" />
                         </button>
                     </div>
                 </div>

@@ -9,9 +9,6 @@ import { Head, router, Link } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
-import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
-import utc from 'dayjs/plugin/utc';
-import timezone from 'dayjs/plugin/timezone';
 import Checkbox from '@/Components/Checkbox.vue'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import PaginationLinks from '@/Components/PaginationLinks.vue';
@@ -24,9 +21,6 @@ import ViewButton from '@/Components/ViewButton.vue';
 // Initialize Dayjs Plugins
 dayjs.extend(isBetween);
 dayjs.extend(isSameOrBefore);
-dayjs.extend(isSameOrAfter);
-dayjs.extend(utc);
-dayjs.extend(timezone);
 
 const props = defineProps({
     leave_requests: Object, // Changed to Object as it's likely paginated
@@ -171,18 +165,25 @@ const daysInMonth = computed(() => {
     // 2. Map Leaves (UTC -> Local)
     const allLeaves = props.leave_requests.data || props.leave_requests;
     allLeaves.forEach(l => {
-        const localStart = dayjs.utc(l.start_date).local();
-        const localEnd = dayjs.utc(l.end_date).local();
+        // 1. Convert to local time first to get the correct "Human" day
+        const localStart = dayjs(l.start_date + 'Z');
+        const localEnd = dayjs(l.end_date + 'Z');
         
-        let current = localStart.startOf('day');
-        const end = localEnd.startOf('day');
+        // 2. Create "Pure Date" objects (00:00:00) by formatting and re-parsing
+        // This ensures no 23:30 or 07:30 time residue affects the comparison logic
+        let current = dayjs(localStart.format('YYYY-MM-DD'));
+        const end = dayjs(localEnd.format('YYYY-MM-DD'));
         
-        // Loop safety + Increment logic
         while (current.isSameOrBefore(end, 'day')) {
             const dateStr = current.format('YYYY-MM-DD');
+            
             if (!leaveMap.has(dateStr)) leaveMap.set(dateStr, []);
-            leaveMap.get(dateStr).push(l);
-            current = current.add(1, 'day'); // CRITICAL: Incrementing breaks the loop
+            
+            if (!leaveMap.get(dateStr).some(existing => existing.id === l.id)) {
+                leaveMap.get(dateStr).push(l);
+            }
+            
+            current = current.add(1, 'day');
         }
     });
 
@@ -199,11 +200,12 @@ const daysInMonth = computed(() => {
         const monthDayStr = dateObj.format('MM-DD');
 
         const leavesOnDay = (leaveMap.get(dateStr) || []).map(l => {
-            const localStart = dayjs.utc(l.start_date).local();
-            const localEnd = dayjs.utc(l.end_date).local();
+            // Use the exact same formatting as the loop above
+            const localStartStr = dayjs(l.start_date + 'Z').format('YYYY-MM-DD');
+            const localEndStr = dayjs(l.end_date + 'Z').format('YYYY-MM-DD');
 
-            const isStart = localStart.isSame(dateObj, 'day');
-            const isEnd = localEnd.isSame(dateObj, 'day');
+            const isStart = localStartStr === dateStr;
+            const isEnd = localEndStr === dateStr;
             const isRowStart = dateObj.day() === 0;
 
             return {
@@ -243,7 +245,6 @@ const table = ref({
         // Conditional injection using the spread operator
         ...(show_total ? [{ label: 'Days', sortable: true, sort_label: 'total_days', width: 'w-12' }] : []),
         
-        { label: 'Reason', sortable: true, sort_label: 'reason', width: 'w-40' }, 
         { label: 'Approver', sortable: true, sort_label: 'approver', width: 'w-36' },
         { label: 'Approved Date', sortable: true, sort_label: 'approved_date', width: 'w-40' },
         { label: 'Status', sortable: true, sort_label: 'status.name', width: 'w-36' },
@@ -264,7 +265,6 @@ const buildSmartDB = () => {
     props.statuses.forEach(item => $db.push({id: item.id, text: item.name, field: 'Status'}));
     props.approvers.forEach(item => $db.push({id: item.id, text: item.full_name, field: 'Approver'}));
     props.requests.forEach(item => {
-        $db.push({id: -1, text: item.reason, field: 'Reason'});
         $db.push({id: -1, text: String(item.start_date), field: 'Start Date'});
         $db.push({id: -1, text: String(item.end_date), field: 'End Date'});
         $db.push({id: -1, text: String(item.approved_date), field: 'Approved Date'});
@@ -404,17 +404,17 @@ const holidayTooltip = (hol) => {
                                         <Link v-for="leave in cell.leave_requests" 
                                             :key="leave.id"
                                             :href="route('leave_request.show', leave.id)"
-                                            :title="`${leave.user.full_name}: ${leave.reason}`"
+                                            :style="{ 
+                                                backgroundColor: leave.leave_type?.color + '20', // Add '20' for 12% opacity (bg)
+                                                color: leave.leave_type?.color,                 // Full opacity for text
+                                                borderColor: leave.leave_type?.color + '40'     // 25% opacity for border
+                                            }"
                                             :class="[
                                                 'block text-[10px] py-0.5 px-1 truncate transition-all border-y z-0',
-                                                'bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200',
                                                 leave.isStart ? 'rounded-l ml-1 border-l' : '-ml-1',
                                                 leave.isEnd ? 'rounded-r mr-1 border-r' : '-mr-1'
-                                            ]">
-                                            <span v-if="leave.showLabel" class="whitespace-nowrap">
-                                                <strong>{{ leave.user.full_name }}</strong> <span class="opacity-75">{{ leave.reason }}</span>
-                                            </span>
-                                            &nbsp;
+                                            ]"
+                                        >{{ leave.user.full_name }} - {{ leave.leave_type.name }}
                                         </Link>
                                     </div>
 
@@ -445,8 +445,7 @@ const holidayTooltip = (hol) => {
                                     <td class="p-2">{{ leave_request.department?.name }}</td>
                                     <td class="p-2">{{ leave_request.formatted_start_date }}</td>
                                     <td class="p-2">{{ leave_request.formatted_end_date }}</td>
-                                    <td v-if="total_days" class="p-2">{{ leave_request.total_days }}</td>
-                                    <td class="p-2">{{ leave_request.reason }}</td>                     
+                                    <td v-if="total_days" class="p-2">{{ leave_request.total_days }}</td>                  
                                     <td class="p-2">{{ leave_request.approver?.full_name }}</td>
                                     <td class="p-2">{{ formatDateTimeTZ(leave_request.approved_date) }}</td>
                                     <td class="p-2">{{ leave_request.status?.name }}</td>

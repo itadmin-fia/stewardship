@@ -33,18 +33,23 @@ class DepartmentController extends Controller
             $sort = 'acting_head.first_name';
         if($sort == 'head_of_department')
             $sort = 'head.first_name';
+        if($sort == 'leave_approver_for_department')
+            $sort = 'approver.first_name';
         $page = $request->query('page', 1);
         session()->put('currentPage', $page);
         
         $departments = Department::leftJoin('staff as head', 'departments.head_id', 'head.id')
             ->leftJoin('staff as acting_head','departments.acting_head_id', 'acting_head.id')
+            ->leftJoin('staff as approver','departments.leave_approver_id', 'approver.id')
             ->when($request->filled('name'), fn($q) => $q->where('name', 'LIKE', '%' . $request->name . '%'))
             ->when($request->filled('head_of_department'), fn($q) => $q->where(fn($q) => $q->where('head.first_name', 'LIKE', '%' . $request->head_of_department . '%')->orWhere('head.last_name', 'LIKE', '%' . $request->head_of_department . '%')))
             ->when($request->filled('acting_head_of_department'), fn($q) => $q->where(fn($q) => $q->where('acting_head.first_name', 'LIKE', '%' . $request->acting_head_of_department . '%')->orWhere('acting_head.last_name', 'LIKE', '%' . $request->acting_head_of_department . '%')))
-            ->select('departments.id', 'name', 'head_id', 'acting_head_id')
+            ->when($request->filled('leave_approver_for_department'), fn($q) => $q->where(fn($q) => $q->where('approver.first_name', 'LIKE', '%' . $request->leave_approver_for_department . '%')->orWhere('approver.last_name', 'LIKE', '%' . $request->leave_approver_for_department . '%')))
+            ->select('departments.id', 'name', 'head_id', 'acting_head_id', 'leave_approver_id')
             ->withCount('staff')
             ->with('headOfDepartment:id,first_name,last_name')
             ->with('actingHeadOfDepartment:id,first_name,last_name')
+            ->with('leaveApproverForDepartment:id,first_name,last_name')
             ->orderBy($sort, $sort_direction)
             ->paginate(30)->withQueryString();
 
@@ -88,6 +93,7 @@ class DepartmentController extends Controller
             'name' => $request->name,
             'head_id' => $request->head_id,
             'acting_head_id' => $request->acting_head_id,
+            'leave_approver_id' => $request->leave_approver_id,
         ]);
 
         CacheHelper::Cache('departments', false, $department);        
@@ -101,7 +107,10 @@ class DepartmentController extends Controller
     public function show(Department $department)
     {
         return Inertia::render('Department/Show', [
-            'department' => $department->load('staff:id,first_name,last_name')->load('headOfDepartment:id,first_name,last_name')->load('actingHeadOfDepartment:id,first_name,last_name'),
+            'department' => $department->load('staff:id,first_name,last_name')
+                ->load('headOfDepartment:id,first_name,last_name')
+                ->load('actingHeadOfDepartment:id,first_name,last_name')
+                ->load('leaveApproverForDepartment:id,first_name,last_name'),
             'categories' => fn() => Category::where('type', 'staff')->select('id', 'type', 'name', 'code')->get(),
             'meal_types' => MealType::select('id', 'name', 'code', 'price')->get(),
             'notifications' => Notification::select('id', 'name')->orderBy('name', 'asc')->get(),
@@ -154,6 +163,7 @@ class DepartmentController extends Controller
             'name' => $request->name,
             'head_id' => $request->head_id,
             'acting_head_id' => $request->acting_head_id,
+            'leave_approver_id' => $request->leave_approver_id,
         ]);
 
         CacheHelper::Cache('departments', false, $department);

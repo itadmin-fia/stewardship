@@ -50,6 +50,17 @@ class Department extends Model
                         'default' => '',
     
                     ],
+                    [
+                        'name' => 'leave_approver_id',
+                        'type' => 'object_select',
+                        'label' => 'Leave Approver',
+                        'items' => 'staff',
+                        'item_label' => ['first_name', 'last_name'],
+                        'item_value' => 'id',
+                        'show_null_option' => true,
+                        'default' => '',
+    
+                    ],
                 ],
             ]            
         ];
@@ -63,6 +74,11 @@ class Department extends Model
     public function actingHeadOfDepartment(): BelongsTo
     {
         return $this->belongsTo(Staff::class, 'acting_head_id', 'id');
+    }
+
+    public function leaveApproverForDepartment(): BelongsTo
+    {
+        return $this->belongsTo(Staff::class, 'leave_approver_id', 'id');
     }
 
     public function staff(): BelongsToMany

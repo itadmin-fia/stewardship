@@ -22,6 +22,7 @@ const form = useForm({
     requires_attachment: false,
     is_paid: true,
     allow_negative_balance: false,
+    color: '#3b82f6',
 });
 
 let status = ref('')
@@ -85,6 +86,20 @@ const submit = () => {
                                             :id="input.name" 
                                             v-model:checked="form[input.name]" 
                                             :label="input.label"/>
+                                    </div>
+                                    <div v-if="input.type === 'color'">
+                                        <InputLabel :for="input.name" :value="input.label"/>
+                                        <input                                        
+                                            :aria-label="input.tooltip"
+                                            :title="input.tooltip"
+                                            :id="input.name" 
+                                            :type="input.type" 
+                                            :placeholder="input.placeholder"
+                                            type="color" 
+                                            v-model="form[input.name]" 
+                                            :required="input.required"
+                                        />
+                                        <InputError class="mt-2" :message="form.errors[input.name]" />
                                     </div>
                                 </div>
                             </div>

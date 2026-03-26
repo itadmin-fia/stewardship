@@ -78,6 +78,11 @@ const submit = () => {
                 } else {
                     // If no ID is returned, assume no attachment is needed and close
                     emit('close');
+                    router.reload({ 
+                        only: ['leave_requests'],
+                        preserveState: true,
+                        preserveScroll: true,
+                    });    
                 }
             },
             onError: () => {

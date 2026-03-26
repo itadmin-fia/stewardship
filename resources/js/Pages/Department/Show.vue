@@ -74,6 +74,15 @@ const breadcrumbs = [
                                 <span class="text-red-600" v-else>None</span>
                             </p>
                         </div>
+                        <div>
+                            <h3 class="uppercase text-xs font-bold text-primary-500">Leave Approver for Department</h3>
+                            <p>
+                                <Link :href="route('staff.show', department.acting_head_of_department?.id)" v-if="department.acting_head_of_department">
+                                {{ department.acting_head_of_department?.first_name }} {{ department.acting_head_of_department?.last_name }}
+                                </Link>
+                                <span class="text-red-600" v-else>None</span>
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

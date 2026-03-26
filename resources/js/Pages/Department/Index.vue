@@ -21,6 +21,7 @@ const props = defineProps({
 let name = ref(route().params.name ?? '')
 let head_of_department = ref(route().params.head_of_department ?? '')
 let acting_head_of_department = ref(route().params.acting_head_of_department ?? '')
+let leave_approver_for_department = ref(route().params.leave_approver_for_department ?? '')
 let sort = ref(route().params.sort ?? 'name')
 let sort_direction = ref(route().params.sort_direction ?? 'asc')
 console.log(sort);
@@ -28,6 +29,7 @@ const loading = ref(false)
 watch(name, throttle((value) => getRecords(), 300))
 watch(head_of_department, throttle((value) => getRecords(), 300))
 watch(acting_head_of_department, throttle((value) => getRecords(), 300))
+watch(leave_approver_for_department, throttle((value) => getRecords(), 300))
 
 const getRecords = () => {
     loading.value = true
@@ -36,6 +38,7 @@ const getRecords = () => {
         name: name.value, 
         head_of_department: head_of_department.value, 
         acting_head_of_department: acting_head_of_department.value, 
+        leave_approver_for_department: leave_approver_for_department.value,
         sort: sort.value, 
         sort_direction: sort_direction.value 
     }, {
@@ -97,6 +100,8 @@ const breadcrumbs = [
                                     </SortableTH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Acting Head" sort_label="acting_head_of_department" @setSort="setSort" width="w-48">
                                     </SortableTH>
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Leave Approver" sort_label="leave_approver_for_department" @setSort="setSort" width="w-48">
+                                    </SortableTH>
                                     <TH heading="" width="w-16">Staff</TH>
                                     <TH heading="" width="w-20"></TH>
                                 </tr>
@@ -128,6 +133,15 @@ const breadcrumbs = [
                                             placeholder="Search"
                                         />
                                     </td>
+                                    <td class="px-2 py-1">
+                                        <input
+                                            id="leave_approver_for_department"
+                                            type="text"
+                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                                            v-model="leave_approver_for_department"
+                                            placeholder="Search"
+                                        />
+                                    </td>
                                     <td class="px-2 py-1"></td>
                                     <td class="px-2 py-1"></td>
                                 </tr>
@@ -140,13 +154,18 @@ const breadcrumbs = [
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left" >
-                                        <Link :href="route('user.show', department.head_id)"v-if="department.head_of_department">
+                                        <Link :href="route('staff.show', department.head_id)"v-if="department.head_of_department">
                                             {{ department.head_of_department.first_name }} {{ department.head_of_department.last_name }}
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left">
-                                        <Link :href="route('user.show', department.acting_head_id)" v-if="department.acting_head_of_department">
+                                        <Link :href="route('staff.show', department.acting_head_id)" v-if="department.acting_head_of_department">
                                             {{ department.acting_head_of_department.first_name }} {{ department.acting_head_of_department.last_name }}
+                                        </Link>
+                                    </td>
+                                    <td class="p-2 text-left">
+                                        <Link :href="route('staff.show', department.leave_approver_id)" v-if="department.leave_approver_for_department">
+                                            {{ department.leave_approver_for_department.first_name }} {{ department.leave_approver_for_department.last_name }}
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left">{{ department.staff_count }}</td>

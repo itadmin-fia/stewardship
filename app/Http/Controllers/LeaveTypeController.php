@@ -64,6 +64,7 @@ class LeaveTypeController extends Controller
             'requires_attachment' => 'boolean',
             'is_paid' => 'boolean',
             'allow_negative_balance' => 'boolean',
+            'color' => ['required', 'string', 'regex:/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/'],
         ]);
 
         $leaveType = LeaveType::create($validated);
@@ -97,6 +98,7 @@ class LeaveTypeController extends Controller
             'requires_attachment' => 'boolean',
             'is_paid' => 'boolean',
             'allow_negative_balance' => 'boolean',
+            'color' => ['required', 'string', 'regex:/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/'],
         ]);
 
         $leaveType->update($validated);

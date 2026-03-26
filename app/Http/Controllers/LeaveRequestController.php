@@ -56,7 +56,7 @@ class LeaveRequestController extends Controller
             $start_date = Carbon::createFromDate($year, $month, 1)->startOfMonth();
             $end_date = $start_date->copy()->endOfMonth();
         } else {
-            $start_date = now();
+            $start_date = now()->addYear(-1);
             $end_date = now()->addYear();
         }
 
@@ -100,13 +100,16 @@ class LeaveRequestController extends Controller
                 ->orWhere('leave_requests.reason', 'LIKE', '%' . $request->search . '%')))
             ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('leave_requests.user_id', '=', $user->id)->orWhere('leave_requests.department_id', '=', $dept_id)))
             ->select('leave_requests.*')
-            ->with(['department:id,name', 'status:id,name', 'leave_type:id,name', 'user:id,first_name,last_name', 'approver:id,first_name,last_name'])
+            ->with(['department:id,name', 'status:id,name', 'leave_type:id,name,color', 'user:id,first_name,last_name', 'approver:id,first_name,last_name'])
             ->orderBy($sort, $sort_direction);
 
-        if ($isCalendar) {
+        if ($isCalendar) 
+        {
             $leave_requests = $query->get();
             $requests = []; // Keep payload light for calendar mode
-        } else {
+        } 
+        else 
+        {
             $leave_requests = $query->paginate(30)->withQueryString();
             
             // Restore the subset for SmartSearch DB
@@ -183,7 +186,7 @@ class LeaveRequestController extends Controller
         
         $validated['user_id'] = CacheHelper::User()->id;
         $department = Department::where('id', '=', $validated['department_id'])->first();
-        $dept_staff_id = $department?->acting_head_id ?? $department->head_id;
+        $dept_staff_id = $department?->leave_approver_id ?? $department?->acting_head_id ?? $department->head_id;
         $dept_user = User::where('staff_id', '=', $dept_staff_id)->first(); 
             
         $validated['approver_id'] = $dept_user->id;
@@ -194,7 +197,7 @@ class LeaveRequestController extends Controller
         $this->set_approval($leave_request);
 
         return back()->with([
-            'success' => 'Leave request for ' . $leave_request->total_days . ' days submitted.',
+            'success' => 'Leave request submitted.',
             'id' => $leave_request->id,
         ]);
     }
@@ -296,7 +299,7 @@ class LeaveRequestController extends Controller
         } 
         else {
             // This is a standard edit of the request details
-            if ($leave_request->date_approved && !$canEdit) {
+            if ($leave_request->approved_date && !$canEdit) {
                 return back()->with('error', 'Actioned leave requests cannot be modified.');
             }
 
@@ -307,15 +310,27 @@ class LeaveRequestController extends Controller
                 Carbon::parse($request->end_date)
             );
 
-            $validated['status_id'] = $this->should_reset_approval($validated, $leave_request);
+            $notify = false;
 
-            if($leave_request->status_id <> $validated['status_id'])
-            {                
-                $this->set_approval($leave_request);
-                $validated['approved_date'] = null;
+            if($user->admin === false)//Only run for non-admins
+            {
+                $validated['status_id'] = $this->should_reset_approval($validated, $leave_request);                
+
+                if($leave_request->status_id <> $validated['status_id'])
+                {
+                    $department = Department::where('id', '=', $leave_request->department_id)->first();
+                    $dept_staff_id = $department?->leave_approver_id ?? $department?->acting_head_id ?? $department->head_id;
+                    $dept_user = User::where('staff_id', '=', $dept_staff_id)->first();
+                    $validated['approver_id'] = $dept_user->id;
+                    $validated['approved_date'] = null;
+                    $notify = true;
+                }
             }
 
             $leave_request->update($validated);
+
+            if($notify === true)
+                $this->set_approval($leave_request);
 
             return back()->with('success', 'Leave request updated successfully.');
         }
@@ -386,9 +401,7 @@ class LeaveRequestController extends Controller
 
     private function set_approval(LeaveRequest $leave_request)
     {
-        $department = Department::where('id', '=', $leave_request->department_id)->first();
-        $dept_staff_id = $department?->acting_head_id ?? $department->head_id;
-        $dept_user = User::where('staff_id', '=', $dept_staff_id)->first();
+        $dept_user = User::where('id', '=', $leave_request->approver_id)->first();
         $create_user = User::where('id', '=', $leave_request->user_id)->first();
         $sql = 'insert into user_notifications (user_id, notification_id) select u.id, a.id FROM users u JOIN notifications a ON a.id = ? AND u.id IN (?,?)  
             WHERE NOT EXISTS(SELECT 1 FROM user_notifications u2 WHERE u2.user_id = u.id AND u2.notification_id = a.id)';        
