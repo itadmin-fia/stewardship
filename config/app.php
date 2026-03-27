@@ -25,7 +25,7 @@ return [
 	| or any other location as required by the application or its packages.
 	*/
 
-	'version' => '1.2.2',
+	'version' => '1.2.3',
 
     /*
     |--------------------------------------------------------------------------
@@ -164,6 +164,7 @@ return [
     'gogl_redirect' => env('GOGL_REDIRECT'),
 	'gogl_token_url' => env('GOGL_TOKEN_URL'),
     'gogl_auth_url' => env('GOGL_AUTH_URL'),   
+	'gogl_data_sheet_id' => env('GOGL_DATA_SHEET_ID'),   
 
 	'gogl_calendar_api_url' => env('GOGL_CALENDAR_API_URL'),
 	'gogl_drive_api_url' => env('GOGL_DRIVE_API_URL'),

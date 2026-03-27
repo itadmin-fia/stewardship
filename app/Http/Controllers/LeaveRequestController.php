@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Department;
 use App\Models\User;
 use App\Models\GoogleApi;
+use Illuminate\Support\Facades\Log;
 
 class LeaveRequestController extends Controller
 {
@@ -297,6 +298,12 @@ class LeaveRequestController extends Controller
             $created_user = User::where('id', '=', $leave_request->user_id)->first();
             $this->send_notification($leave_request, $created_user, 'mail.approval_notification', $leave_request->status->name);
 
+            if($request->status_id === CacheHelper::approved_id())
+            {
+                $hr_user = User::where('email', '=', 'hr.officer@fia.edu.ph')->first();
+                $this->send_notification($leave_request, $hr_user, 'mail.approval_notification', $leave_request->status->name);
+            }
+
             $this->sync_google_sheet($leave_request);
 
             return back()->with('success', 'Leave request status updated.');
@@ -381,6 +388,8 @@ class LeaveRequestController extends Controller
             return back()->with('error', 'You cannot delete a request that has already been processed.');
         }
 
+        $this->delete_from_google_sheet($leave_request);
+
         $leave_request->delete();
 
         return back()->with('success', 'Leave request permanently removed.');
@@ -426,31 +435,43 @@ class LeaveRequestController extends Controller
     {
         $holidays = Holiday::whereBetween('holiday_date', [$start->toDateString(), $end->toDateString()])
             ->pluck('holiday_date')
-            ->map(fn($date) => $date->format('Y-m-d'))
+            ->map(fn($date) => Carbon::parse($date)->format('Y-m-d'))
             ->toArray();
 
         $totalDays = 0.0;
         $period = CarbonPeriod::create($start->copy()->startOfDay(), $end->copy()->startOfDay());
 
         foreach ($period as $date) {
-            if ($date->isWeekend() || in_array($date->format('Y-m-d'), $holidays)) {
+            // Skip Sundays and Holidays
+            if ($date->isSunday() || in_array($date->format('Y-m-d'), $holidays)) {
                 continue;
             }
 
-            $workStart = $date->copy()->setHour(8)->setMinute(0);
-            $workEnd = $date->copy()->setHour(17)->setMinute(0);
+            // Set hours based on the day of the week
+            if ($date->isSaturday()) {
+                $workStart = $date->copy()->setTime(7, 0); // 7:00 AM
+                $workEnd = $date->copy()->setTime(16, 0);  // 4:00 PM
+            } else {
+                $workStart = $date->copy()->setTime(7, 30); // 7:30 AM
+                $workEnd = $date->copy()->setTime(16, 30);  // 4:30 PM
+            }
             
+            // Calculate the overlap of the leave request with the working window
             $actualStart = $date->isSameDay($start) ? ($start->gt($workStart) ? $start : $workStart) : $workStart;
             $actualEnd = $date->isSameDay($end) ? ($end->lt($workEnd) ? $end : $workEnd) : $workEnd;
 
             if ($actualStart->lt($actualEnd)) {
-                $hours = $actualStart->diffInMinutes($actualEnd) / 60;
-                $dayDecimal = min($hours, 8) / 8;
+                $minutes = $actualStart->diffInMinutes($actualEnd);
+                $hours = $minutes / 60;
+                
+                // Assuming 8 hours of actual work per day (excluding lunch)
+                // If your full day is actually 9 hours, change the / 8 to / 9.
+                $dayDecimal = min($hours, 8) / 9;
                 $totalDays += $dayDecimal;
             }
         }
 
-        return round($totalDays, 2);
+        return (float) round($totalDays, 2);
     }
 
     private function send_notification(LeaveRequest $leave_request, User $user, String $markDown = 'mail.approval_notification', String $status = 'Approval')
@@ -469,10 +490,11 @@ class LeaveRequestController extends Controller
 
         $google_api = CacheHelper::CacheObj('googleApi');
         if (!$google_api || !$google_api->is_valid()) {
-            return back()->with('error','Google Sheets Unavailable');
+            Log::error("Google Sheets Sync: Could not sync row for ID {$leave_request->id} - API Unavailable");
+            return;
         }
 
-        $spreadsheetId = '10fi60vdKk09jQOGL3A8-RV9wcLUt3ppokXlrt4AdzD4';
+        $spreadsheetId = $google_api->data_sheet_id;
         $sheetName = 'Leave'; // Using the name is safer than index '0' for ranges
 
         // 1. Prepare Data Row
@@ -529,6 +551,63 @@ class LeaveRequestController extends Controller
             // APPEND NEW ROW
             $appendRange = "{$sheetName}!A1";
             $google_api->POST(GoogleApi::SHEETS, "{$spreadsheetId}/values/{$appendRange}:append?valueInputOption=USER_ENTERED", $requestBody);
+        }
+    }
+
+    private function delete_from_google_sheet(LeaveRequest $leave_request)
+    {
+        // If it wasn't approved, it likely wasn't synced (based on your logic)
+        if($leave_request->approved_date === null)
+            return;
+
+        $google_api = CacheHelper::Cache('googleApi');
+        if (!$google_api || !$google_api->is_valid()) {
+            // Since this is likely called during a destroy method, we log rather than return back
+            Log::error("Google Sheets Sync: Could not delete row for ID {$leave_request->id} - API Unavailable");
+            return;
+        }
+
+        $spreadsheetId = $google_api->data_sheet_id;
+        $sheetName = 'Leave'; 
+
+        // 1. Find the Row Index (Search Column A)
+        $rangeA = "{$sheetName}!A:A";
+        $existingData = $google_api->GET($google_api::SHEETS, "{$spreadsheetId}/values/{$rangeA}");
+
+        $rowIndex = -1;
+        if (isset($existingData['values'])) {
+            foreach ($existingData['values'] as $index => $row) {
+                if (isset($row[0]) && $row[0] == $leave_request->id) {
+                    $rowIndex = $index; // Keep it 0-indexed for the Delete request
+                    break;
+                }
+            }
+        }
+
+        // 2. If found, send the delete request
+        if ($rowIndex !== -1) {
+            // We need the Sheet ID (the numeric gid), not just the name, for internal BatchUpdates
+            // For your sheet, you mentioned the gid is '0'
+            $sheetIdInt = 0; 
+
+            $requestBody = new \stdClass();
+            $requestBody->object = [
+                'requests' => [
+                    [
+                        'deleteDimension' => [
+                            'range' => [
+                                'sheetId' => $sheetIdInt,
+                                'dimension' => 'ROWS',
+                                'startIndex' => $rowIndex,
+                                'endIndex' => $rowIndex + 1
+                            ]
+                        ]
+                    ]
+                ]
+            ];
+
+            // The endpoint for batchUpdate is the spreadsheet itself, not a range
+            $google_api->POST($google_api::SHEETS, "{$spreadsheetId}:batchUpdate", $requestBody);
         }
     }
 }

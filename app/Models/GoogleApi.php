@@ -30,6 +30,7 @@ class GoogleApi extends BaseApi
     public string $redirect;
     public string $token_url;
     public string $auth_url;    
+    public string $data_sheet_id;
     public array $api_urls = [];
 
     // Ensure this model only interacts with Google records
@@ -57,6 +58,7 @@ class GoogleApi extends BaseApi
             $this->redirect = config('app.gogl_redirect');
             $this->token_url = config('app.gogl_token_url');
             $this->auth_url = config('app.gogl_auth_url');
+            $this->data_sheet_id = config('app.gogl_data_sheet_id');
             
             // Assigning values to the array using the enumerators
             $this->api_urls[self::CALENDAR] = config('app.gogl_calendar_api_url');

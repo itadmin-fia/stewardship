@@ -96,6 +96,44 @@ const submit = () => {
 const handleAttachment = (attachments) => {
     attachmentCount.value = attachments.count;
 };
+
+const lastDates = ref({
+    start_date: '',
+    end_date: ''
+});
+
+const handleDateSnap = (fieldName) => {
+    const currentValue = form[fieldName];
+    if (!currentValue) return;
+
+    // 1. Extract the current parts
+    const [currentDate, currentTime] = currentValue.split('T');
+
+    // 2. Check if the DATE part actually changed
+    if (currentDate !== lastDates.value[fieldName]) {
+        
+        // The date is different, so the user likely just clicked a new day in the picker.
+        // We now determine the "Smart Default" for this new day.
+        const dateObj = new Date(currentDate + 'T00:00');
+        const isSaturday = dateObj.getDay() === 6;
+
+        let targetTime = '';
+        if (fieldName === 'start_date') {
+            targetTime = isSaturday ? '07:00' : '07:30';
+        } else if (fieldName === 'end_date') {
+            targetTime = isSaturday ? '16:00' : '16:30';
+        }
+
+        // 3. Update the form with the smart default
+        form[fieldName] = `${currentDate}T${targetTime}`;
+
+        // 4. Update our tracker so the NEXT hit (time change) doesn't trigger this
+        lastDates.value[fieldName] = currentDate;
+    } 
+    // If currentDate === lastDates.value[fieldName], the user is just changing 
+    // the TIME part on the same day, so we do nothing and let them keep their value.
+};
+
 </script>
 
 <template>
@@ -163,6 +201,7 @@ const handleAttachment = (attachments) => {
                                             :required="input.required"
                                             :placeholder="input.placeholder"
                                             :title="input.tooltip"
+                                            @input="input.type === 'datetime-local' ? handleDateSnap(input.name) : null"
                                         />
                                     </template>
 

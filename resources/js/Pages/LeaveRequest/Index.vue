@@ -5,7 +5,7 @@ import CreateButton from '@/Components/CreateButton.vue';
 import EditButton from '@/Components/EditButton.vue';
 import DeleteButton from '@/Components/DeleteButton.vue';
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
-import { Head, router, Link } from '@inertiajs/vue3';
+import { Head, router, Link, usePage } from '@inertiajs/vue3';
 import dayjs from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
@@ -31,6 +31,8 @@ const props = defineProps({
     requests: Array,
     holidays: Array,
 });
+
+const page = usePage();
 
 const getInitialDate = () => {
     const { month, year } = route().params;
@@ -288,6 +290,11 @@ const breadcrumbs = computed(() => [
 const holidayTooltip = (hol) => {
     return `${hol.name}: ${(hol.is_recurring ? 'Annual ' : '')}${(hol.is_non_working ? 'Special Non-Working ' : '')}${(hol.is_working ? 'Special Working' : '')}`;
 }
+
+const check_view = (leave) => {
+    const $user = page.props.auth.user;
+    return ($user?.admin || ($user?.role?.permissions?.['leave_request'] ?? 0) > 5 || $user?.id === leave.approver_id || $user?.id === leave.user_id);    
+} 
 </script>
 
 <template>
@@ -392,7 +399,7 @@ const holidayTooltip = (hol) => {
 
                                     <div class="flex flex-col gap-1 flex-grow overflow-hidden">
                                         <template v-for="(leave, slotIdx) in cell.leave_requests" :key="slotIdx">
-                                            <Link v-if="leave" 
+                                            <Link v-if="leave && check_view(leave) === true" 
                                                 :href="route('leave_request.show', leave.id)"
                                                 :style="{ 
                                                         backgroundColor: leave.leave_type?.color + '20', 
@@ -412,7 +419,21 @@ const holidayTooltip = (hol) => {
                                             >
                                                 {{ (leave.showLabel ? leave.user.full_name + ' - ' + leave.leave_type.name : '') }}
                                             </Link>
-                                            <div v-else class="h-5"></div>
+                                            <div v-else :style="{ 
+                                                        backgroundColor: leave.leave_type?.color + '20', 
+                                                        color: leave.leave_type?.color,                 
+                                                        borderColor: leave.leave_type?.color + '40',
+                                                        // Add the diagonal stripes if not approved
+                                                        backgroundImage: !leave.approved_date 
+                                                            ? `repeating-linear-gradient(45deg, transparent, transparent 5px, ${leave.leave_type?.color}15 5px, ${leave.leave_type?.color}15 10px)` 
+                                                            : 'none'
+                                                    }"
+                                                :class="[
+                                                    'block text-[10px] h-5 leading-5 px-1 truncate border-y relative transition-all font-medium',
+                                                    leave.isStart ? 'rounded-l-md ml-1 border-l' : '-ml-2 border-l-0',
+                                                    leave.isEnd ? 'rounded-r-md mr-1 border-r' : '-mr-2 border-r-0',
+                                                    !leave.approved_date ? 'opacity-80' : '',
+                                                ]">{{ (leave.showLabel ? leave.user.full_name + ' - ' + leave.leave_type.name : '') }}</div>
                                         </template>
                                     </div>
 
@@ -422,7 +443,7 @@ const holidayTooltip = (hol) => {
                                             :compact="isCompact"
                                             :admin="$page.props.auth.user.admin" 
                                             :permission="$page.props.auth.user.role?.permissions?.['leave_request'] ?? 0" 
-                                            :block="cell.isPast" 
+                                            :block="false" 
                                             :href="route('leave_request.create', { date: cell.date })" 
                                             :dynamic="true" 
                                         />
