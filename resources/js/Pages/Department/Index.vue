@@ -36,6 +36,7 @@ const getRecords = () => {
     router.get(route('department.index'), { 
         only: ['departments'],
         name: name.value, 
+        sub_department: sub_department.value,
         head_of_department: head_of_department.value, 
         acting_head_of_department: acting_head_of_department.value, 
         leave_approver_for_department: leave_approver_for_department.value,
@@ -96,6 +97,8 @@ const breadcrumbs = [
                                 <tr class="border-b-2 border-gray-800">
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Name" sort_label="name" @setSort="setSort" width="w-56">
                                     </SortableTH>
+                                    <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Sub Department Of" sort_label="name" @setSort="setSort" width="w-56">
+                                    </SortableTH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Head" sort_label="head_of_department" @setSort="setSort" width="w-48">
                                     </SortableTH>
                                     <SortableTH :sort="sort" :sort_direction="sort_direction" heading="Acting Head" sort_label="acting_head_of_department" @setSort="setSort" width="w-48">
@@ -112,6 +115,15 @@ const breadcrumbs = [
                                             type="text"
                                             class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
                                             v-model="name"
+                                            placeholder="Search"
+                                        />
+                                    </td>
+                                    <td class="px-2 py-1">
+                                        <input
+                                            id="sub_department"
+                                            type="text"
+                                            class="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-xs"
+                                            v-model="sub_department"
                                             placeholder="Search"
                                         />
                                     </td>
@@ -151,6 +163,11 @@ const breadcrumbs = [
                                     <td class="p-2 text-left">
                                         <Link :href="route('department.show', department.id)">
                                             {{ department.name }}
+                                        </Link>
+                                    </td>
+                                    <td class="p-2 text-left" >
+                                        <Link :href="route('department.show', department.sub_department_id)" v-if="department.sub_department">
+                                            {{ department.sub_department.name }}
                                         </Link>
                                     </td>
                                     <td class="p-2 text-left" >

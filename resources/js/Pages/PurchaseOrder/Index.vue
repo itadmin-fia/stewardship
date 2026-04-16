@@ -143,6 +143,33 @@ const refreshList = () => {
     })
 }
 
+const getDueDateColor = (order) => {
+    const status = order.status.name;
+    
+    // 1. Exit if status is Delivered or Complete
+    if (status === 'Delivered' || status === 'Complete') {
+        return ''; 
+    }
+
+    const dueDate = new Date(order.date_required);
+    const today = new Date();
+    
+    // Set 'today' to midnight to compare only dates
+    today.setHours(0, 0, 0, 0);
+
+    // Calculate the difference in time
+    const twoWeeksFromNow = new Date();
+    twoWeeksFromNow.setDate(today.getDate() + 14);
+
+    if (dueDate < today) {
+      return 'color: red; font-weight: bold;'; // Already occurred
+    } else if (dueDate <= twoWeeksFromNow) {
+      return 'color: orange; font-weight: bold;'; // Within next 2 weeks
+    }
+
+    return ''; // Default (no special color)
+}
+
 const breadcrumbs = [
     {
         label: 'Purchase Orders',
@@ -153,6 +180,8 @@ const breadcrumbs = [
         href: ''
     },
 ]
+
+
 
 </script>
 
@@ -191,7 +220,7 @@ const breadcrumbs = [
                                     </td>
                                     <td class="p-2 text-left">{{ purchase_order.supplier }}</td>                     
                                     <td class="p-2 text-left">{{ formatDateTZ(purchase_order.date) }}</td>
-                                    <td class="p-2 text-left">{{ formatDateTZ(purchase_order.date_required) }}</td>
+                                    <td class="p-2 text-left" :style="getDueDateColor(purchase_order)">{{ formatDateTZ(purchase_order.date_required) }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.priority.name }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.status.name }}</td>
                                     <td class="p-2 text-left">{{ $format.php(purchase_order.total) }}</td>

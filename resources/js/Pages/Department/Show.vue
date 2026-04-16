@@ -57,6 +57,15 @@ const breadcrumbs = [
                             <p>{{ department.name }}</p>
                         </div>
                         <div>
+                            <h3 class="uppercase text-xs font-bold text-primary-500">Sub Department Of</h3>
+                            <p>
+                                <Link :href="route('department.show', department.sub_department_id)" v-if="department.sub_department">
+                                    {{ department.sub_department.name }}
+                                </Link>
+                                <span class="text-red-600" v-else>None</span>
+                            </p>
+                        </div>
+                        <div>
                             <h3 class="uppercase text-xs font-bold text-primary-500">Head of Department</h3>
                             <p>
                                 <Link :href="route('staff.show', department.head_of_department?.id)" v-if="department.head_of_department">

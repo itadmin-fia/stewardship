@@ -60,7 +60,7 @@ const submit = () => {
             <Breadcrumbs :breadcrumbs="breadcrumbs" />
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
-                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8">
+                    <div class="bg-white shadow-sm sm:rounded-lg p-4 sm:p-8">
                         
                         
                         <form @submit.prevent="submit" class="grid gap-4">

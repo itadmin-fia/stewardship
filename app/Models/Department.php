@@ -29,6 +29,16 @@ class Department extends Model
             [
                 'inputs' => [
                     [
+                        'name' => 'sub_department_id',
+                        'type' => 'object_select',
+                        'label' => 'Sub Department Of',
+                        'items' => 'departments',
+                        'item_label' => 'name',
+                        'item_value' => 'id',
+                        'show_null_option' => true,
+                        'default' => '',    
+                    ],
+                    [
                         'name' => 'head_id',
                         'type' => 'object_select',
                         'label' => 'Head of Department',
@@ -58,8 +68,7 @@ class Department extends Model
                         'item_label' => ['first_name', 'last_name'],
                         'item_value' => 'id',
                         'show_null_option' => true,
-                        'default' => '',
-    
+                        'default' => '',    
                     ],
                 ],
             ]            
@@ -84,5 +93,10 @@ class Department extends Model
     public function staff(): BelongsToMany
     {
         return $this->belongsToMany(Staff::class, 'department_staff', 'department_id', 'staff_id');
+    }
+
+    public function subDepartment(): BelongsTo
+    {
+        return $this->belongsTo(Department::class, 'sub_department_id', 'id');
     }
 }

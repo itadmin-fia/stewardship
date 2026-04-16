@@ -99,6 +99,7 @@ class PurchaseOrderController extends Controller
             ->when($field === 'description', fn($q) => $q->where('purchase_orders.description', 'LIKE', '%' . $request->search . '%'))
             ->when($field === 'status', fn($q) => $q->where('purchase_orders.status_id', '=', $request->id))
             ->when($field === 'priority', fn($q) => $q->where('purchase_orders.priority_id', '=', $request->id))
+            ->when($field === 'supplier', fn($q) => $q->where('purchase_orders.xero_contact_id', '=', $request->id))
             ->when($field === 'total', fn($q) => $q->where('purchase_orders.total', '=', $request->search))
             ->when($field === 'date', fn($q) => $q->whereDate('purchase_orders.date', '=', $date))
             ->when($field === 'date_required', fn($q) => $q->whereDate('purchase_orders.date_required', '=', $date_required))
