@@ -143,7 +143,7 @@ class PurchaseOrderController extends Controller
         $user = CacheHelper::User();;
                 
         $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
-        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] ?? 0 >= 5;
+        $canEdit = $user->admin ? true : ($user->role->permissions['purchase_order'] ?? 0) >= 5;
         $departments = [];
         if($canEdit == false)
             $departments = CacheHelper::CacheFind('departments', 'id', $defaultDepts);
@@ -219,7 +219,7 @@ class PurchaseOrderController extends Controller
         $user = CacheHelper::User();;
                 
         $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
-        $canEdit = $user->admin ? true : $user->role->permissions['purchase_order'] ?? 0 >= 5;
+        $canEdit = $user->admin ? true : ($user->role->permissions['purchase_order'] ?? 0) >= 5;
         $departments = [];
         if($canEdit == false)
             $departments = CacheHelper::CacheFind('departments', 'id', $defaultDepts);

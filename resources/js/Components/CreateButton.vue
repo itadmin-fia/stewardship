@@ -50,7 +50,7 @@ const openDynamicModal = () => {
         <Link v-if="canEdit && !block" :href="href" 
 	        :aria-label="props.tooltip"
 	        :title="props.tooltip"
-            :class="[(!compact ? 'px-2 py-1' : 'px-1 py-1'), 'inline-flex items-center bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150']">
+            :class="[(!compact ? 'px-2 py-1' : 'px-1 py-1'), 'inline-flex items-center bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150']">
             <PlusIcon :class="[(!compact ? 'h-5 w-5' : 'h-3 w-3'), 'text-white']"/>
         </Link>
     </template>
@@ -62,7 +62,7 @@ const openDynamicModal = () => {
             @click.stop="openDynamicModal" 
 	        :aria-label="props.tooltip"
 	        :title="props.tooltip"
-            :class="[(!compact ? 'px-2 py-1' : 'px-1 py-1'), 'inline-flex items-center bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150']">
+            :class="[(!compact ? 'px-2 py-1' : 'px-1 py-1'), 'inline-flex items-center bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150']">
             <PlusIcon :class="[(!compact ? 'h-5 w-5' : 'h-3 w-3'), 'text-white']"/>
         </button>
     </template>

@@ -309,7 +309,7 @@ const check_view = (leave) => {
                         href="https://docs.google.com/spreadsheets/d/10fi60vdKk09jQOGL3A8-RV9wcLUt3ppokXlrt4AdzD4/edit" 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        class="px-2 py-1 inline-flex items-center bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 focus:bg-green-700 active:bg-green-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                        class="px-2 py-1 inline-flex items-center bg-primary-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-primary-700 focus:bg-primary-700 active:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150">
                         <DocumentMagnifyingGlassIcon class="h-5 w-5 text-white"/>Sheet
                     </a>
                     <CreateButton 

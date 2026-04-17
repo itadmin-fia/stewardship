@@ -5,6 +5,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Console\Output\ConsoleOutput;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -29,6 +30,19 @@ return new class extends Migration
         } else {
             $output->writeln('<comment>Note: sub_department_id already exists. Skipping...</comment>');
         }
+
+        $output->writeln('  Drop/Create sp_get_dept_users');
+        //Create the sproc to get department heads
+        DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_users");
+        DB::unprepared("
+            CREATE PROCEDURE sp_get_dept_users()
+            BEGIN
+                SELECT u.id as user_id, COALESCE(d.sub_department_id, d.id) as dept_id FROM users u
+                LEFT JOIN department_staff ds ON ds.staff_id = u.staff_id
+                LEFT JOIN departments d ON d.head_id = u.staff_id OR d.acting_head_id = u.staff_id OR ds.department_id = d.id                
+                order by COALESCE(d.sub_department_id, d.id) desc, u.id asc;
+            END
+        ");
     }
 
     /**
@@ -51,5 +65,18 @@ return new class extends Migration
         } else {
             $output->writeln('<comment>Note: sub_department_id column not found. Nothing to drop.</comment>');
         }
+
+        $output->writeln('  Drop/Create sp_get_dept_users');
+        //Create the sproc to get department heads
+        DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_users");
+        DB::unprepared("
+            CREATE PROCEDURE sp_get_dept_users()
+            BEGIN
+                SELECT u.id as user_id, COALESCE(d.id, ds.department_id) as dept_id FROM users u
+                LEFT JOIN departments d ON d.head_id = u.staff_id OR d.acting_head_id = u.staff_id
+                LEFT JOIN department_staff ds ON ds.staff_id = u.staff_id
+                order by COALESCE(d.id, ds.department_id) desc, u.id asc;
+            END
+        ");
     }
 };

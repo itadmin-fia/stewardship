@@ -154,7 +154,7 @@ class LeaveRequestController extends Controller
         $user = CacheHelper::User();
                 
         $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
-        $canEdit = $user->admin ? true : $user->role->permissions['leave_type'] > 5;
+        $canEdit = $user->admin ? true : ($user->role->permissions['leave_type'] ?? 0) > 5;
         $departments = [];
         if($canEdit == false)
             $departments = CacheHelper::CacheFind('departments', 'id', $defaultDepts);
@@ -212,7 +212,7 @@ class LeaveRequestController extends Controller
     {
         // Ensure user can't edit a request that is already approved/actioned
         $user = CacheHelper::User();
-        $canEdit = $user->admin ? true : $user->role->permissions['leave_type'] > 5;
+        $canEdit = $user->admin ? true : ($user->role->permissions['leave_type'] ?? 0) > 5;
         if ($leave_request->date_approved && !$canEdit) {
             return back()->with('error', 'Actioned leave requests cannot be modified.');
         }
@@ -415,7 +415,7 @@ class LeaveRequestController extends Controller
     }
 
     private function set_approval(LeaveRequest $leave_request)
-    {
+    {        
         $dept_user = User::where('id', '=', $leave_request->approver_id)->first();
         $create_user = User::where('id', '=', $leave_request->user_id)->first();
         $sql = 'insert into user_notifications (user_id, notification_id) select u.id, a.id FROM users u JOIN notifications a ON a.id = ? AND u.id IN (?,?)  
