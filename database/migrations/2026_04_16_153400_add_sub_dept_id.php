@@ -35,12 +35,26 @@ return new class extends Migration
         //Create the sproc to get department heads
         DB::unprepared("DROP PROCEDURE IF EXISTS sp_get_dept_users");
         DB::unprepared("
-            CREATE PROCEDURE sp_get_dept_users()
+            CREATE PROCEDURE sp_get_dept_users(IN p_mode INT)
             BEGIN
-                SELECT u.id as user_id, COALESCE(d.sub_department_id, d.id) as dept_id FROM users u
+                SET p_mode = IFNULL(p_mode, 0);
+                SELECT 
+                    u.id AS user_id, 
+                    CASE 
+                        WHEN p_mode = 1 THEN d.id 
+                        ELSE COALESCE(d.sub_department_id, d.id) 
+                    END AS dept_id 
+                FROM users u
                 LEFT JOIN department_staff ds ON ds.staff_id = u.staff_id
-                LEFT JOIN departments d ON d.head_id = u.staff_id OR d.acting_head_id = u.staff_id OR ds.department_id = d.id                
-                order by COALESCE(d.sub_department_id, d.id) desc, u.id asc;
+                LEFT JOIN departments d ON d.head_id = u.staff_id 
+                    OR d.acting_head_id = u.staff_id 
+                    OR ds.department_id = d.id                
+                ORDER BY 
+                    CASE 
+                        WHEN p_mode = 1 THEN d.id 
+                        ELSE COALESCE(d.sub_department_id, d.id) 
+                    END DESC, 
+                    u.id ASC;
             END
         ");
     }
