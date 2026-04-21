@@ -153,7 +153,7 @@ class LeaveRequestController extends Controller
     {
         $user = CacheHelper::User();
                 
-        $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
+        $defaultDepts = array_column(CacheHelper::CacheFind('deptUsersRollup', 'user_id', [$user->id]), 'dept_id');
         $canEdit = $user->admin ? true : ($user->role->permissions['leave_type'] ?? 0) > 5;
         $departments = [];
         if($canEdit == false)
@@ -217,7 +217,7 @@ class LeaveRequestController extends Controller
             return back()->with('error', 'Actioned leave requests cannot be modified.');
         }
 
-        $defaultDepts = array_column(CacheHelper::CacheFind('deptUsers', 'user_id', [$user->id]), 'dept_id');
+        $defaultDepts = array_column(CacheHelper::CacheFind('deptUsersRollup', 'user_id', [$user->id]), 'dept_id');
         $departments = [];
         if($canEdit == false)
             $departments = CacheHelper::CacheFind('departments', 'id', $defaultDepts);

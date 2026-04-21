@@ -48,7 +48,12 @@ class PurchaseOrder extends Model
 
     public function getSupplierAttribute()
     {
-        return $this->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $this->xero_contact_id)['name'] : '';
+        try{
+            return $this->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $this->xero_contact_id)['name'] : '';
+        }
+        catch(\Exception $e){
+            return '';
+        }
     }
 
     public function to_xero_invoice()

@@ -40,14 +40,26 @@ var form = useForm({
     options: '?page=1&pageSize=250'
 });
 
+// Calculate dynamic dates
+const today = new Date();
+
+// 10 months before today
+const dateFrom = new Date(today.getFullYear(), today.getMonth() - 10, today.getDate())
+  .toISOString().split('T')[0];
+
+// 12 months after today
+const dateTo = new Date(today.getFullYear(), today.getMonth() + 12, today.getDate())
+  .toISOString().split('T')[0];
+
 const endpoints = [
-    {name: 'Accounts', options: '?page=1&pageSize=25&where=Status="ACTIVE"&order=Name'} , 
-    {name: 'Budgets', options: '/940f0a1e-3247-4197-911a-041cbcac590a?DateFrom=2025-07-01&DateTo=2026-06-30'},
-    {name: 'Contacts', options: '?where=IsSupplier%3D%3DTrue'},
-    {name: 'Invoices', options: '?page=1&pageSize=25&where=Status="PAID"'}, 
-    {name: 'Organisation', options: ''}, 
-    {name: 'PurchaseOrders', options: '?page=1&pageSize=25&Status=BILLED'},
-    {name: 'Reports', options: '/TrialBalance'}
+    { name: 'Accounts', options: '?page=1&pageSize=25&where=Status="ACTIVE"&order=Name' },
+    // Using template literals to inject the dynamic variables
+    { name: 'Budgets', options: `/940f0a1e-3247-4197-911a-041cbcac590a?DateFrom=${dateFrom}&DateTo=${dateTo}` },
+    { name: 'Contacts', options: '?where=IsSupplier%3D%3DTrue' },
+    { name: 'Invoices', options: '?page=1&pageSize=25&where=Status="PAID"' },
+    { name: 'Organisation', options: '' },
+    { name: 'PurchaseOrders', options: '?page=1&pageSize=25&Status=BILLED' },
+    { name: 'Reports', options: '/TrialBalance' }
 ];
 var api_data = {};
 

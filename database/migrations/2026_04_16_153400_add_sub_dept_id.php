@@ -41,7 +41,7 @@ return new class extends Migration
                 SELECT 
                     u.id AS user_id, 
                     CASE 
-                        WHEN p_mode = 1 THEN d.id 
+                        WHEN p_mode = 0 THEN d.id 
                         ELSE COALESCE(d.sub_department_id, d.id) 
                     END AS dept_id 
                 FROM users u
@@ -51,7 +51,7 @@ return new class extends Migration
                     OR ds.department_id = d.id                
                 ORDER BY 
                     CASE 
-                        WHEN p_mode = 1 THEN d.id 
+                        WHEN p_mode = 0 THEN d.id 
                         ELSE COALESCE(d.sub_department_id, d.id) 
                     END DESC, 
                     u.id ASC;

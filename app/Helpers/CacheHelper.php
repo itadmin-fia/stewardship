@@ -84,7 +84,8 @@ class CacheHelper
                 case 'googleApi': $cache = GoogleApi::first(); break;
                 case 'xeroContacts': $cache = new XeroApiController()->get_contacts(); $ttl = 300; break;
                 case 'deptHeads': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_heads();")), true); break;
-                case 'deptUsers': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_users();")), true); break;
+                case 'deptUsers': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_users(0);")), true); break;
+                case 'deptUsersRollup': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_users(1);")), true); break;
                 case 'userNotifications': $cache = json_decode((string) json_encode(DB::select("select n.id, n.name, un.user_id from user_notifications un join notifications n ON n.id = un.notification_id")), true); break;
             }
             Cache::put($key, $cache, $ttl);

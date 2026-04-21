@@ -9,40 +9,47 @@ class DBHelper
 {
     public static function BulkUpdateTable($table, $updates, $updateColumns, $uniqueBy = 'id')
     {
-        $date = Carbon::now()->toDateTimeString();
-        $columns = [];
-        $type = 0;
-        if(is_object($updates[0]))
-        {
-            $type = 1;
-            $columns = get_object_vars($updates[0]);
-        }
-        else if(is_array($updates[0]))
-        {
-            $type = 2;
-            $columns = array_keys($updates[0]);
-        }
-        $columns = array_intersect($columns, $updateColumns);
-        $bindings = [];
-        foreach($updates as $row)
-        {
-            $record = [];
-            foreach($columns as $col)
-            {                
-                switch($type)
-                {
-                    case 1: $record[$col] = $row->col; break;
-                    case 2: $record[$col] = $row[$col]; break;
-                }                
-            }
-            if($uniqueBy === 'id')
-                $record['updated_at'] = $date;
-            else
-                $record['created_at'] = $date;
-            array_push($bindings, $record);
+        if (empty($updates)) {
+            return ['updated' => 0];
         }
 
-        $updated = DB::table($table)->upsert($bindings, $uniqueBy, $columns);
+        $date = Carbon::now()->toDateTimeString();
+        $bindings = [];
+        
+        // Determine if we are dealing with objects or arrays once
+        $isObject = is_object($updates[0]);
+
+        foreach ($updates as $row) {
+            $record = [];
+
+            // 1. Map the columns you actually want to update
+            foreach ($updateColumns as $col) {
+                $record[$col] = $isObject ? $row->{$col} : $row[$col];
+            }
+
+            // 2. Ensure the unique identifier is included in the record
+            // (Upsert requires the unique key to be present in the data array)
+            $record[$uniqueBy] = $isObject ? $row->{$uniqueBy} : $row[$uniqueBy];
+
+            // 3. Add Timestamps
+            if ($uniqueBy === 'id') {
+                $record['updated_at'] = $date;
+            } 
+            else {
+                // Usually, upserts include both for new/existing records
+                $record['created_at'] = $date;
+                $record['updated_at'] = $date;
+            }
+
+            $bindings[] = $record;
+        }
+
+        if (!in_array('updated_at', $updateColumns)) {
+            $updateColumns[] = 'updated_at';
+        }
+
+        // DB::upsert($values, $uniqueBy, $updateColumns)
+        $updated = DB::table($table)->upsert($bindings, $uniqueBy, $updateColumns);
 
         return ['updated' => $updated];
     }
