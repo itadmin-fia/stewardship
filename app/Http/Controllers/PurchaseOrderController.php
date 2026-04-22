@@ -106,6 +106,7 @@ class PurchaseOrderController extends Controller
             ->when($field === 'text', fn($q) => $q->where(fn($g) => $g->where('purchase_orders.id', '=', $request->search)->orWhere('purchase_orders.description', 'LIKE', '%' . $request->search . '%')))
             ->when($view_all === false, fn($q) => $q->where(fn($g) => $g->where('purchase_orders.user_id', '=', $user->id)->orWhere('purchase_orders.department_id', '=', $dept_id)))
             ->select('purchase_orders.*')
+            ->with('supplier:id,contact_id,name')
             ->with('department:id,name')
             ->with('priority:id,name')
             ->with('status:id,name')
@@ -190,8 +191,8 @@ class PurchaseOrderController extends Controller
         $complete = session('complete');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',        
             'details:id,purchase_order_id,item_description,qty,price,xero_account_id,status_id,amount', 
-            'details.xero_account:id,name,annual_budget,used_budget,pending_budget', 'details.status:id,name', 'approval',
-            'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
+            'details.xero_account:id,name,annual_budget,used_budget,pending_budget', 'details.status:id,name', 'supplier',
+            'approval', 'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
             'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name', 'approval.purchase_order:id,description' );
 
         return Inertia::render('PurchaseOrder/Show', [
@@ -213,8 +214,8 @@ class PurchaseOrderController extends Controller
         $complete = session('complete');
         $purchase_order->load('department:id,name', 'status:id,name', 'priority:id,name',
             'details:id,purchase_order_id,item_description,qty,price,xero_account_id,status_id,amount', 
-            'details.xero_account:id,name,annual_budget,used_budget,pending_budget', 'details.status:id,name', 'approval',
-            'approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
+            'details.xero_account:id,name,annual_budget,used_budget,pending_budget', 'details.status:id,name', 'supplier',
+            'approval','approval.department_user:id,first_name,last_name', 'approval.department_status:id,name',
             'approval.business_user:id,first_name,last_name', 'approval.business_status:id,name' );
         $user = CacheHelper::User();;
                 

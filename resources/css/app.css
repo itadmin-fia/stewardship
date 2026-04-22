@@ -171,3 +171,20 @@ td.truncate {
 .multiline-text {
   white-space: pre-line; /* Renders newlines as line breaks */
 }
+
+.style-chooser {
+    --vs-controls-size: 0.8; /* Sets the scale of the arrow and clear button */
+    --vs-search-input-placeholder-color: #9ca3af;
+}
+
+/* Custom style to make VueSelect match your Tailwind inputs */
+.style-chooser .vs__dropdown-toggle {
+    height: 42px; /* Adjust to match your input's exact height */
+    border-color: #d1d5db !important; /* border-gray-300 */
+    border-radius: 0.375rem !important; /* rounded-md */
+    padding: 0px 8px 0px 4px !important;
+}
+
+.style-chooser .vs__open-indicator {
+    fill: #6b7280 !important; /* Match your input text color */
+}

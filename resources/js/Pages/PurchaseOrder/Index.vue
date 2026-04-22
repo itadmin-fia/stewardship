@@ -218,7 +218,7 @@ const breadcrumbs = [
                                             {{ purchase_order.description }}
                                         </Link>
                                     </td>
-                                    <td class="p-2 text-left">{{ purchase_order.supplier }}</td>                     
+                                    <td class="p-2 text-left">{{ purchase_order.supplier?.name }}</td>                     
                                     <td class="p-2 text-left">{{ formatDateTZ(purchase_order.date) }}</td>
                                     <td class="p-2 text-left" :style="getDueDateColor(purchase_order)">{{ formatDateTZ(purchase_order.date_required) }}</td>
                                     <td class="p-2 text-left">{{ purchase_order.priority.name }}</td>

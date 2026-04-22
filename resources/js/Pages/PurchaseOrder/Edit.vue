@@ -111,7 +111,7 @@ const addDetail = (event) =>
     if(event)
         event.preventDefault();
     var cnt = form.details.length+1;
-    form.details.push({id: (cnt * -1), item_description: '', qty: 1, price: 0.00, xero_account_id: 0, status_id: approval.id, amount: 0.00}); 
+    form.details.push({id: (cnt * -1), item_description: '', qty: 1, price: 0.00, xero_account_id: null, status_id: approval.id, amount: 0.00}); 
 }
 
 const removeDetail = (detail_id, event) =>
@@ -131,6 +131,21 @@ const removeDetail = (detail_id, event) =>
         }            
     }
 }
+
+const triggerDetail = (detail, account_id) => {
+    // 1. Create a "mock" event object to satisfy event.target.value
+    const mockEvent = {
+        target: {
+            value: account_id,
+            setCustomValidity: (msg) => {
+                console.log(msg);
+            }
+        }
+    };
+
+    // 2. Call your existing updateDetail with the mocked event
+    updateDetail(detail, 'Account', mockEvent);
+};
 
 const updateDetail = (detail, label, event) =>
 {
@@ -231,9 +246,16 @@ onBeforeMount(() => {
 
 const rAccounts = ref([]);
 
-const filter_accounts = () =>
+const filter_accounts = ($reset = false) =>
 {
     rAccounts.value = props.accounts.filter(a => a.department_id === form.department_id);
+    if($reset === true)
+    {
+        for(let i = 0; i < form.details.length; i++)
+        {
+            form.details[i].xero_account_id = null;    
+        }
+    }
 }
 
 </script>
@@ -267,7 +289,7 @@ const filter_accounts = () =>
                                     <InputLabel for="department_id" value="Department" />
                                     <select
                                         class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                        name="department_id" id="department_id" v-model.number="form.department_id" v-on:change="filter_accounts" required>
+                                        name="department_id" id="department_id" v-model.number="form.department_id" v-on:change="filter_accounts(true)" required>
                                         <option :value="department.id" v-for="department in departments">{{
                                             department.name }}
                                         </option>
@@ -284,13 +306,14 @@ const filter_accounts = () =>
                                 <div class="flex-1">
                                     <InputLabel for="xero_contact_id" value="Supplier (Leave blank if unknown)" />
 
-                                    <select
-                                        class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                        name="xero_contact_id" id="xero_contact_id" v-model="form.xero_contact_id">
-                                        <option :value="xero_contact.contact_id" v-for="xero_contact in suppliers">{{
-                                            xero_contact.name }}
-                                        </option>
-                                    </select>
+                                    <VueSelect
+                                        class="style-chooser border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                        name="xero_contact_id" id="xero_contact_id" v-model="form.xero_contact_id"
+                                        :options="suppliers"
+                                        :reduce="contact => contact.contact_id"
+                                        label="name"
+                                        placeholder="Type to search Suppliers...">
+                                    </VueSelect>
 
                                     <InputError class="mt-2" :message="form.errors.xero_contact_id" />
                                 </div>
@@ -365,16 +388,18 @@ const filter_accounts = () =>
                                             v-model="order_detail.price" v-on:change="updateDetail(order_detail, 'Unit Price', $event)" />
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>
-                                    <td class="p-2 text-left"> 
-                                        <select
-                                            class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                            :id="order_detail.id + '_xero_account'" :name="order_detail.id + '_xero_account_id'" v-model.number="order_detail.xero_account_id"
-                                            v-on:change="updateDetail(order_detail, 'Account', $event)">
-                                            <option value="0">- Select -</option>
-                                            <option :value="account.id" v-for="account in rAccounts">{{
-                                                account.name }}
-                                            </option>
-                                        </select>
+                                    <td class="p-2 text-left">
+                                        <VueSelect
+                                            :options="rAccounts"
+                                            :reduce="account => account.id"
+                                            label="name"
+                                            v-model="order_detail.xero_account_id"
+                                            @option:selected="triggerDetail(order_detail, $event)"
+                                            :id="order_detail.id + '_xero_account'"
+                                            :name="order_detail.id + '_xero_account_id'"
+                                            class="style-chooser border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                            placeholder="- Select -"
+                                        /> 
 
                                         <InputError class="mt-2" :message="form.errors.details" /></td>
                                     <td class="p-2 text-left">

@@ -12,6 +12,7 @@ import TH from '@/Components/TH.vue';
 import { PlusIcon } from '@heroicons/vue/24/outline';
 import { TrashIcon } from '@heroicons/vue/24/outline';
 import XeroAccountSummary from '@/Components/PurchaseOrder/XeroAccountSummary.vue';
+import VueSelect from 'vue-select';
 
 const props = defineProps({
     departments: Array,
@@ -52,9 +53,9 @@ var form = useForm({
     status_id: approval.id,
     total: 0,
     details: [
-        {id: -1, item_description: '', qty: 1, price: 0.00, xero_account_id: 0, status_id: approval.id, amount: 0.00},
-        {id: -2, item_description: '', qty: 1, price: 0.00, xero_account_id: 0, status_id: approval.id, amount: 0.00},
-        {id: -3, item_description: '', qty: 1, price: 0.00, xero_account_id: 0, status_id: approval.id, amount: 0.00}
+        {id: -1, item_description: '', qty: 1, price: 0.00, xero_account_id: null, status_id: approval.id, amount: 0.00},
+        {id: -2, item_description: '', qty: 1, price: 0.00, xero_account_id: null, status_id: approval.id, amount: 0.00},
+        {id: -3, item_description: '', qty: 1, price: 0.00, xero_account_id: null, status_id: approval.id, amount: 0.00}
     ]
 });
 
@@ -120,7 +121,7 @@ const addDetail = (event) =>
 {
     event.preventDefault();
     var cnt = form.details.length+1;
-    form.details.push({id: (cnt * -1), item_description: '', qty: 1, price: 0.00, xero_account_id: 0, status_id: approval.id, amount: 0.00});
+    form.details.push({id: (cnt * -1), item_description: '', qty: 1, price: 0.00, xero_account_id: null, status_id: approval.id, amount: 0.00});
     
 }
 
@@ -141,6 +142,21 @@ const removeDetail = (detail_id, event) =>
         }            
     }
 }
+
+const triggerDetail = (detail, account_id) => {
+    // 1. Create a "mock" event object to satisfy event.target.value
+    const mockEvent = {
+        target: {
+            value: account_id,
+            setCustomValidity: (msg) => {
+                console.log(msg);
+            }
+        }
+    };
+
+    // 2. Call your existing updateDetail with the mocked event
+    updateDetail(detail, 'Account', mockEvent);
+};
 
 const updateDetail = (detail, label, event) =>
 {
@@ -224,6 +240,10 @@ const rAccounts = ref([]);
 const filter_accounts = () =>
 {
     rAccounts.value = props.accounts.filter(a => a.department_id === form.department_id);
+    for(let i = 0; i < form.details.length; i++)
+    {
+        form.details[i].xero_account_id = null;    
+    }
 }
 
 onBeforeMount(() => {
@@ -277,13 +297,14 @@ onBeforeMount(() => {
                                 <div class="flex-1">
                                     <InputLabel for="xero_contact_id" value="Supplier (Leave blank if unknown)" />
 
-                                    <select
-                                        class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                        name="xero_contact_id" id="xero_contact_id" v-model="form.xero_contact_id">
-                                        <option :value="xero_contact.contact_id" v-for="xero_contact in suppliers">{{
-                                            xero_contact.name }}
-                                        </option>
-                                    </select>
+                                    <VueSelect
+                                        class="style-chooser border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                        name="xero_contact_id" id="xero_contact_id" v-model="form.xero_contact_id"
+                                        :options="suppliers"
+                                        :reduce="contact => contact.contact_id"
+                                        label="name"
+                                        placeholder="Type to search Suppliers...">
+                                    </VueSelect>
 
                                     <InputError class="mt-2" :message="form.errors.xero_contact_id" />
                                 </div>
@@ -357,15 +378,17 @@ onBeforeMount(() => {
                                         <InputError class="mt-2" :message="form.errors.details" />
                                     </td>
                                     <td class="p-2 text-left"> 
-                                        <select
-                                            class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
-                                            :id="order_detail.id + '_xero_account'" :name="order_detail.id + '_xero_account_id'" v-model.number="order_detail.xero_account_id"
-                                            v-on:change="updateDetail(order_detail, 'Account', $event)">
-                                            <option value="0">- Select -</option>
-                                            <option :value="account.id" v-for="account in rAccounts">{{
-                                                account.name }}
-                                            </option>
-                                        </select>
+                                        <VueSelect
+                                            :options="rAccounts"
+                                            :reduce="account => account.id"
+                                            label="name"
+                                            v-model="order_detail.xero_account_id"
+                                            @option:selected="triggerDetail(order_detail, $event)"
+                                            :id="order_detail.id + '_xero_account'"
+                                            :name="order_detail.id + '_xero_account_id'"
+                                            class="style-chooser border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
+                                            placeholder="- Select -"
+                                        />
 
                                         <InputError class="mt-2" :message="form.errors.details" /></td>
                                     <td class="p-2 text-left">

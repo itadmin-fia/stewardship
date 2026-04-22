@@ -123,7 +123,7 @@ onBeforeMount(() => {
         <div class="flex-1"> 
             <h3 class="uppercase text-xs font-bold text-primary-500">Supplier</h3>
             <p>
-                {{ purchase_order.supplier }}
+                {{ purchase_order.supplier?.name }}
             </p>
         </div>
     </div>

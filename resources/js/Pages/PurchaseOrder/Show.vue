@@ -10,7 +10,6 @@ import PurchaseOrderApproval from '@/Components/PurchaseOrder/PurchaseOrderAppro
 const props = defineProps({
     purchase_order: Object,
     statuses: Array,
-    supplier: String,
     currentPage: String,
     approved: String,
     complete: String,
@@ -50,7 +49,7 @@ const statusUpdated = () => {
             <div class="py-4">
                 <div class="sm:px-6 lg:px-8">
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 sm:p-8 grid gap-4">   
-                        <PurchaseOrder ref="purchaseOrderRef" :purchase_order="props.purchase_order" :supplier="props.supplier"></PurchaseOrder>                        
+                        <PurchaseOrder ref="purchaseOrderRef" :purchase_order="props.purchase_order"></PurchaseOrder>                        
                         <PurchaseOrderApproval v-if="props.purchase_order.approval" @statusUpdated="statusUpdated" :purchase_order_approval="props.purchase_order.approval" :statuses="props.statuses" :allowEdit="true"></PurchaseOrderApproval>
                     </div>
                 </div>

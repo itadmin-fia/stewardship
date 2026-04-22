@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Helpers\CacheHelper;
 use App\Models\XeroApi;
+use App\Models\XeroContact;
+use App\Helpers\DBHelper;
+use Symfony\Component\Console\Output\ConsoleOutput;
 
 class XeroApiController extends Controller
 {
@@ -62,12 +65,16 @@ class XeroApiController extends Controller
         return ['api_data' => $api_data];
     }
 
-    public function get_contacts()
+    public function get_contacts(?ConsoleOutput $output = null)
     {
         $xero_api = CacheHelper::CacheObj('xeroApi');
         $endpoint = 'Contacts?where=IsSupplier%3D%3DTrue';
         $api_data = [];
         $contacts = [];
+
+        if($output !== null)
+            $output->writeln("<info>Gettimg Xero Contacts via API.</info>");
+
         $api_data = $xero_api->GET($endpoint);
 
         if (isset($api_data['Contacts'])) 
@@ -80,14 +87,26 @@ class XeroApiController extends Controller
                     'contact_status' => $contact['ContactStatus'] === 'ACTIVE' ? true : false,
                 ]);
             }
+            if($output !== null)
+            {
+                $record_count = count($contacts);
+                $output->writeln("<info>{$record_count} Xero Contacts Fetched, using Bulk Table Insert to send to DB</info>");
+            }
+            $ret = DBHelper::BulkUpdateTable('xero_contacts', array_values($contacts), ['contact_id', 'name', 'contact_status'], 'contact_id');
+            if($output !== null)
+                $output->writeln("<info>{$ret['updated']} Xero Contacts Inserted with Bulk Table Insert</info>");  
+        }
+        else if($api_data === XeroApi::reAuth || isset($api_data['error']))
+        {
+            if($output !== null)
+                $output->writeln("<error>Unable to contact XeroAPI with given config. Please check the site to enable this migration.</error>");
+            $contacts = XeroContact::where('contact_status', '=', '1')->get()->toArray();
         }
 
         usort($contacts, function($a, $b)
         {
             return strcmp($a['name'], $b['name']);
         });   
-        if($api_data === XeroApi::reAuth)
-            $contacts = XeroApi::reAuth;
         
         return $contacts;
     }

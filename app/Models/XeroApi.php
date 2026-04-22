@@ -192,7 +192,10 @@ class XeroApi extends BaseApi
                     'message' => $e->getMessage(),
                     'trace'   => $e->getTraceAsString(),
                 ]);
-                return [];
+                return [
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ];
             }
         }
         else if($valid === $this::reAuth)
@@ -232,7 +235,10 @@ class XeroApi extends BaseApi
                     'message' => $e->getMessage(),
                     'trace'   => $e->getTraceAsString(),
                 ]);
-                return [];
+                return [
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ];
             }
         }
         else if($valid === $this::reAuth)

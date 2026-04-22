@@ -27,21 +27,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        $output->writeln("<info>Gettimg Xero Contacts via API.</info>");
-        $xero_contacts = new XeroApiController()->get_contacts(); 
-        if($xero_contacts !== XeroApi::reAuth)
-        {
-            $record_count = count($xero_contacts);
-            $output->writeln("<info>{$record_count} Xero Contacts Fetched, using Bulk Table Insert to send to DB</info>");
-
-            $ret = DBHelper::BulkUpdateTable('xero_contacts', array_values($xero_contacts), ['contact_id', 'name', 'contact_status'], 'contact_id');
-
-            $output->writeln("<info>{$ret['updated']} Xero Contacts Inserted with Bulk Table Insert</info>");            
-        }
-        else
-        {
-            $output->writeln("<error>Unable to contact XeroAPI with given config. Please check the site to enable this migration.</error>");
-        }
+        new XeroApiController()->get_contacts($output); 
 
         $output->writeln("<info>Attempting to add Purchase Orders Foreign Key</info>");
 

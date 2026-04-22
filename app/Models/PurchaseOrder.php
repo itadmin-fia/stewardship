@@ -46,14 +46,9 @@ class PurchaseOrder extends Model
         return $this->hasOne(PurchaseOrderApproval::class, 'id', 'approval_id');
     }
 
-    public function getSupplierAttribute()
+    public function supplier(): HasOne
     {
-        try{
-            return $this->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contact_id', $this->xero_contact_id)['name'] : '';
-        }
-        catch(\Exception $e){
-            return '';
-        }
+        return $this->hasOne(XeroContact::class, 'contact_id', 'xero_contact_id');
     }
 
     public function to_xero_invoice()
@@ -117,10 +112,6 @@ class PurchaseOrder extends Model
     protected $casts = [
         'date' => 'datetime:m/d/Y',
         'date_required' => 'datetime:m/d/Y',
-    ];
-
-    protected $appends = [
-        'supplier'
     ];
 
     public function HTML(String $mod = 'is delivered.')
