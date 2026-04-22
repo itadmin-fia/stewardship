@@ -77,9 +77,9 @@ class CacheHelper
                 case 'notifications': $cache = Notification::select('id', 'name')->get()->toArray(); break;
                 case 'statuses': $cache = Category::where('type', 'status')->select('id', 'name')->get()->toArray(); break;
                 case 'priorities': $cache = Category::where('type', 'priority')->select('id', 'name')->get()->toArray(); break;
-                case 'departments': $cache = Department::get(['id', 'name', 'head_id', 'acting_head_id', 'sub_department_id'])->toArray(); break;
-                case 'leaveTypes': $cache = LeaveType::whereNull('deleted_at')->get(['id', 'name', 'requires_attachment', 'is_paid', 'allow_negative_balance'])->toArray(); break;
-                case 'xeroAccounts': $cache = XeroAccount::get(['id', 'code', 'name', 'department_id', 'used_budget', 'annual_budget', 'pending_budget'])->toArray(); break;
+                case 'departments': $cache = Department::orderBy('name', 'asc')->get(['id', 'name', 'head_id', 'acting_head_id', 'sub_department_id'])->toArray(); break;
+                case 'leaveTypes': $cache = LeaveType::whereNull('deleted_at')->orderBy('name', 'asc')->get(['id', 'name', 'requires_attachment', 'is_paid', 'allow_negative_balance'])->toArray(); break;
+                case 'xeroAccounts': $cache = XeroAccount::orderBy('name', 'asc')->get(['id', 'code', 'name', 'department_id', 'used_budget', 'annual_budget', 'pending_budget'])->toArray(); break;
                 case 'xeroApi': $cache = XeroApi::first(); break;
                 case 'googleApi': $cache = GoogleApi::first(); break;
                 case 'xeroContacts': $cache = new XeroApiController()->get_contacts(); $ttl = 300; break;

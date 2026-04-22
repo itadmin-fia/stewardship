@@ -287,7 +287,7 @@ const filter_accounts = () =>
                                     <select
                                         class="border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                         name="xero_contact_id" id="xero_contact_id" v-model="form.xero_contact_id">
-                                        <option :value="xero_contact.contactid" v-for="xero_contact in suppliers">{{
+                                        <option :value="xero_contact.contact_id" v-for="xero_contact in suppliers">{{
                                             xero_contact.name }}
                                         </option>
                                     </select>

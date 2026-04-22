@@ -108,7 +108,7 @@ const buildSmartDB = () => {
         $db.push({id: item.id, text: item.name, field: 'Status'});
     });
     props.suppliers.forEach(function(item) {
-        $db.push({id: item.contactid, text: item.name, field: 'Supplier'});
+        $db.push({id: item.contact_id, text: item.name, field: 'Supplier'});
     });
     props.orders.forEach(function(item) {
         $db.push({id: item.id, text: String(item.id), field: 'PO#'});

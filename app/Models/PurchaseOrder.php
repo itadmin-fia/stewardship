@@ -49,7 +49,7 @@ class PurchaseOrder extends Model
     public function getSupplierAttribute()
     {
         try{
-            return $this->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contactid', $this->xero_contact_id)['name'] : '';
+            return $this->xero_contact_id !== null ? CacheHelper::CacheFindObj('xeroContacts', 'contact_id', $this->xero_contact_id)['name'] : '';
         }
         catch(\Exception $e){
             return '';
@@ -61,7 +61,7 @@ class PurchaseOrder extends Model
         $lines = [];
         if($this->xero_contact_id === null) //Set Xero Contact to FIA Office Assistant if null and update record.
         {
-            $this->xero_contact_id = CacheHelper::CacheFindObj('xeroContacts', 'name', 'FIA Office Assistant')['contactid'];
+            $this->xero_contact_id = CacheHelper::CacheFindObj('xeroContacts', 'name', 'FIA Office Assistant')['contact_id'];
             $this->update(['xero_contact_id' => $this->xero_contact_id]);
         }
 

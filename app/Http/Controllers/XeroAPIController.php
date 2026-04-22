@@ -75,8 +75,9 @@ class XeroApiController extends Controller
             foreach($api_data['Contacts'] as $contact)
             {
                 array_push($contacts, [
-                    'contactid' => $contact['ContactID'],
-                    'name' => $contact['Name']
+                    'contact_id' => $contact['ContactID'],
+                    'name' => $contact['Name'],
+                    'contact_status' => $contact['ContactStatus'] === 'ACTIVE' ? true : false,
                 ]);
             }
         }
