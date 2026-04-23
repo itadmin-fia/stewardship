@@ -5,15 +5,20 @@ const props = defineProps({
     items_length: Number,
     min_width: Number,
     freeze_columns: Number,
+    overflow: {
+        type: String,
+        default: 'overflow-x-auto'
+    },   
 });
 
 const freezeClass = props.freeze_columns > 0 ? props.freeze_columns.toString() : '0';
 const minWidth = props.min_width > 0 ? (props.min_width + 'px') : 'none';
+const overflowClass = props.overflow === 'overflow-x-auto' ? 'overflow-hidden' : '';
 </script>
 
 <template>
-    <div class="overflow-x-auto">
-        <table :class="'table-fixed border-collapse w-full overflow-hidden freeze-' + freezeClass" :style="'min-width: ' + minWidth + ';'">
+    <div :class="props.overflow">
+        <table :class="'table-fixed border-collapse w-full ' + overflowClass + ' freeze-' + freezeClass" :style="'min-width: ' + minWidth + ';'">
             <thead>
                 <slot name="head"></slot>
             </thead>

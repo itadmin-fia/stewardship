@@ -175,6 +175,7 @@ td.truncate {
 .style-chooser {
     --vs-controls-size: 0.8; /* Sets the scale of the arrow and clear button */
     --vs-search-input-placeholder-color: #9ca3af;
+    --vs-dropdown-max-height: 250px;
 }
 
 /* Custom style to make VueSelect match your Tailwind inputs */

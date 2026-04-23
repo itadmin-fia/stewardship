@@ -311,6 +311,7 @@ const filter_accounts = ($reset = false) =>
                                         name="xero_contact_id" id="xero_contact_id" v-model="form.xero_contact_id"
                                         :options="suppliers"
                                         :reduce="contact => contact.contact_id"
+                                        :get-option-key="contact => contact.contact_id"
                                         label="name"
                                         placeholder="Type to search Suppliers...">
                                     </VueSelect>
@@ -354,7 +355,7 @@ const filter_accounts = ($reset = false) =>
                                 </div>
                             </div>
                             
-                            <Table  :loading="loading" :columns="6" :items_length="form.details.length" :min_width="1200">
+                            <Table  :loading="loading" :columns="6" :items_length="form.details.length" :min_width="1200" :overflow="''">
                                 <template v-slot:head>
                                     <tr class="border-b-2 border-gray-800">
                                         <TH heading="" width="w-16">Item Description</TH>
@@ -392,6 +393,7 @@ const filter_accounts = ($reset = false) =>
                                         <VueSelect
                                             :options="rAccounts"
                                             :reduce="account => account.id"
+                                            :get-option-key="account => account.id"
                                             label="name"
                                             v-model="order_detail.xero_account_id"
                                             @option:selected="triggerDetail(order_detail, $event)"

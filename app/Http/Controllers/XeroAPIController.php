@@ -95,13 +95,22 @@ class XeroApiController extends Controller
             $ret = DBHelper::BulkUpdateTable('xero_contacts', array_values($contacts), ['contact_id', 'name', 'contact_status'], 'contact_id');
             if($output !== null)
                 $output->writeln("<info>{$ret['updated']} Xero Contacts Inserted with Bulk Table Insert</info>");  
+
+            $contacts = XeroContact::where('contact_status', '=', '1')->get()->toArray();
         }
         else if($api_data === XeroApi::reAuth || isset($api_data['error']))
         {
             if($output !== null)
-                $output->writeln("<error>Unable to contact XeroAPI with given config. Please check the site to enable this migration.</error>");
+            {
+                $error = isset($api_data['error']) ? $api_data['error'] : '';
+                $output->writeln("<error>Unable to contact XeroAPI with given config. 
+Please check the site to enable this migration.
+Error: {$error}</error>");
+            }
             $contacts = XeroContact::where('contact_status', '=', '1')->get()->toArray();
         }
+        else
+            $contacts = XeroContact::where('contact_status', '=', '1')->get()->toArray();
 
         usort($contacts, function($a, $b)
         {
