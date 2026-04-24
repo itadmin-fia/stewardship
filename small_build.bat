@@ -23,33 +23,6 @@ set "formattedDate=%year%%month%%day%"
 :: Define the original file name and its extension
 set "zipArchiveName=stewardship-%formattedDate%-sm.zip"
 
-:: Move the file
-move ".env" "..\"
-if exist "..\.env" (
-    echo .env moved to parent directory.
-) else (
-    echo Error: Could not move .env. Exiting.
-    goto :eof
-)
-
-:: Move the vendor directory
-move "vendor" "..\vendor"
-if exist "..\vendor" (
-    echo vendor moved to parent directory.
-) else (
-    echo Error: Could not move vendor. Exiting.
-    goto :eof
-)
-
-:: Move the node_modules directory
-move "node_modules" "..\node_modules"
-if exist "..\node_modules" (
-    echo node_modules moved to parent directory.
-) else (
-    echo Error: Could not move node_modules. Exiting.
-    goto :eof
-)
-
 if exist "..\%zipArchiveName%" (
     DEL "..\%zipArchiveName%"
     echo Cleaned file "%zipArchiveName%".
@@ -57,7 +30,11 @@ if exist "..\%zipArchiveName%" (
 
 :: Zip the renamed file
 :: Replace "C:\Program Files\7-Zip\7z.exe" with the actual path to 7z.exe if not in PATH
-"C:\Program Files\7-Zip\7z.exe" a -tzip "..\%zipArchiveName%" "..\stewardship"
+"C:\Program Files\7-Zip\7z.exe" a -tzip "..\%zipArchiveName%" "..\stewardship" ^
+ -xr!vendor ^
+ -xr!node_modules ^
+ -xr!.git ^
+ -xr!.env
 
 if exist "..\%zipArchiveName%" (
     echo Stewardship successfully zipped into "%zipArchiveName%".
@@ -65,30 +42,10 @@ if exist "..\%zipArchiveName%" (
     echo Error: Could not create zip archive "%zipArchiveName%".
 )
 
-move "..\.env" .
-if exist ".env" (
-    echo .env moved to current directory.
-) else (
-    echo Error: Could not move .env. Exiting.
-    goto :eof
-)
-
-:: Move the vendor directory
-move "..\vendor" "vendor"
-if exist "vendor" (
-    echo vendor moved to current directory.
-) else (
-    echo Error: Could not move vendor. Exiting.
-    goto :eof
-)
-
-:: Move the node_modules directory
-move "..\node_modules" "node_modules"
-if exist "node_modules" (
-    echo node_modules moved to current directory.
-) else (
-    echo Error: Could not move node_modules. Exiting.
-    goto :eof
-)
-
+echo Build completed successfully!
 pause
+exit /b 0
+
+:error
+pause
+exit /b 1

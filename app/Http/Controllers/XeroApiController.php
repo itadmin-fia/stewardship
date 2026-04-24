@@ -65,7 +65,7 @@ class XeroApiController extends Controller
         return ['api_data' => $api_data];
     }
 
-    public function get_contacts(?ConsoleOutput $output = null)
+    public static function get_contacts(?ConsoleOutput $output = null)
     {
         $xero_api = CacheHelper::CacheObj('xeroApi');
         $endpoint = 'Contacts?where=IsSupplier%3D%3DTrue';

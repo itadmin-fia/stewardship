@@ -82,7 +82,7 @@ class CacheHelper
                 case 'xeroAccounts': $cache = XeroAccount::orderBy('name', 'asc')->get(['id', 'code', 'name', 'department_id', 'used_budget', 'annual_budget', 'pending_budget'])->toArray(); break;
                 case 'xeroApi': $cache = XeroApi::first(); break;
                 case 'googleApi': $cache = GoogleApi::first(); break;
-                case 'xeroContacts': $cache = new XeroApiController()->get_contacts(); $ttl = 300; break;
+                case 'xeroContacts': $cache = XeroApiController::get_contacts(); $ttl = 300; break;
                 case 'deptHeads': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_heads();")), true); break;
                 case 'deptUsers': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_users(0);")), true); break;
                 case 'deptUsersRollup': $cache = json_decode((string) json_encode(DB::select("CALL sp_get_dept_users(1);")), true); break;

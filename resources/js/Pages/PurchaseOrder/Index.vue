@@ -21,6 +21,9 @@ const props = defineProps({
     orders: Array,
     suppliers: Array,
 });
+
+console.log(props.suppliers);
+
 const page = usePage();
 const admin = page.props.auth.user.admin;
 const permission = page.props.auth.user.role?.permissions?.['purchase_order'] ?? 0

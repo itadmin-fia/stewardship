@@ -28,6 +28,8 @@ const props = defineProps({
     complete: String,
 });
 
+console.log(props.suppliers);
+
 const page = usePage();
 
 function get_date(date){
@@ -309,7 +311,7 @@ const filter_accounts = ($reset = false) =>
                                     <VueSelect
                                         class="style-chooser border-gray-300 focus:border-secondary-500 focus:ring-secondary-500 rounded-md shadow-sm mt-1 block w-full"
                                         name="xero_contact_id" id="xero_contact_id" v-model="form.xero_contact_id"
-                                        :options="suppliers"
+                                        :options="props.suppliers"
                                         :reduce="contact => contact.contact_id"
                                         :get-option-key="contact => contact.contact_id"
                                         label="name"

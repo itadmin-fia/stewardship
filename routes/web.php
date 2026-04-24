@@ -63,6 +63,12 @@ use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Artisan;
+
+Route::get('/debug-clear-cache', function () {
+    Artisan::call('optimize:clear');
+    return 'Cache cleared successfully via web route!';
+});
 
 Route::get('/user/profile', [CustomUserProfileController::class, 'show'])->middleware(['auth', 'verified'])->name('profile.show');
 

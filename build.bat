@@ -23,15 +23,6 @@ set "formattedDate=%year%%month%%day%"
 :: Define the original file name and its extension
 set "zipArchiveName=stewardship-%formattedDate%.zip"
 
-:: Move the file
-move ".env" "..\"
-if exist "..\.env" (
-    echo .env moved to parent directory.
-) else (
-    echo Error: Could not move .env. Exiting.
-    goto :eof
-)
-
 if exist "..\%zipArchiveName%" (
     DEL "..\%zipArchiveName%"
     echo Cleaned file "%zipArchiveName%".
@@ -39,20 +30,14 @@ if exist "..\%zipArchiveName%" (
 
 :: Zip the renamed file
 :: Replace "C:\Program Files\7-Zip\7z.exe" with the actual path to 7z.exe if not in PATH
-"C:\Program Files\7-Zip\7z.exe" a -tzip "..\%zipArchiveName%" "..\stewardship"
+"C:\Program Files\7-Zip\7z.exe" a -tzip "..\%zipArchiveName%" "..\stewardship" ^
+ -xr!.git ^
+ -xr!.env
 
 if exist "..\%zipArchiveName%" (
     echo Stewardship successfully zipped into "%zipArchiveName%".
 ) else (
     echo Error: Could not create zip archive "%zipArchiveName%".
-)
-
-move "..\.env" .
-if exist ".env" (
-    echo .env moved to current directory.
-) else (
-    echo Error: Could not move .env. Exiting.
-    goto :eof
 )
 
 pause

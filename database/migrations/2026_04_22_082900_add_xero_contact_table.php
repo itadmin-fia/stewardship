@@ -27,7 +27,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        new XeroApiController()->get_contacts($output); 
+        XeroApiController::get_contacts($output); 
 
         $output->writeln("<info>Attempting to add Purchase Orders Foreign Key</info>");
 
