@@ -26,8 +26,6 @@ const props = defineProps({
     complete: String,
 });
 
-console.log(props.suppliers);
-
 const approval = props.statuses.find(o => o.name === "Awaiting Approval");
 const draft = props.statuses.find(o => o.name === "Draft");
 const low = props.priorities.find(o => o.name === "Low");

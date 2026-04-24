@@ -28,8 +28,6 @@ const props = defineProps({
     complete: String,
 });
 
-console.log(props.suppliers);
-
 const page = usePage();
 
 function get_date(date){
