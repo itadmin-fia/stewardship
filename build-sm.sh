@@ -1,6 +1,6 @@
 #! /bin/bash -x
 echo "Cleaning public folder..."
-sudo rm -r stewardship/Http
+sudo rm -r stewardship/app
 sudo rm -r stewardship/public
 sudo rm -r stewardship/storage
 echo "Unzip/Overwrite from $1..."
